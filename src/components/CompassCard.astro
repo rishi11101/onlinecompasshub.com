@@ -1,0 +1,230 @@
+---
+/**
+ * The instrument. Ticks are generated at build time, so the whole dial ships
+ * as static markup — the client script only ever writes a single transform.
+ */
+const C = 100; // viewBox centre
+
+type Tick = { x1: number; y1: number; x2: number; y2: number; major: boolean };
+
+const ticks: Tick[] = [];
+for (let deg = 0; deg < 360; deg += 6) {
+  // 0° is left empty — the brass north pointer occupies that slot.
+  if (deg === 0) continue;
+  const major = deg % 30 === 0;
+  const rad = ((deg - 90) * Math.PI) / 180;
+  const inner = major ? 79 : 84.5;
+  const outer = 89;
+  ticks.push({
+    x1: +(C + inner * Math.cos(rad)).toFixed(2),
+    y1: +(C + inner * Math.sin(rad)).toFixed(2),
+    x2: +(C + outer * Math.cos(rad)).toFixed(2),
+    y2: +(C + outer * Math.sin(rad)).toFixed(2),
+    major,
+  });
+}
+
+const cardinals = [
+  { label: 'N', deg: 0 },
+  { label: 'E', deg: 90 },
+  { label: 'S', deg: 180 },
+  { label: 'W', deg: 270 },
+];
+// r=62 keeps the glyphs clear of the pointer's inner edge at r=74.
+const cardinalPos = cardinals.map((c) => {
+  const rad = ((c.deg - 90) * Math.PI) / 180;
+  return {
+    ...c,
+    x: +(C + 62 * Math.cos(rad)).toFixed(2),
+    y: +(C + 62 * Math.sin(rad)).toFixed(2),
+  };
+});
+---
+
+<section
+  class="w-full rounded-card border border-hairline bg-surface p-[clamp(16px,4vw,24px)] shadow-[0_1px_0_rgb(255_255_255/0.8)_inset,0_40px_80px_-46px_rgb(38_37_31/0.5)]"
+  aria-labelledby="oc-card-title"
+>
+  <h2 id="oc-card-title" class="sr-only">Live Compass</h2>
+
+  <div class="flex justify-center">
+    <p
+      class="flex min-w-[112px] items-center justify-center gap-[7px] rounded-full bg-bg px-3 py-[5px]"
+      aria-live="polite"
+    >
+      <span
+        id="oc-status-dot"
+        data-state="wait"
+        class="block size-[7px] shrink-0 rounded-full bg-wait data-[state=blocked]:bg-blocked data-[state=live]:animate-[oc-pulse_1.6s_ease-in-out_infinite] data-[state=live]:bg-live"
+      ></span>
+      <span id="oc-status-text" class="text-[12px] font-semibold text-ink-2">Preview</span>
+    </p>
+  </div>
+
+  <!-- mt-7 clears the bearing marker, which hangs 13px above this box. -->
+  <div class="oc-dial relative mx-auto mt-7 aspect-square">
+    <!-- Fixed bearing marker: where the device points. Never rotates. -->
+    <div
+      class="absolute -top-[13px] left-1/2 z-10 size-0 -translate-x-1/2 border-x-[7px] border-t-[12px] border-x-transparent border-t-ink drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]"
+      aria-hidden="true"
+    >
+    </div>
+
+    <svg viewBox="0 0 200 200" class="absolute inset-0 size-full" role="img" aria-labelledby="oc-svg-title">
+      <title id="oc-svg-title">Compass dial showing the current heading</title>
+      <defs>
+        <radialGradient id="oc-face" cx="50%" cy="36%" r="70%">
+          <stop offset="0%" stop-color="#FFFDF8"></stop>
+          <stop offset="100%" stop-color="#F1EADD"></stop>
+        </radialGradient>
+      </defs>
+
+      <circle cx="100" cy="100" r="100" fill="url(#oc-face)"></circle>
+      <circle cx="100" cy="100" r="99.5" fill="none" stroke="rgb(38 37 31 / 0.06)" stroke-width="1"></circle>
+      <circle cx="100" cy="100" r="92" fill="none" stroke="#A97F3D" stroke-opacity="0.45" stroke-width="1"></circle>
+
+      <g id="oc-rose" class="rose-pivot">
+        {
+          ticks.map((t) => (
+            <line
+              x1={t.x1}
+              y1={t.y1}
+              x2={t.x2}
+              y2={t.y2}
+              stroke={t.major ? '#A97F3D' : 'rgb(38 37 31 / 0.34)'}
+              stroke-width={t.major ? 2.2 : 1}
+              stroke-linecap="round"
+            />
+          ))
+        }
+
+        <!-- North pointer — sits in the tick band (r 74–88), replacing the 0° tick -->
+        <path d="M100 12 L105.5 26 L94.5 26 Z" fill="#A97F3D"></path>
+
+        {
+          cardinalPos.map((c) => (
+            <text
+              x={c.x}
+              y={c.y}
+              text-anchor="middle"
+              dominant-baseline="central"
+              font-family="var(--font-display)"
+              font-size={c.label === 'N' ? 17 : 15}
+              font-weight={c.label === 'N' ? 800 : 600}
+              fill={c.label === 'N' ? '#8A6631' : '#777267'}
+            >
+              {c.label}
+            </text>
+          ))
+        }
+      </g>
+    </svg>
+
+    <!-- Readout sits above the rose and does not rotate. -->
+    <div
+      class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+      aria-hidden="true"
+    >
+      <span id="oc-cardinal" class="font-bold tracking-[0.16em] text-accent">N</span>
+      <span
+        id="oc-deg"
+        class="tnum mt-0.5 font-display font-extrabold leading-none tracking-[-0.02em] text-ink"
+        >0°</span
+      >
+      <span id="oc-ref" class="mt-1 font-semibold tracking-[0.16em] text-ink-4">MAGNETIC NORTH</span
+      >
+    </div>
+  </div>
+
+  <!-- Screen readers get a throttled summary instead of a 60 Hz live region. -->
+  <p id="oc-sr" class="sr-only" aria-live="polite"></p>
+
+  <!-- Primary action. Always rendered and always meaningful, so the slot
+       never changes height and nothing below it shifts. -->
+  <button
+    id="oc-cta"
+    type="button"
+    data-variant="primary"
+    class="mt-4 block w-full rounded-control px-4 py-3.5 text-[15.5px] font-bold transition-colors duration-150 [touch-action:manipulation] data-[variant=primary]:bg-accent data-[variant=primary]:text-surface data-[variant=primary]:hover:bg-accent-hover data-[variant=secondary]:bg-bg data-[variant=secondary]:text-ink data-[variant=secondary]:hover:bg-hairline"
+    >Enable Compass</button
+  >
+
+  <div
+    id="oc-mode"
+    class="mt-2.5 flex gap-1 rounded-control bg-bg p-1"
+    role="group"
+    aria-label="North Reference"
+  >
+    <button
+      type="button"
+      data-mode="magnetic"
+      aria-pressed="true"
+      class="flex-1 rounded-[10px] px-3 py-2.5 text-[13.5px] font-semibold text-ink-2 transition-[background-color,color,box-shadow] duration-150 [touch-action:manipulation] hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(38_37_31/0.12)]"
+      >Magnetic</button
+    >
+    <button
+      type="button"
+      data-mode="true"
+      aria-pressed="false"
+      class="flex-1 rounded-[10px] px-3 py-2.5 text-[13.5px] font-semibold text-ink-2 transition-[background-color,color,box-shadow] duration-150 [touch-action:manipulation] hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(38_37_31/0.12)] data-[busy]:opacity-60"
+      >True North</button
+    >
+  </div>
+
+  <!-- One fixed-height strip. Always occupied, so it can never shift the
+       card: it carries the privacy line until it has something better. -->
+  <p
+    id="oc-info"
+    class="mt-3 flex min-h-[38px] items-center justify-center px-2 text-center text-[12.5px] leading-[1.4] text-ink-3"
+  >
+    Nothing is uploaded. Everything runs on your device.
+  </p>
+</section>
+
+<style>
+  /* One source of truth for the instrument's size. On phones the width wins;
+     on desktop the viewport *height* is what actually constrains the dial,
+     so vh is in the min() too — a short laptop shrinks it instead of
+     pushing the controls below the fold. Everything inside the dial is
+     derived from this, so the instrument stays in proportion at any size. */
+  .oc-dial {
+    /* 70vw    — phones, where width is the binding constraint (unchanged).
+       100vh−… — desktop, where the fixed chrome above and below is what
+                 actually limits the dial; without this it overflows.
+       max(280px…) — floor, so a short laptop window scrolls a little
+                 instead of shrinking the instrument into uselessness.
+       460px   — upper cap, past which it stops reading as an instrument. */
+    --dial: min(70vw, max(265px, calc(100vh - 460px)), 460px);
+    width: var(--dial);
+  }
+
+  #oc-deg {
+    font-size: calc(var(--dial) * 0.2);
+  }
+
+  #oc-cardinal {
+    font-size: calc(var(--dial) * 0.048);
+  }
+
+  #oc-ref {
+    font-size: calc(var(--dial) * 0.0385);
+  }
+</style>
+
+<style is:global>
+  @keyframes oc-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.4;
+      transform: scale(0.82);
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/compass';
+</script>

@@ -1,1 +1,105 @@
 @import "tailwindcss";
+
+/* Font families come from Astro's Fonts API (see astro.config.mjs).
+   `inline` so Tailwind emits the var() reference instead of resolving it. */
+@theme inline {
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+}
+
+@theme {
+  /* ---- Surfaces -------------------------------------------------- */
+  --color-bg: #f1eadd;
+  --color-surface: #fbf7ef;
+  --color-surface-raised: #fffdf8;
+
+  /* ---- Ink ------------------------------------------------------- */
+  --color-ink: #26251f; /* 12.84:1 on bg */
+  --color-ink-2: #57534a; /*  6.40:1 on bg */
+  --color-ink-3: #6e6a60; /*  4.51:1 on bg */
+  --color-ink-4: #777267; /*  4.50:1 on surface — smallest text still AA */
+  --color-ink-faint: #a29c8e; /*  NON-TEXT ONLY (rules, decorative marks) */
+
+  /* ---- Accents --------------------------------------------------- */
+  --color-accent: #1a6b4a; /*  5.41:1 on bg */
+  --color-accent-hover: #14563b;
+  --color-brass: #a97f3d; /*  3.39:1 — instrument graphics, never text */
+  --color-brass-ink: #8a6631; /*  4.88:1 — brass-toned text */
+
+  /* ---- Status ---------------------------------------------------- */
+  --color-live: #1a6b4a;
+  --color-wait: #a38320; /*  3.00:1 — dot only, never text */
+  --color-blocked: #b23a2e; /*  4.96:1 */
+
+  /* ---- Lines ----------------------------------------------------- */
+  --color-hairline: rgb(38 37 31 / 0.1);
+  --color-hairline-strong: rgb(38 37 31 / 0.22);
+
+  /* ---- Radii ----------------------------------------------------- */
+  --radius-control: 14px;
+  --radius-card: 28px;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    /* Tool page: never let the dial drag the page sideways. */
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* Warm, low-opacity tap flash instead of the default blue-black block. */
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+
+  /* One visible focus treatment, everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+}
+
+@layer utilities {
+  /* Rotate about the viewBox centre, not the content bbox, so the
+     pivot stays exact regardless of what's drawn inside.
+     The short transition only matters on devices that report orientation
+     at a low rate — it turns visible stepping into a glide. Headings are
+     already smoothed in JS, so it stays brief enough not to feel laggy. */
+  .rose-pivot {
+    transform-box: view-box;
+    transform-origin: center;
+    transition: transform 100ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    will-change: transform;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Page gutter that also clears notches in landscape. */
+  .gutter {
+    padding-left: max(clamp(18px, 4vw, 28px), env(safe-area-inset-left));
+    padding-right: max(clamp(18px, 4vw, 28px), env(safe-area-inset-right));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
