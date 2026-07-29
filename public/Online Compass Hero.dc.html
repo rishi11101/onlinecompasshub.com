@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{background:#F1EADD;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    a{color:var(--accent,#1E7A54);text-decoration:none}
+    a:hover{color:color-mix(in srgb, var(--accent,#1E7A54) 80%, #000)}
+    @keyframes ocPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
+    ::selection{background:color-mix(in srgb, var(--accent,#1E7A54) 22%, transparent)}
+  </style>
+</helmet>
+<div style="position:relative;min-height:100vh;width:100%;overflow:hidden;background:#F1EADD;font-family:'Hanken Grotesk',system-ui,sans-serif;color:#26251F;">
+
+  <div style="position:absolute;inset:0;z-index:0;pointer-events:none;opacity:var(--grid-op,1);background-image:linear-gradient(rgba(38,37,31,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(38,37,31,.045) 1px,transparent 1px);background-size:46px 46px;background-position:center top;"></div>
+  <div style="position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(1100px 520px at 50% -8%, rgba(255,253,247,.92), rgba(255,253,247,0) 62%);"></div>
+
+  <header style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1180px;margin:0 auto;width:100%;padding:20px clamp(18px,4vw,28px);">
+    <a href="#" style="display:flex;align-items:center;gap:11px;">
+      <span style="position:relative;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#FFFDF8,#EFE7D8);box-shadow:0 0 0 2px var(--brass,#A97F3D),inset 0 -3px 8px rgba(38,37,31,.12);display:flex;align-items:center;justify-content:center;flex:none;">
+        <span style="width:6px;height:20px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(to bottom,var(--north,#A97F3D) 0 50%,#3A382F 50% 100%);display:block;"></span>
+      </span>
+      <span style="font-family:'Schibsted Grotesk',sans-serif;font-weight:700;font-size:19px;letter-spacing:-.01em;color:#26251F;">Online<span style="color:var(--accent,#1E7A54);">Compass</span></span>
+    </a>
+    <nav style="display:flex;align-items:center;gap:clamp(14px,2.6vw,26px);">
+      <a href="#guide" style="font-weight:500;font-size:15px;color:#6E6A60;">Guide</a>
+      <a href="#faq" style="font-weight:500;font-size:15px;color:#6E6A60;">FAQ</a>
+      <button onClick="{{ enable }}" style="border:0;cursor:pointer;font-family:'Hanken Grotesk',sans-serif;font-weight:600;font-size:14.5px;color:#FBF7EF;background:var(--accent,#1E7A54);padding:10px 18px;border-radius:999px;box-shadow:0 10px 20px -12px color-mix(in srgb,var(--accent,#1E7A54) 90%,#000);" style-hover="background:color-mix(in srgb,var(--accent,#1E7A54) 86%,#000);">Open compass</button>
+    </nav>
+  </header>
+
+  <main style="position:relative;z-index:1;max-width:1180px;margin:0 auto;width:100%;padding:clamp(16px,3vw,40px) clamp(18px,4vw,28px) 72px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:clamp(30px,5vw,68px);">
+
+      <div style="flex:1 1 400px;min-width:min(100%,360px);">
+        <div style="display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;background:color-mix(in srgb,var(--accent,#1E7A54) 12%,#FBF7EF);border:1px solid color-mix(in srgb,var(--accent,#1E7A54) 22%,transparent);">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--accent,#1E7A54);display:block;"></span>
+          <span style="font-weight:600;font-size:12.5px;letter-spacing:.12em;color:color-mix(in srgb,var(--accent,#1E7A54) 72%,#26251F);">FREE ONLINE COMPASS</span>
+        </div>
+
+        <h1 style="font-family:'Schibsted Grotesk',sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.025em;font-size:clamp(44px,8.5vw,74px);margin:22px 0 0;color:#26251F;text-wrap:balance;">Find true north,<br>right in your browser.</h1>
+
+        <p style="max-width:30em;margin:22px 0 0;font-size:clamp(16px,2.1vw,18.5px);line-height:1.6;color:#57534A;text-wrap:pretty;">A fast, accurate compass for your phone. Point your device to see your live heading in degrees and direction — no app to install, no sign-up, and your location never leaves the device.</p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;">
+          <button onClick="{{ enable }}" style="border:0;cursor:pointer;font-family:'Hanken Grotesk',sans-serif;font-weight:700;font-size:16px;color:#FBF7EF;background:var(--accent,#1E7A54);padding:15px 26px;border-radius:14px;box-shadow:0 16px 30px -16px color-mix(in srgb,var(--accent,#1E7A54) 90%,#000);" style-hover="background:color-mix(in srgb,var(--accent,#1E7A54) 86%,#000);transform:translateY(-1px);">Enable compass</button>
+          <a href="#guide" style="display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;color:#26251F;background:#FBF7EF;border:1px solid rgba(38,37,31,.14);padding:15px 24px;border-radius:14px;" style-hover="border-color:rgba(38,37,31,.28);">How it works</a>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:30px;">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:#57534A;"><span style="color:var(--accent,#1E7A54);font-weight:700;">✓</span> Free forever</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:#57534A;"><span style="color:var(--accent,#1E7A54);font-weight:700;">✓</span> No install</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:#57534A;"><span style="color:var(--accent,#1E7A54);font-weight:700;">✓</span> Works offline</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:#57534A;"><span style="color:var(--accent,#1E7A54);font-weight:700;">✓</span> No location tracking</span>
+        </div>
+      </div>
+
+      <div style="flex:1 1 380px;min-width:min(100%,340px);display:flex;justify-content:center;">
+        <div style="width:min(100%,430px);background:#FBF7EF;border:1px solid rgba(38,37,31,.08);border-radius:30px;padding:clamp(22px,4vw,30px);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 40px 80px -46px rgba(38,37,31,.55);">
+
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-weight:600;font-size:12.5px;letter-spacing:.14em;color:#8A8478;">LIVE COMPASS</span>
+            <span style="display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:#F1EADD;">
+              <span ref="{{ dotRef }}" style="width:7px;height:7px;border-radius:50%;background:#C9A227;display:block;"></span>
+              <span ref="{{ statusRef }}" style="font-weight:600;font-size:12px;color:#57534A;">Preview</span>
+            </span>
+          </div>
+
+          <div style="position:relative;width:min(76vw,306px);aspect-ratio:1;margin:22px auto 6px;">
+            <div style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #3A382F;z-index:7;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));"></div>
+
+            <div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 36%,#FFFDF8,#F1EADD);box-shadow:inset 0 3px 7px rgba(255,255,255,.85),inset 0 -14px 34px rgba(38,37,31,.10),0 0 0 1px rgba(38,37,31,.05);"></div>
+            <div style="position:absolute;inset:8px;border-radius:50%;border:1px solid color-mix(in srgb,var(--brass,#A97F3D) 45%,transparent);"></div>
+
+            <div ref="{{ roseRef }}" style="position:absolute;inset:0;transition:transform .18s cubic-bezier(.2,.7,.2,1);will-change:transform;">
+              <div style="position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(38,37,31,.30) 0deg 0.5deg,transparent 0.5deg 6deg);-webkit-mask:radial-gradient(circle,transparent 0 44%,#000 44% 47.5%,transparent 48%);mask:radial-gradient(circle,transparent 0 44%,#000 44% 47.5%,transparent 48%);"></div>
+              <div style="position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--brass,#A97F3D) 0deg 1.4deg,transparent 1.4deg 30deg);-webkit-mask:radial-gradient(circle,transparent 0 40%,#000 40% 48%,transparent 48.5%);mask:radial-gradient(circle,transparent 0 40%,#000 40% 48%,transparent 48.5%);opacity:.9;"></div>
+
+              <div style="position:absolute;top:8%;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:15px solid var(--north,#A97F3D);z-index:3;"></div>
+
+              <span style="position:absolute;top:14px;left:50%;transform:translateX(-50%);font-family:'Schibsted Grotesk',sans-serif;font-weight:700;font-size:16px;color:var(--north,#A97F3D);">N</span>
+              <span style="position:absolute;right:15px;top:50%;transform:translateY(-50%);font-family:'Schibsted Grotesk',sans-serif;font-weight:600;font-size:15px;color:#8A8478;">E</span>
+              <span style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-family:'Schibsted Grotesk',sans-serif;font-weight:600;font-size:15px;color:#8A8478;">S</span>
+              <span style="position:absolute;left:15px;top:50%;transform:translateY(-50%);font-family:'Schibsted Grotesk',sans-serif;font-weight:600;font-size:15px;color:#8A8478;">W</span>
+            </div>
+
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:6;pointer-events:none;">
+              <span ref="{{ cardRef }}" style="font-weight:700;font-size:13px;letter-spacing:.16em;color:var(--accent,#1E7A54);">N</span>
+              <span ref="{{ numRef }}" style="font-family:'Schibsted Grotesk',sans-serif;font-weight:800;font-size:clamp(42px,15vw,58px);line-height:1;letter-spacing:-.02em;color:#26251F;margin-top:2px;">0°</span>
+              <span style="font-weight:600;font-size:11px;letter-spacing:.18em;color:#A29C8E;margin-top:4px;">HEADING</span>
+            </div>
+          </div>
+
+          <sc-if value="{{ needsEnable }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ enable }}" style="width:100%;border:0;cursor:pointer;font-family:'Hanken Grotesk',sans-serif;font-weight:700;font-size:15.5px;color:#FBF7EF;background:var(--accent,#1E7A54);padding:14px;border-radius:14px;margin-top:12px;" style-hover="background:color-mix(in srgb,var(--accent,#1E7A54) 86%,#000);">Enable compass</button>
+          </sc-if>
+
+          <sc-if value="{{ showPreviewNote }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:12px 14px;border-radius:12px;background:#F1EADD;">
+              <span style="color:var(--brass,#A97F3D);font-weight:700;line-height:1.4;">◎</span>
+              <span ref="{{ noteRef }}" style="font-size:13.5px;line-height:1.45;color:#6E6A60;">Preview mode — open on a phone for a live reading, then move it in a figure-8 to calibrate.</span>
+            </div>
+          </sc-if>
+
+          <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;">
+            <span style="color:#A29C8E;font-size:12px;">🔒</span>
+            <span style="font-size:12.5px;color:#A29C8E;">Nothing is uploaded. Runs entirely on your device.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#8A5A2B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1E7A54&quot;,&quot;#0E6E6E&quot;,&quot;#3A382F&quot;,&quot;#8A5A2B&quot;],&quot;section&quot;:&quot;Brand&quot;},&quot;northColor&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;Red&quot;,&quot;options&quot;:[&quot;Brass&quot;,&quot;Green&quot;,&quot;Red&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Compass&quot;},&quot;showGrid&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Brand&quot;}}">
+class Component extends DCLogic {
+  roseRef = React.createRef();
+  numRef = React.createRef();
+  cardRef = React.createRef();
+  dotRef = React.createRef();
+  statusRef = React.createRef();
+  noteRef = React.createRef();
+
+  state = { status: 'idle', needsEnable: false, showPreviewNote: true };
+
+  northHex(name){ return name === 'Green' ? '#1E7A54' : name === 'Red' ? '#B23A2E' : '#A97F3D'; }
+
+  applyVars(){
+    const root = document.documentElement.style;
+    root.setProperty('--accent', this.props.accent || '#1E7A54');
+    root.setProperty('--brass', '#A97F3D');
+    root.setProperty('--north', this.northHex(this.props.northColor || 'Brass'));
+    root.setProperty('--grid-op', (this.props.showGrid === false) ? '0' : '1');
+  }
+
+  cardinalOf(h){
+    const d = ['N','NE','E','SE','S','SW','W','NW'];
+    return d[Math.round(((h % 360) + 360) % 360 / 45) % 8];
+  }
+
+  applyHeading(h){
+    const v = ((h % 360) + 360) % 360;
+    if (this.roseRef.current) this.roseRef.current.style.transform = 'rotate(' + (-v) + 'deg)';
+    if (this.numRef.current) this.numRef.current.textContent = Math.round(v) + '\u00B0';
+    if (this.cardRef.current) this.cardRef.current.textContent = this.cardinalOf(v);
+  }
+
+  setStatus(status){
+    const labels = { active:'Live', ready:'Waiting\u2026', 'need-permission':'Tap enable', denied:'Blocked', idle:'Preview', unsupported:'Preview' };
+    const active = status === 'active';
+    if (this.statusRef.current) this.statusRef.current.textContent = labels[status] || 'Preview';
+    if (this.dotRef.current){
+      this.dotRef.current.style.background = active ? 'var(--accent,#1E7A54)' : (status === 'denied' ? '#B23A2E' : '#C9A227');
+      this.dotRef.current.style.animation = active ? 'ocPulse 1.6s ease-in-out infinite' : 'none';
+    }
+    this.setState({ status, needsEnable: (status === 'need-permission' || status === 'denied'), showPreviewNote: status !== 'active' });
+  }
+
+  onOrient = (e) => {
+    let h = null;
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+    else if (typeof e.alpha === 'number') h = (360 - e.alpha) % 360;
+    if (h == null) return;
+    if (this.state.status !== 'active'){ this.setStatus('active'); this.stopDemo(); }
+    this.applyHeading(h);
+  };
+
+  attach(){
+    window.addEventListener('deviceorientationabsolute', this.onOrient, true);
+    window.addEventListener('deviceorientation', this.onOrient, true);
+  }
+
+  startDemo(){
+    this.stopDemo();
+    this._h = 22;
+    this._demo = setInterval(() => {
+      if (this.state.status === 'active') return this.stopDemo();
+      this._h = (this._h + 0.55) % 360;
+      this.applyHeading(this._h);
+    }, 40);
+  }
+  stopDemo(){ if (this._demo){ clearInterval(this._demo); this._demo = null; } }
+
+  enable = async () => {
+    const DOE = window.DeviceOrientationEvent;
+    if (DOE && typeof DOE.requestPermission === 'function'){
+      try {
+        const res = await DOE.requestPermission();
+        if (res === 'granted'){ this.attach(); this.setStatus('ready'); this.startDemo(); }
+        else this.setStatus('denied');
+      } catch (err){ this.setStatus('denied'); }
+    } else if (DOE){
+      this.attach(); this.setStatus('ready'); this.startDemo();
+    }
+  };
+
+  componentDidMount(){
+    this.applyVars();
+    const DOE = window.DeviceOrientationEvent;
+    if (!DOE){ this.setStatus('unsupported'); this.startDemo(); return; }
+    if (typeof DOE.requestPermission === 'function'){ this.setStatus('need-permission'); this.startDemo(); }
+    else { this.attach(); this.setStatus('ready'); this.startDemo(); }
+  }
+  componentDidUpdate(){ this.applyVars(); }
+  componentWillUnmount(){
+    this.stopDemo();
+    window.removeEventListener('deviceorientationabsolute', this.onOrient, true);
+    window.removeEventListener('deviceorientation', this.onOrient, true);
+  }
+
+  renderVals(){
+    return {
+      roseRef: this.roseRef, numRef: this.numRef, cardRef: this.cardRef,
+      dotRef: this.dotRef, statusRef: this.statusRef, noteRef: this.noteRef,
+      enable: this.enable,
+      needsEnable: this.state.needsEnable,
+      showPreviewNote: this.state.showPreviewNote
+    };
+  }
+}
+</script>
+</body>
+</html>
