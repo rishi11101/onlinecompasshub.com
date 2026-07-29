@@ -3,6 +3,17 @@
  * The instrument. Ticks are generated at build time, so the whole dial ships
  * as static markup — the client script only ever writes a single transform.
  */
+import QRCode from 'qrcode';
+
+// Rendered at build time; `qrcode` is a devDependency and never reaches the
+// browser. ~1.5 kB of inline SVG, no runtime cost.
+const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
+  type: 'svg',
+  margin: 0,
+  errorCorrectionLevel: 'M',
+  color: { dark: '#26251F', light: '#FFFDF8' },
+});
+
 const C = 100; // viewBox centre
 
 type Tick = { x1: number; y1: number; x2: number; y2: number; major: boolean };
@@ -42,27 +53,13 @@ const cardinalPos = cardinals.map((c) => {
 ---
 
 <section
-  class="w-full rounded-card border border-hairline bg-surface p-[clamp(16px,4vw,24px)] shadow-[0_1px_0_rgb(255_255_255/0.8)_inset,0_40px_80px_-46px_rgb(38_37_31/0.5)]"
+  class="relative w-full rounded-card border border-hairline bg-surface p-[clamp(16px,4vw,24px)] shadow-[0_1px_0_rgb(255_255_255/0.8)_inset,0_40px_80px_-46px_rgb(38_37_31/0.5)]"
   aria-labelledby="oc-card-title"
 >
   <h2 id="oc-card-title" class="sr-only">Live Compass</h2>
 
-  <div class="flex justify-center">
-    <p
-      class="flex min-w-[112px] items-center justify-center gap-[7px] rounded-full bg-bg px-3 py-[5px]"
-      aria-live="polite"
-    >
-      <span
-        id="oc-status-dot"
-        data-state="wait"
-        class="block size-[7px] shrink-0 rounded-full bg-wait data-[state=blocked]:bg-blocked data-[state=live]:animate-[oc-pulse_1.6s_ease-in-out_infinite] data-[state=live]:bg-live"
-      ></span>
-      <span id="oc-status-text" class="text-[12px] font-semibold text-ink-2">Preview</span>
-    </p>
-  </div>
-
-  <!-- mt-7 clears the bearing marker, which hangs 13px above this box. -->
-  <div class="oc-dial relative mx-auto mt-7 aspect-square">
+  <!-- mt-4 clears the bearing marker, which hangs 13px above this box. -->
+  <div class="oc-dial relative mx-auto mt-4 aspect-square">
     <!-- Fixed bearing marker: where the device points. Never rotates. -->
     <div
       class="absolute -top-[13px] left-1/2 z-10 size-0 -translate-x-1/2 border-x-[7px] border-t-[12px] border-x-transparent border-t-ink drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]"
@@ -134,20 +131,77 @@ const cardinalPos = cardinals.map((c) => {
       <span id="oc-ref" class="mt-1 font-semibold tracking-[0.16em] text-ink-4">MAGNETIC NORTH</span
       >
     </div>
+
+    <!-- Calibration guide. Overlays the dial, so showing it costs no layout
+         and can never shift the card. -->
+    <div
+      id="oc-cal"
+      hidden
+      class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1 rounded-full bg-surface-raised px-[14%] text-center shadow-[inset_0_0_0_1px_rgb(38_37_31/0.06)]"
+    >
+      <!-- Coverage ring. Fills as the device passes through new attitudes,
+           so the figure-8 has a visible finish line instead of running until
+           the user gives up. -->
+      <svg viewBox="0 0 100 100" class="absolute inset-0 size-full -rotate-90" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="rgb(38 37 31 / 0.08)" stroke-width="2.5"
+        ></circle>
+        <circle
+          id="oc-cal-ring"
+          cx="50"
+          cy="50"
+          r="46"
+          fill="none"
+          stroke="#1A6B4A"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-dasharray="289.03"
+          stroke-dashoffset="289.03"></circle>
+      </svg>
+
+      <svg viewBox="0 0 100 62" class="w-[58%]" aria-hidden="true">
+        <path
+          d="M18 31 C18 12, 46 12, 50 31 C54 50, 82 50, 82 31 C82 12, 54 12, 50 31 C46 50, 18 50, 18 31 Z"
+          fill="none"
+          stroke="#A97F3D"
+          stroke-opacity="0.4"
+          stroke-width="2.5"
+          stroke-linecap="round"></path>
+        <circle id="oc-cal-dot" cx="18" cy="31" r="4.5" fill="#1A6B4A"></circle>
+      </svg>
+      <p class="mt-1 text-[13.5px] font-bold leading-tight text-ink">Move Your Phone in a Figure-8</p>
+      <p id="oc-cal-hint" class="text-[12px] leading-[1.35] text-ink-3">
+        Keep it clear of magnets and metal.
+      </p>
+      <button
+        id="oc-cal-done"
+        type="button"
+        class="mt-2 rounded-full bg-bg px-4 py-1.5 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
+        >Done</button
+      >
+    </div>
   </div>
 
   <!-- Screen readers get a throttled summary instead of a 60 Hz live region. -->
   <p id="oc-sr" class="sr-only" aria-live="polite"></p>
 
-  <!-- Primary action. Always rendered and always meaningful, so the slot
-       never changes height and nothing below it shifts. -->
-  <button
-    id="oc-cta"
-    type="button"
-    data-variant="primary"
-    class="mt-4 block w-full rounded-control px-4 py-3.5 text-[15.5px] font-bold transition-colors duration-150 [touch-action:manipulation] data-[variant=primary]:bg-accent data-[variant=primary]:text-surface data-[variant=primary]:hover:bg-accent-hover data-[variant=secondary]:bg-bg data-[variant=secondary]:text-ink data-[variant=secondary]:hover:bg-hairline"
-    >Enable Compass</button
-  >
+  <!-- Action row. Both slots are always rendered, so the row height never
+       changes and nothing below it shifts. -->
+  <div class="mt-4 flex gap-2">
+    <button
+      id="oc-cta"
+      type="button"
+      data-variant="primary"
+      class="flex-[2] rounded-control px-4 py-3.5 text-[15.5px] font-bold transition-colors duration-150 [touch-action:manipulation] data-[variant=primary]:bg-accent data-[variant=primary]:text-surface data-[variant=primary]:hover:bg-accent-hover data-[variant=secondary]:bg-bg data-[variant=secondary]:text-ink data-[variant=secondary]:hover:bg-hairline"
+      >Enable Compass</button
+    >
+    <button
+      id="oc-coords"
+      type="button"
+      aria-pressed="false"
+      class="flex-1 rounded-control bg-bg px-3 py-3.5 text-[14px] font-semibold text-ink-2 transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline hover:text-ink aria-pressed:text-ink data-[busy]:opacity-60"
+      >Coordinates</button
+    >
+  </div>
 
   <div
     id="oc-mode"
@@ -171,14 +225,67 @@ const cardinalPos = cardinals.map((c) => {
     >
   </div>
 
-  <!-- One fixed-height strip. Always occupied, so it can never shift the
-       card: it carries the privacy line until it has something better. -->
+  <!-- Status and transient messages. Empty most of the time, but the height
+       stays reserved so a message arriving can never shift the card — with
+       the layout vertically centred, growth here would move everything.
+       The dot rides on opacity for the same reason: toggling `hidden`
+       would nudge the centred text sideways when the sensor came alive. -->
   <p
     id="oc-info"
-    class="mt-3 flex min-h-[38px] items-center justify-center px-2 text-center text-[12.5px] leading-[1.4] text-ink-3"
+    aria-live="polite"
+    class="mt-2 flex min-h-[24px] items-center justify-center gap-2 px-2 text-center text-[12.5px] leading-[1.35] text-ink-3"
   >
-    Nothing is uploaded. Everything runs on your device.
+    <span
+      id="oc-live-dot"
+      data-state="idle"
+      class="block size-[6px] shrink-0 rounded-full opacity-0 transition-opacity duration-300 data-[state=blocked]:bg-blocked data-[state=blocked]:opacity-100 data-[state=live]:animate-[oc-pulse_1.6s_ease-in-out_infinite] data-[state=live]:bg-live data-[state=live]:opacity-100"
+      aria-hidden="true"></span>
+    <span id="oc-info-text"></span>
   </p>
+
+  <!-- Result of tapping Enable Compass on a machine with no magnetometer.
+       Native <dialog> gives focus trap, ESC and backdrop for free, and the
+       top layer means opening it cannot shift the page. -->
+  <dialog
+    id="oc-modal"
+    class="oc-modal w-[min(92vw,380px)] rounded-card border border-hairline bg-surface p-[clamp(20px,5vw,28px)] text-center text-ink"
+    aria-labelledby="oc-modal-title"
+  >
+    <h2 id="oc-modal-title" class="font-display text-[21px] font-extrabold tracking-[-0.01em]">
+      No Compass Sensor Here
+    </h2>
+    <p class="mt-2 text-balance text-[13.5px] leading-[1.5] text-ink-2">
+      Magnetometers are phone hardware — laptops and desktops don't have one, so the dial above is
+      a demo. Scan to open the live compass on your phone.
+    </p>
+
+    <div class="mx-auto mt-4 size-[172px] rounded-xl bg-surface-raised p-2.5" set:html={qrSvg} />
+
+    <div class="mt-3 flex items-center gap-2 rounded-control bg-bg p-1.5">
+      <code
+        translate="no"
+        class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap px-2 text-left text-[12.5px] text-ink-2"
+        >onlinecompasshub.com</code
+      >
+      <button
+        id="oc-copy"
+        type="button"
+        class="shrink-0 rounded-[10px] bg-surface px-3 py-2 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
+        >Copy</button
+      >
+    </div>
+
+    <!-- The click still has to pay off, so anything that does work on a
+         desktop goes here rather than leaving only a rejection. -->
+    <p id="oc-modal-loc" hidden class="mt-3 text-[12.5px] leading-[1.45] text-ink-3"></p>
+
+    <button
+      id="oc-modal-close"
+      type="button"
+      class="mt-4 w-full rounded-control bg-accent px-4 py-3 text-[15px] font-bold text-surface transition-colors duration-150 [touch-action:manipulation] hover:bg-accent-hover"
+      >Got It</button
+    >
+  </dialog>
 </section>
 
 <style>
@@ -194,7 +301,10 @@ const cardinalPos = cardinals.map((c) => {
        max(280px…) — floor, so a short laptop window scrolls a little
                  instead of shrinking the instrument into uselessness.
        460px   — upper cap, past which it stops reading as an instrument. */
-    --dial: min(70vw, max(265px, calc(100vh - 460px)), 460px);
+    /* 400px is the fixed chrome at its worst case — a narrow phone, where
+       the subtitle wraps to two lines. Sized to that rather than to the
+       desktop measurement, so the smallest screens still clear the fold. */
+    --dial: min(76vw, max(240px, calc(100vh - 400px)), 500px);
     width: var(--dial);
   }
 
@@ -208,6 +318,45 @@ const cardinalPos = cardinals.map((c) => {
 
   #oc-ref {
     font-size: calc(var(--dial) * 0.0385);
+  }
+
+  .oc-modal {
+    margin: auto; /* centres it in the top layer */
+    box-shadow: 0 40px 90px -40px rgb(38 37 31 / 0.55);
+  }
+
+  .oc-modal::backdrop {
+    background: rgb(38 37 31 / 0.42);
+  }
+
+  .oc-modal :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The dot traces the figure-8 the user is being asked to perform.
+     Instructional rather than decorative, but the global reduced-motion
+     rule still flattens it for anyone who asked for that. */
+  #oc-cal-ring {
+    transition: stroke-dashoffset 200ms linear;
+  }
+
+  #oc-cal-dot {
+    offset-path: path(
+      'M18 31 C18 12, 46 12, 50 31 C54 50, 82 50, 82 31 C82 12, 54 12, 50 31 C46 50, 18 50, 18 31 Z'
+    );
+    offset-rotate: 0deg;
+    animation: oc-trace 3s linear infinite;
+  }
+
+  @keyframes oc-trace {
+    from {
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
   }
 </style>
 

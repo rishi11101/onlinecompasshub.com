@@ -1,6 +1,8 @@
 import {
   AngleSmoother,
+  OrientationCoverage,
   RotationAccumulator,
+  StuckDetector,
   cardinalOf,
   headingFromEuler,
   norm360,
@@ -14,27 +16,24 @@ interface WebkitOrientationEvent extends DeviceOrientationEvent {
   webkitCompassAccuracy?: number;
 }
 
-const STATUS_LABEL: Record<Status, string> = {
-  preview: 'Preview',
-  'need-permission': 'Tap to Enable',
-  waiting: 'Waiting…',
-  live: 'Live',
-  blocked: 'Blocked',
-  unsupported: 'Preview',
+type PermissionCapableDOE = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<PermissionState | 'granted' | 'denied'>;
 };
 
-const PRIVACY = 'Nothing is uploaded. Everything runs on your device.';
-
+// Deliberately sparse. The strip only speaks when it has something the
+// interface cannot already show: the green CTA covers `need-permission`,
+// and a needle that tracks your movement covers `waiting`.
+// The demo line must stay short enough to hold ONE line at 360px. It appears
+// automatically 3s after load, with no user input, so a wrap would grow the
+// strip and shift the whole (vertically centred) card — a pure CLS penalty.
+// The longer messages below are all reached by tapping something, and
+// user-initiated shifts don't count against it.
 const INFO: Partial<Record<Status, string>> = {
-  preview: 'Preview mode — open this on a phone for a live reading.',
-  unsupported: 'This device has no compass sensor. Open the page on a phone.',
-  'need-permission': 'Tap Enable Compass to start reading your heading.',
+  preview: 'Demo reading — no compass sensor.',
+  unsupported: 'Demo reading — no compass sensor.',
   blocked: 'Motion access is blocked. Allow it for this site in your browser settings, then tap Enable Compass.',
-  live: PRIVACY,
-  waiting: PRIVACY,
+  live: 'Live',
 };
-
-const CALIBRATE = 'Move the phone in a figure-8, clear of magnets and metal.';
 
 const el = <T extends HTMLElement | SVGElement>(id: string): T =>
   document.getElementById(id) as unknown as T;
@@ -44,12 +43,20 @@ function init(): void {
   const degEl = el('oc-deg');
   const cardEl = el('oc-cardinal');
   const refEl = el('oc-ref');
-  const statusText = el('oc-status-text');
-  const statusDot = el('oc-status-dot');
   const cta = el<HTMLButtonElement>('oc-cta');
+  const coordsBtn = el<HTMLButtonElement>('oc-coords');
   const modeGroup = el('oc-mode');
-  const infoEl = el('oc-info');
+  const liveDot = el('oc-live-dot');
+  const infoEl = el('oc-info-text');
   const srEl = el('oc-sr');
+  const cal = el('oc-cal');
+  const calDone = el<HTMLButtonElement>('oc-cal-done');
+  const calRing = el<SVGCircleElement>('oc-cal-ring');
+  const calHint = el('oc-cal-hint');
+  const modal = el<HTMLDialogElement>('oc-modal');
+  const modalClose = el<HTMLButtonElement>('oc-modal-close');
+  const modalLoc = el('oc-modal-loc');
+  const copyBtn = el<HTMLButtonElement>('oc-copy');
 
   if (!rose || !degEl) return;
 
@@ -58,8 +65,6 @@ function init(): void {
 
   let status: Status = 'preview';
   let mode: Mode = 'magnetic';
-  let declination = 0;
-  let declinationReady = false;
 
   let magnetic: number | null = null;
   let frame = 0;
@@ -68,7 +73,22 @@ function init(): void {
   let lastSrUpdate = 0;
   let infoHold = 0;
 
+  let coords: GeolocationCoordinates | null = null;
+  let declination = 0;
+  let declinationReady = false;
+  let coordsText = '';
+  let declText = '';
+  let declShort = '';
+
+  let calibrating = false;
+  let calDismissed = false;
+
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // A device with hover and a fine pointer is, in practice, a machine with no
+  // magnetometer. Known synchronously, so the button can be labelled right
+  // from the first paint instead of flip-flopping three seconds later.
+  const likelyNoSensor = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ---------------------------------------------------------------- paint */
 
@@ -82,9 +102,12 @@ function init(): void {
     if (magnetic === null) return;
 
     const shown = norm360(magnetic + (mode === 'true' ? declination : 0));
-    rose.style.transform = `rotate(${-rotation.push(shown)}deg)`;
+    const accumulated = rotation.push(shown);
+    rose.style.transform = `rotate(${-accumulated}deg)`;
     degEl.textContent = `${Math.round(shown) % 360}°`;
     cardEl.textContent = cardinalOf(shown);
+
+    if (status === 'live') trackForStuck(accumulated);
 
     // Announce sparingly — a live region on a value changing 60× a second
     // is unusable with a screen reader.
@@ -97,26 +120,196 @@ function init(): void {
 
   /* ----------------------------------------------------------------- info */
 
+  /** What the strip shows when nothing transient is holding it. */
+  function restingInfo(): string {
+    // Declination only belongs here while it's actually being applied —
+    // leaving it up in magnetic mode makes the toggle look broken.
+    if (coordsText) return mode === 'true' && declText ? `${coordsText} · ${declText}` : coordsText;
+    // On a machine with no magnetometer the modal delivers the explanation
+    // on tap, so the strip stays quiet rather than pre-empting the click.
+    const noSensor = status === 'preview' || status === 'unsupported';
+    if (noSensor && likelyNoSensor) return '';
+    return INFO[status] ?? '';
+  }
+
   function setInfo(text: string, holdMs = 0): void {
     if (holdMs === 0 && performance.now() < infoHold) return;
     infoEl.textContent = text;
-    if (holdMs > 0) infoHold = performance.now() + holdMs;
+    if (holdMs > 0) {
+      infoHold = performance.now() + holdMs;
+      setTimeout(() => {
+        if (performance.now() >= infoHold) infoEl.textContent = restingInfo();
+      }, holdMs + 30);
+    }
   }
+
+  const refreshInfo = (): void => setInfo(restingInfo());
 
   /* --------------------------------------------------------------- status */
 
   function setStatus(next: Status): void {
     status = next;
-    statusText.textContent = STATUS_LABEL[next];
-    statusDot.dataset.state = next === 'live' ? 'live' : next === 'blocked' ? 'blocked' : 'wait';
 
-    // Once live the sensor needs no starting, so the button becomes the
-    // thing you actually reach for next: recalibration.
+    // The moving needle is the real proof it's live, so this is only a
+    // quiet confirmation: invisible unless the reading is real or refused.
+    liveDot.dataset.state = next === 'live' ? 'live' : next === 'blocked' ? 'blocked' : 'idle';
+
+    // Android starts on its own, so a setup prompt there is pure noise.
+    // iOS genuinely needs one. Desktop keeps it too: the button really does
+    // attempt to start the sensor, and reports back when there isn't one.
     const liveNow = next === 'live';
-    cta.textContent = liveNow ? 'Recalibrate' : 'Enable Compass';
-    cta.dataset.variant = liveNow ? 'secondary' : 'primary';
+    const offersEnable = next === 'need-permission' || next === 'blocked' || likelyNoSensor;
+    // Don't stomp on a loading label that a click is currently showing.
+    if (!cta.dataset.busy) {
+      cta.textContent = liveNow ? 'Recalibrate' : offersEnable ? 'Enable Compass' : 'Calibrate';
+    }
+    cta.dataset.variant = liveNow ? 'secondary' : offersEnable ? 'primary' : 'secondary';
 
-    setInfo(INFO[next] ?? PRIVACY);
+    // Say plainly, inside the instrument, that an idle dial isn't a reading.
+    if (!liveNow && likelyNoSensor) refEl.textContent = 'DEMO READING';
+    else if (liveNow) refEl.textContent = mode === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH';
+
+    if (!liveNow) setWakeLock(false);
+    else void setWakeLock(true);
+
+    refreshInfo();
+  }
+
+  /* ---------------------------------------------------------- calibration */
+
+  /* ---------------------------------------------------------------- modal */
+
+  function openModal(): void {
+    // Fold in whatever *does* work on this machine, so the tap pays off
+    // instead of being a pure rejection.
+    if (coordsText) {
+      modalLoc.textContent = declText
+        ? `You're at ${coordsText}. Magnetic declination here is ${declShort}.`
+        : `You're at ${coordsText}.`;
+      modalLoc.hidden = false;
+    } else {
+      modalLoc.hidden = true;
+    }
+    if (typeof modal.showModal === 'function') modal.showModal();
+    else modal.setAttribute('open', '');
+  }
+
+  modalClose.addEventListener('click', () => modal.close());
+
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('https://onlinecompasshub.com');
+      copyBtn.textContent = 'Copied';
+    } catch {
+      // Clipboard access can be refused. Select the URL so the usual
+      // keyboard shortcut still works, whatever platform this is.
+      const url = modal.querySelector('code');
+      if (url) {
+        const range = document.createRange();
+        range.selectNodeContents(url);
+        const sel = getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+      copyBtn.textContent = 'Selected';
+    }
+    setTimeout(() => (copyBtn.textContent = 'Copy'), 2000);
+  });
+
+  /* ---------------------------------------------------------- calibration */
+
+  const coverage = new OrientationCoverage();
+  const RING_LEN = 289.03; // 2πr for r=46 in the overlay's 100×100 viewBox
+  let shownPct = -1;
+
+  function showCalibration(manual = false): void {
+    if (calibrating) return;
+    calibrating = true;
+    if (manual) calDismissed = false;
+    coverage.reset();
+    shownPct = -1;
+    paintCoverage();
+    cal.hidden = false;
+  }
+
+  function paintCoverage(): void {
+    const pct = Math.round(coverage.progress * 100);
+    if (pct === shownPct) return; // avoid pointless DOM writes at sensor rate
+    shownPct = pct;
+    calRing.style.strokeDashoffset = String(RING_LEN * (1 - coverage.progress));
+    calHint.textContent =
+      pct >= 100 ? 'Done — that should do it.' : `Keep going… ${pct}%`;
+  }
+
+  function hideCalibration(confirm: boolean): void {
+    if (!calibrating) return;
+    calibrating = false;
+    cal.hidden = true;
+    calHint.textContent = 'Keep it clear of magnets and metal.';
+    if (confirm) setInfo('Compass calibrated.', 2500);
+  }
+
+  calDone.addEventListener('click', () => {
+    calDismissed = true;
+    hideCalibration(false);
+  });
+
+  /* --- stuck detection --------------------------------------------------- */
+
+  const stuck = new StuckDetector();
+  let motionAttached = false;
+
+  function onMotion(e: DeviceMotionEvent): void {
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x === null || a.y === null || a.z === null) return;
+    stuck.addMotion(Math.hypot(a.x, a.y, a.z));
+  }
+
+  function attachMotion(): void {
+    if (motionAttached || !('DeviceMotionEvent' in window)) return;
+    // iOS gates motion behind its own prompt and already reports accuracy
+    // directly, so this heuristic is only needed where it needs no prompt.
+    if (typeof (DeviceMotionEvent as PermissionCapableDOE).requestPermission === 'function') return;
+    addEventListener('devicemotion', onMotion, { passive: true });
+    motionAttached = true;
+  }
+
+  function trackForStuck(accumulated: number): void {
+    const verdict = stuck.addHeading(performance.now(), accumulated);
+    if (verdict === 'stuck') {
+      if (!calDismissed) showCalibration();
+    } else if (verdict === 'ok') {
+      // Reading again — clear the guide and let it re-arm for next time.
+      calDismissed = false;
+      hideCalibration(calibrating);
+    }
+  }
+
+  /* ------------------------------------------------------------ wake lock */
+
+  type WakeLockNavigator = Navigator & {
+    wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> };
+  };
+  let wakeLock: { release: () => Promise<void> } | null = null;
+
+  async function setWakeLock(on: boolean): Promise<void> {
+    const nav = navigator as WakeLockNavigator;
+    if (!nav.wakeLock) return;
+    if (on && !wakeLock) {
+      // Nobody wants the screen sleeping while they're following a bearing.
+      try {
+        wakeLock = await nav.wakeLock.request('screen');
+      } catch {
+        /* denied or not permitted — not worth surfacing */
+      }
+    } else if (!on && wakeLock) {
+      try {
+        await wakeLock.release();
+      } catch {
+        /* already gone */
+      }
+      wakeLock = null;
+    }
   }
 
   /* ----------------------------------------------------------------- demo */
@@ -126,7 +319,6 @@ function init(): void {
     let last = performance.now();
     const tick = (now: number): void => {
       if (status === 'live') return stopDemo();
-      // Time-based, not frame-based, so it drifts at one rate on any display.
       demoAngle = norm360(demoAngle + ((now - last) / 1000) * 9);
       last = now;
       magnetic = demoAngle;
@@ -153,10 +345,23 @@ function init(): void {
       // iOS already tilt-compensates this via CoreMotion. Trust it.
       h = e.webkitCompassHeading;
       const acc = e.webkitCompassAccuracy;
-      // Negative accuracy means the magnetometer needs calibrating.
-      if (typeof acc === 'number' && (acc < 0 || acc > 20)) setInfo(CALIBRATE);
+      if (typeof acc === 'number') {
+        // Negative means uncalibrated; large means a poor fix.
+        if ((acc < 0 || acc > 20) && !calDismissed) showCalibration();
+        else if (acc >= 0 && acc <= 15) hideCalibration(calibrating);
+      }
     } else if (e.absolute && e.alpha !== null && e.beta !== null && e.gamma !== null) {
       h = headingFromEuler(e.alpha, e.beta, e.gamma);
+    }
+
+    // Score how much of the orientation sphere the figure-8 has covered.
+    if (calibrating && e.alpha !== null && e.beta !== null && e.gamma !== null) {
+      coverage.add(e.alpha, e.beta, e.gamma);
+      paintCoverage();
+      if (coverage.complete) {
+        // If it's still wrong, the stuck detector re-opens this in ~4.5s.
+        hideCalibration(true);
+      }
     }
 
     if (h === null) return;
@@ -165,7 +370,9 @@ function init(): void {
       stopDemo();
       smoother.reset();
       rotation.reset();
+      stuck.reset();
       setStatus('live');
+      attachMotion();
     }
 
     magnetic = smoother.push(h);
@@ -180,10 +387,6 @@ function init(): void {
   }
 
   /* ----------------------------------------------------------- permission */
-
-  type PermissionCapableDOE = typeof DeviceOrientationEvent & {
-    requestPermission?: () => Promise<PermissionState | 'granted' | 'denied'>;
-  };
 
   async function enable(): Promise<void> {
     const DOE = window.DeviceOrientationEvent as PermissionCapableDOE | undefined;
@@ -200,30 +403,52 @@ function init(): void {
     attach();
     setStatus('waiting');
     startDemo();
+    armSensorTimeout();
   }
 
-  /* ---------------------------------------------------------- declination */
+  /* ------------------------------------------------------------- location */
 
-  async function loadDeclination(): Promise<boolean> {
-    if (declinationReady) return true;
+  const fmtCoord = (v: number, pos: string, neg: string): string =>
+    `${Math.abs(v).toFixed(4)}°${v >= 0 ? pos : neg}`;
+
+  async function ensureLocation(): Promise<boolean> {
+    if (coords) return true;
     if (!('geolocation' in navigator)) return false;
 
     const pos = await new Promise<GeolocationPosition | null>((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        resolve,
-        () => resolve(null),
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
-      );
+      navigator.geolocation.getCurrentPosition(resolve, () => resolve(null), {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 600000,
+      });
     });
     if (!pos) return false;
 
-    // ~10 kB gzipped of WMM coefficients, fetched only if True North is used.
-    const { magvar } = await import('magvar');
-    declination = magvar(pos.coords.latitude, pos.coords.longitude);
+    coords = pos.coords;
+    coordsText = `${fmtCoord(coords.latitude, 'N', 'S')} ${fmtCoord(coords.longitude, 'E', 'W')}`;
+    coordsBtn.setAttribute('aria-pressed', 'true');
+    refreshInfo();
+    return true;
+  }
+
+  async function ensureDeclination(): Promise<boolean> {
+    if (declinationReady) return true;
+    if (!(await ensureLocation()) || !coords) return false;
+
+    try {
+      // ~10 kB gzipped of WMM coefficients, fetched only if True North is used.
+      const { magvar } = await import('magvar');
+      declination = magvar(coords.latitude, coords.longitude);
+    } catch {
+      // A dropped connection mid-session shouldn't strand the control.
+      return false;
+    }
     declinationReady = true;
 
     const sign = declination >= 0 ? '+' : '−';
-    setInfo(`${sign}${Math.abs(declination).toFixed(1)}° declination at your location.`, 6000);
+    declShort = `${sign}${Math.abs(declination).toFixed(1)}°`;
+    declText = `${declShort} declination`;
+    refreshInfo();
     return true;
   }
 
@@ -232,28 +457,72 @@ function init(): void {
 
     if (next === 'true') {
       const btn = modeGroup.querySelector<HTMLButtonElement>('[data-mode="true"]');
-      if (btn) btn.dataset.busy = 'true';
-      const ok = await loadDeclination();
-      if (btn) delete btn.dataset.busy;
+      // withLoading's `finally` clears the state even if the lazy WMM chunk
+      // fails, so the control can't sit greyed out for the rest of the session.
+      const ok = btn
+        ? await withLoading(btn, 'Locating…', ensureDeclination)
+        : await ensureDeclination();
       if (!ok) {
-        setInfo('Location unavailable, so true north cannot be calculated.', 6000);
+        setInfo('Could not work out true north here. Showing magnetic north.', 5000);
         return;
       }
     }
 
     mode = next;
-    refEl.textContent = next === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH';
+    if (status === 'live' || !likelyNoSensor) {
+      refEl.textContent = next === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH';
+    }
     for (const b of modeGroup.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
       b.setAttribute('aria-pressed', String(b.dataset.mode === next));
     }
+    // Must run after `mode` is assigned: ensureDeclination() refreshes the
+    // strip while the mode is still the old one, so the declination it just
+    // calculated would otherwise never appear.
+    refreshInfo();
     schedulePaint();
   }
 
   /* ------------------------------------------------------------- wire up  */
 
-  cta.addEventListener('click', () => {
-    if (status === 'live') setInfo(CALIBRATE, 8000);
-    else void enable();
+  /** Geolocation can take several seconds; never leave a button looking dead. */
+  async function withLoading<T>(
+    btn: HTMLElement,
+    label: string,
+    fn: () => Promise<T>,
+  ): Promise<T> {
+    const original = btn.textContent;
+    btn.dataset.busy = 'true';
+    btn.setAttribute('aria-busy', 'true');
+    btn.textContent = label;
+    try {
+      return await fn();
+    } finally {
+      delete btn.dataset.busy;
+      btn.removeAttribute('aria-busy');
+      if (btn.textContent === label) btn.textContent = original;
+    }
+  }
+
+  cta.addEventListener('click', async () => {
+    if (status === 'live') return showCalibration(true);
+
+    if (likelyNoSensor) {
+      // Genuinely attempt it, then report the outcome — the button is doing
+      // what it says, not opening a dialog that was always going to appear.
+      await withLoading(cta, 'Checking…', async () => {
+        await enable();
+        await new Promise((r) => setTimeout(r, 1200));
+      });
+      if (status !== 'live') openModal();
+      return;
+    }
+    void enable();
+  });
+
+  coordsBtn.addEventListener('click', async () => {
+    if (coords) return; // already in the strip
+    const ok = await withLoading(coordsBtn, 'Locating…', ensureLocation);
+    if (!ok) setInfo('Location unavailable. Allow location access to see coordinates.', 5000);
   });
 
   modeGroup.addEventListener('click', (ev) => {
@@ -263,9 +532,26 @@ function init(): void {
 
   // Don't burn battery animating a tab nobody is looking at.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopDemo();
-    else if (status !== 'live') startDemo();
+    if (document.hidden) {
+      stopDemo();
+      void setWakeLock(false);
+    } else {
+      if (status !== 'live') startDemo();
+      else void setWakeLock(true); // wake locks are dropped on hide
+    }
   });
+
+  /* --------------------------------------------------------------- start  */
+
+  // Re-armable, so a later Enable tap can also fall back to the demo state
+  // instead of stranding the page in a silent `waiting`.
+  let sensorTimer = 0;
+  function armSensorTimeout(): void {
+    clearTimeout(sensorTimer);
+    sensorTimer = window.setTimeout(() => {
+      if (status === 'waiting') setStatus('preview');
+    }, 3000);
+  }
 
   const DOE = window.DeviceOrientationEvent as PermissionCapableDOE | undefined;
   if (!DOE) {
@@ -275,13 +561,9 @@ function init(): void {
   } else {
     attach();
     setStatus('waiting');
+    armSensorTimeout();
   }
   startDemo();
-
-  // If nothing arrives, there's no usable magnetometer (most desktops).
-  setTimeout(() => {
-    if (status === 'waiting') setStatus('preview');
-  }, 3000);
 }
 
 if (document.readyState === 'loading') {

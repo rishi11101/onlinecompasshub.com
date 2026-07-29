@@ -16,5 +16,8 @@
     "astro": "^7.1.5",
     "magvar": "^2.0.1",
     "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "qrcode": "^1.5.4"
   }
 }

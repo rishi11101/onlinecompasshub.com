@@ -119,6 +119,146 @@ export class AngleSmoother {
 }
 
 /**
+ * Scores how much of the orientation sphere the device has been through.
+ *
+ * Magnetometer calibration needs samples from many attitudes — that is the
+ * whole reason for the figure-8. The browser never exposes raw magnetometer
+ * readings (`Magnetometer` is flag-gated in Chrome and absent in Safari), so
+ * we cannot watch the OS solve its ellipsoid. What we *can* do is watch the
+ * device's own attitude and measure whether the user has covered enough
+ * ground, which turns "wave your phone until something happens" into a task
+ * with a visible finish line.
+ *
+ * The screen normal (device +Z) in world coordinates is binned onto a coarse
+ * sphere: a cap at each pole plus 8 azimuth sectors × 2 elevation bands.
+ */
+export class OrientationCoverage {
+  private readonly seen = new Set<string>();
+  private readonly target: number;
+
+  /**
+   * `target` distinct bins counts as complete. 18 exist, but measured against
+   * real motions the numbers cluster hard: motionless or spun flat on a table
+   * covers 1, tilting side to side covers 3, and a genuine figure-8 tops out
+   * at 9. 8 sits in that gap — reached about 60% of the way through one
+   * figure-8, and unreachable by fidgeting.
+   */
+  constructor(target = 8) {
+    this.target = target;
+  }
+
+  add(alpha: number, beta: number, gamma: number): void {
+    const a = alpha * (Math.PI / 180);
+    const b = beta * (Math.PI / 180);
+    const g = gamma * (Math.PI / 180);
+    const sa = Math.sin(a), ca = Math.cos(a);
+    const sb = Math.sin(b), cb = Math.cos(b);
+    const sg = Math.sin(g), cg = Math.cos(g);
+
+    // Device +Z (screen normal) expressed in world axes.
+    const x = ca * sg + sa * sb * cg;
+    const y = sa * sg - ca * sb * cg;
+    const z = cb * cg;
+
+    // Near the poles azimuth is meaningless, so collapse it to one cap.
+    if (z > 0.85) {
+      this.seen.add('up');
+      return;
+    }
+    if (z < -0.85) {
+      this.seen.add('down');
+      return;
+    }
+    const sector = Math.floor(((Math.atan2(y, x) + Math.PI) / (2 * Math.PI)) * 8) % 8;
+    this.seen.add(`${sector}:${z >= 0 ? 1 : 0}`);
+  }
+
+  /** 0–1. */
+  get progress(): number {
+    return Math.min(1, this.seen.size / this.target);
+  }
+
+  get complete(): boolean {
+    return this.seen.size >= this.target;
+  }
+
+  reset(): void {
+    this.seen.clear();
+  }
+}
+
+export type StuckVerdict = 'stuck' | 'ok' | null;
+
+/**
+ * Detects a frozen or wrong magnetometer.
+ *
+ * Android exposes no accuracy value at all — `webkitCompassAccuracy` is
+ * iOS-only — so on most devices a broken compass has to be inferred. A
+ * heading that barely moves is not itself suspicious: a phone lying on a
+ * desk should read constant. It is only suspicious when the accelerometer
+ * says the device *is* moving and the heading still refuses to follow.
+ *
+ * Feeding it accumulated (unwrapped) headings means the 359°/0° seam can't
+ * masquerade as a huge spread.
+ *
+ * Returns 'stuck' or 'ok' once per completed window, and null while the
+ * current window is still filling.
+ */
+export class StuckDetector {
+  private samples: { t: number; h: number }[] = [];
+  private motion = 0;
+  private lastAccel: number | null = null;
+
+  private readonly windowMs: number;
+  private readonly spreadDeg: number;
+  private readonly motionSum: number;
+  private readonly minSamples: number;
+
+  constructor(windowMs = 4500, spreadDeg = 3, motionSum = 22, minSamples = 20) {
+    this.windowMs = windowMs;
+    this.spreadDeg = spreadDeg;
+    this.motionSum = motionSum;
+    this.minSamples = minSamples;
+  }
+
+  /** Feed accelerometer magnitude (m/s², gravity included). */
+  addMotion(magnitude: number): void {
+    if (this.lastAccel !== null) this.motion += Math.abs(magnitude - this.lastAccel);
+    this.lastAccel = magnitude;
+  }
+
+  addHeading(t: number, accumulated: number): StuckVerdict {
+    this.samples.push({ t, h: accumulated });
+    while (this.samples.length && t - this.samples[0].t > this.windowMs) this.samples.shift();
+
+    if (this.samples.length < this.minSamples) return null;
+    if (t - this.samples[0].t < this.windowMs) return null;
+
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const s of this.samples) {
+      if (s.h < lo) lo = s.h;
+      if (s.h > hi) hi = s.h;
+    }
+    const spread = hi - lo;
+    const moved = this.motion > this.motionSum;
+
+    this.samples = [];
+    this.motion = 0;
+
+    if (spread < this.spreadDeg && moved) return 'stuck';
+    if (spread > this.spreadDeg * 3) return 'ok';
+    return null;
+  }
+
+  reset(): void {
+    this.samples = [];
+    this.motion = 0;
+    this.lastAccel = null;
+  }
+}
+
+/**
  * Turns a wrapping 0–360 heading into a continuously accumulating rotation.
  *
  * Handing raw degrees to CSS makes the dial unwind 358° the long way round
