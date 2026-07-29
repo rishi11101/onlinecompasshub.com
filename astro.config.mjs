@@ -30,6 +30,16 @@ export default defineConfig({
     },
   ],
 
+  build: {
+    // Astro's default only inlines stylesheets under 4 kB, so ours shipped as
+    // a separate render-blocking request. Inlining removes a round-trip from
+    // the critical path, and since @font-face lives in that CSS it also stops
+    // the body font being discovered a round-trip late.
+    // Revisit once there are several pages: inlined CSS isn't shared between
+    // them, so the cache win would start to outweigh the round-trip saved.
+    inlineStylesheets: 'always',
+  },
+
   vite: {
     plugins: [tailwindcss()]
   }
