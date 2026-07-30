@@ -1,0 +1,52 @@
+---
+/**
+ * Slim tool switcher.
+ *
+ * Deliberately in normal flow rather than fixed: the compass page centres its
+ * instrument in the remaining height, and a floating bar would either overlap
+ * the dial on a short window or need a matching spacer anyway.
+ */
+interface Props {
+  current: 'compass' | 'sun' | 'moon';
+}
+
+const { current } = Astro.props;
+
+const tools = [
+  { href: '/', label: 'Compass', key: 'compass' },
+  { href: '/sun-position/', label: 'Sun', key: 'sun' },
+  { href: '/moon-position/', label: 'Moon', key: 'moon' },
+] as const;
+---
+
+<nav
+  class="gutter relative z-20 mx-auto flex h-12 w-full max-w-[640px] shrink-0 items-center justify-between"
+  aria-label="Tools"
+>
+  <a
+    href="/"
+    class="flex items-center gap-2 rounded-[10px] transition-opacity duration-150 hover:opacity-75"
+  >
+    <span class="logo-ring [--ring:22px]" aria-hidden="true">
+      <span class="logo-needle"></span>
+    </span>
+    <span
+      translate="no"
+      class="font-display text-[14.5px] font-extrabold tracking-[-0.01em] text-ink">Compass Hub</span
+    >
+  </a>
+
+  <div class="flex items-center gap-0.5">
+    {
+      tools.map((tool) => (
+        <a
+          href={tool.href}
+          aria-current={tool.key === current ? 'page' : undefined}
+          class="rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-ink-3 transition-colors duration-150 hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:text-ink"
+        >
+          {tool.label}
+        </a>
+      ))
+    }
+  </div>
+</nav>

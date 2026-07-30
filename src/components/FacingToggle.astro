@@ -1,0 +1,40 @@
+---
+/**
+ * North up / Facing.
+ *
+ * Hidden by default and revealed by script only where there is a
+ * magnetometer to drive it — a laptop would show a control that can never do
+ * anything. Same segmented-control pattern as the compass page's north
+ * reference switch, so it needs no separate explanation.
+ */
+---
+
+<div
+  id="oc-facing"
+  hidden
+  class="mt-3 flex gap-1 rounded-control bg-bg p-1"
+  role="group"
+  aria-label="Dial orientation"
+>
+  <button
+    type="button"
+    data-facing="north"
+    aria-pressed="true"
+    class="flex-1 rounded-[10px] px-3 py-2.5 text-[13px] font-semibold text-ink-2 transition-[background-color,color,box-shadow] duration-150 [touch-action:manipulation] hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(38_37_31/0.12)]"
+    >North up</button
+  >
+  <button
+    type="button"
+    data-facing="device"
+    aria-pressed="false"
+    class="flex-1 rounded-[10px] px-3 py-2.5 text-[13px] font-semibold text-ink-2 transition-[background-color,color,box-shadow] duration-150 [touch-action:manipulation] hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(38_37_31/0.12)] data-[busy]:opacity-60"
+    >Facing</button
+  >
+</div>
+
+<p
+  id="oc-facing-hint"
+  class="mt-1.5 px-2 text-center text-[12px] leading-[1.35] text-ink-4"
+  aria-live="polite"
+>
+</p>

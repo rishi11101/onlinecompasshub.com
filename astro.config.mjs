@@ -31,13 +31,11 @@ export default defineConfig({
   ],
 
   build: {
-    // Astro's default only inlines stylesheets under 4 kB, so ours shipped as
-    // a separate render-blocking request. Inlining removes a round-trip from
-    // the critical path, and since @font-face lives in that CSS it also stops
-    // the body font being discovered a round-trip late.
-    // Revisit once there are several pages: inlined CSS isn't shared between
-    // them, so the cache win would start to outweigh the round-trip saved.
-    inlineStylesheets: 'always',
+    // Was 'always' while this was a one-page site, to spare a round-trip on
+    // the critical path. With Compass and Sun sharing almost identical CSS,
+    // inlining would ship the same bytes twice and re-download them on every
+    // navigation; a single cached file now wins on the second page view.
+    inlineStylesheets: 'auto',
   },
 
   vite: {

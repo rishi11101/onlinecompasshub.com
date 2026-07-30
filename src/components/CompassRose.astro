@@ -1,0 +1,72 @@
+---
+/**
+ * The rose itself — ticks, brass north pointer, cardinal letters.
+ *
+ * Shared by the compass and by both sky pages so all three read as the same
+ * instrument rather than three drawings that happen to be circular. Emits a
+ * bare <g>, so the caller owns the face, the readout and any rotation.
+ *
+ * Everything is generated at build time; nothing here costs the client
+ * anything beyond the markup.
+ */
+import { cardinalPoints, dialTicks } from '../lib/dial';
+
+interface Props {
+  id?: string;
+  class?: string;
+  /** Where the cardinal glyphs sit, measured from the centre. */
+  cardinalRadius?: number;
+  /** Four letters, or eight including the intercardinals. */
+  cardinalPointCount?: 4 | 8;
+  /** Font size for N; the others render slightly smaller. */
+  cardinalSize?: number;
+}
+
+const {
+  id,
+  class: className,
+  cardinalRadius = 62,
+  cardinalPointCount = 4,
+  cardinalSize = 17,
+} = Astro.props;
+
+// 0° is left empty — the brass north pointer occupies that slot.
+const ticks = dialTicks({ skipNorth: true });
+const cardinals = cardinalPoints(cardinalRadius, cardinalPointCount);
+---
+
+<g id={id} class={className}>
+  {
+    ticks.map((t) => (
+      <line
+        x1={t.x1}
+        y1={t.y1}
+        x2={t.x2}
+        y2={t.y2}
+        stroke={t.major ? '#A97F3D' : 'rgb(38 37 31 / 0.34)'}
+        stroke-width={t.major ? 2.2 : 1}
+        stroke-linecap="round"
+      />
+    ))
+  }
+
+  <!-- North pointer — sits in the tick band (r 74–88), replacing the 0° tick -->
+  <path d="M100 12 L105.5 26 L94.5 26 Z" fill="#A97F3D"></path>
+
+  {
+    cardinals.map((c) => (
+      <text
+        x={c.x}
+        y={c.y}
+        text-anchor="middle"
+        dominant-baseline="central"
+        font-family="var(--font-display)"
+        font-size={c.label === 'N' ? cardinalSize : cardinalSize - 2}
+        font-weight={c.label === 'N' ? 800 : 600}
+        fill={c.label === 'N' ? '#8A6631' : '#777267'}
+      >
+        {c.label}
+      </text>
+    ))
+  }
+</g>

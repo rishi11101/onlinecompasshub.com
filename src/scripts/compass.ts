@@ -6,7 +6,7 @@ import {
   cardinalOf,
   headingFromEuler,
   norm360,
-} from './heading';
+} from '../lib/heading.ts';
 
 type Status = 'preview' | 'need-permission' | 'waiting' | 'live' | 'blocked' | 'unsupported';
 type Mode = 'magnetic' | 'true';
@@ -16,9 +16,18 @@ interface WebkitOrientationEvent extends DeviceOrientationEvent {
   webkitCompassAccuracy?: number;
 }
 
-type PermissionCapableDOE = typeof DeviceOrientationEvent & {
+/**
+ * iOS 13 gates motion sensors behind a user-gesture prompt, adding a static
+ * `requestPermission` to both DeviceOrientationEvent and DeviceMotionEvent.
+ * Kept as its own type so it can be intersected with either constructor —
+ * the two don't overlap structurally, so reusing the orientation one for
+ * motion needed a cast through `unknown` to compile.
+ */
+type PermissionCapable = {
   requestPermission?: () => Promise<PermissionState | 'granted' | 'denied'>;
 };
+
+type PermissionCapableDOE = typeof DeviceOrientationEvent & PermissionCapable;
 
 // Deliberately sparse. The strip only speaks when it has something the
 // interface cannot already show: the green CTA covers `need-permission`,
@@ -49,13 +58,13 @@ function init(): void {
   const liveDot = el('oc-live-dot');
   const infoEl = el('oc-info-text');
   const srEl = el('oc-sr');
-  const cal = el('oc-cal');
+  const cal = el<HTMLElement>('oc-cal');
   const calDone = el<HTMLButtonElement>('oc-cal-done');
   const calRing = el<SVGCircleElement>('oc-cal-ring');
   const calHint = el('oc-cal-hint');
   const modal = el<HTMLDialogElement>('oc-modal');
   const modalClose = el<HTMLButtonElement>('oc-modal-close');
-  const modalLoc = el('oc-modal-loc');
+  const modalLoc = el<HTMLElement>('oc-modal-loc');
   const copyBtn = el<HTMLButtonElement>('oc-copy');
 
   if (!rose || !degEl) return;
@@ -65,6 +74,8 @@ function init(): void {
 
   let status: Status = 'preview';
   let mode: Mode = 'magnetic';
+
+  const isLive = (): boolean => status === 'live';
 
   let magnetic: number | null = null;
   let frame = 0;
@@ -269,7 +280,7 @@ function init(): void {
     if (motionAttached || !('DeviceMotionEvent' in window)) return;
     // iOS gates motion behind its own prompt and already reports accuracy
     // directly, so this heuristic is only needed where it needs no prompt.
-    if (typeof (DeviceMotionEvent as PermissionCapableDOE).requestPermission === 'function') return;
+    if (typeof (DeviceMotionEvent as PermissionCapable).requestPermission === 'function') return;
     addEventListener('devicemotion', onMotion, { passive: true });
     motionAttached = true;
   }
@@ -513,7 +524,12 @@ function init(): void {
         await enable();
         await new Promise((r) => setTimeout(r, 1200));
       });
-      if (status !== 'live') openModal();
+      // Read through a call so the narrowing from the guard above isn't
+      // carried across the awaits: `enable()` reassigns `status` from inside
+      // a callback, which control-flow analysis can't see, leaving the
+      // checker convinced this can never be 'live'. It very much can — that
+      // is the entire question being asked here.
+      if (!isLive()) openModal();
       return;
     }
     void enable();

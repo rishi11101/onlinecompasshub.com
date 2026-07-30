@@ -4,6 +4,7 @@
  * as static markup — the client script only ever writes a single transform.
  */
 import QRCode from 'qrcode';
+import CompassRose from './CompassRose.astro';
 
 // Rendered at build time; `qrcode` is a devDependency and never reaches the
 // browser. ~1.5 kB of inline SVG, no runtime cost.
@@ -14,42 +15,6 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
   color: { dark: '#26251F', light: '#FFFDF8' },
 });
 
-const C = 100; // viewBox centre
-
-type Tick = { x1: number; y1: number; x2: number; y2: number; major: boolean };
-
-const ticks: Tick[] = [];
-for (let deg = 0; deg < 360; deg += 6) {
-  // 0° is left empty — the brass north pointer occupies that slot.
-  if (deg === 0) continue;
-  const major = deg % 30 === 0;
-  const rad = ((deg - 90) * Math.PI) / 180;
-  const inner = major ? 79 : 84.5;
-  const outer = 89;
-  ticks.push({
-    x1: +(C + inner * Math.cos(rad)).toFixed(2),
-    y1: +(C + inner * Math.sin(rad)).toFixed(2),
-    x2: +(C + outer * Math.cos(rad)).toFixed(2),
-    y2: +(C + outer * Math.sin(rad)).toFixed(2),
-    major,
-  });
-}
-
-const cardinals = [
-  { label: 'N', deg: 0 },
-  { label: 'E', deg: 90 },
-  { label: 'S', deg: 180 },
-  { label: 'W', deg: 270 },
-];
-// r=62 keeps the glyphs clear of the pointer's inner edge at r=74.
-const cardinalPos = cardinals.map((c) => {
-  const rad = ((c.deg - 90) * Math.PI) / 180;
-  return {
-    ...c,
-    x: +(C + 62 * Math.cos(rad)).toFixed(2),
-    y: +(C + 62 * Math.sin(rad)).toFixed(2),
-  };
-});
 ---
 
 <section
@@ -80,41 +45,7 @@ const cardinalPos = cardinals.map((c) => {
       <circle cx="100" cy="100" r="99.5" fill="none" stroke="rgb(38 37 31 / 0.06)" stroke-width="1"></circle>
       <circle cx="100" cy="100" r="92" fill="none" stroke="#A97F3D" stroke-opacity="0.45" stroke-width="1"></circle>
 
-      <g id="oc-rose" class="rose-pivot">
-        {
-          ticks.map((t) => (
-            <line
-              x1={t.x1}
-              y1={t.y1}
-              x2={t.x2}
-              y2={t.y2}
-              stroke={t.major ? '#A97F3D' : 'rgb(38 37 31 / 0.34)'}
-              stroke-width={t.major ? 2.2 : 1}
-              stroke-linecap="round"
-            />
-          ))
-        }
-
-        <!-- North pointer — sits in the tick band (r 74–88), replacing the 0° tick -->
-        <path d="M100 12 L105.5 26 L94.5 26 Z" fill="#A97F3D"></path>
-
-        {
-          cardinalPos.map((c) => (
-            <text
-              x={c.x}
-              y={c.y}
-              text-anchor="middle"
-              dominant-baseline="central"
-              font-family="var(--font-display)"
-              font-size={c.label === 'N' ? 17 : 15}
-              font-weight={c.label === 'N' ? 800 : 600}
-              fill={c.label === 'N' ? '#8A6631' : '#777267'}
-            >
-              {c.label}
-            </text>
-          ))
-        }
-      </g>
+      <CompassRose id="oc-rose" class="rose-pivot" />
     </svg>
 
     <!-- Readout sits above the rose and does not rotate. -->
@@ -259,6 +190,21 @@ const cardinalPos = cardinals.map((c) => {
       a demo. Scan to open the live compass on your phone.
     </p>
 
+    <!-- A dead end here is a wasted click. Sun Position needs only a location
+         and a clock, so it runs fully on the machine that just failed this. -->
+    <a
+      href="/sun-position/"
+      class="mt-3 flex items-center justify-between gap-3 rounded-control bg-bg px-3.5 py-3 text-left transition-colors duration-150 hover:bg-hairline"
+    >
+      <span class="min-w-0">
+        <span class="block text-[13.5px] font-bold text-ink">Try Sun Position instead</span>
+        <span class="block text-[12px] leading-[1.35] text-ink-3"
+          >Sun direction and sunrise times work on this device.</span
+        >
+      </span>
+      <span aria-hidden="true" class="shrink-0 text-[15px] font-bold text-accent">→</span>
+    </a>
+
     <div class="mx-auto mt-4 size-[172px] rounded-xl bg-surface-raised p-2.5" set:html={qrSvg} />
 
     <div class="mt-3 flex items-center gap-2 rounded-control bg-bg p-1.5">
@@ -301,10 +247,12 @@ const cardinalPos = cardinals.map((c) => {
        max(280px…) — floor, so a short laptop window scrolls a little
                  instead of shrinking the instrument into uselessness.
        460px   — upper cap, past which it stops reading as an instrument. */
-    /* 400px is the fixed chrome at its worst case — a narrow phone, where
-       the subtitle wraps to two lines. Sized to that rather than to the
-       desktop measurement, so the smallest screens still clear the fold. */
-    --dial: min(76vw, max(240px, calc(100vh - 400px)), 500px);
+    /* 448px is the fixed chrome at its worst case — a narrow phone, where
+       the subtitle wraps to two lines — plus the 48px tool nav. Sized to
+       that rather than to the desktop measurement, so the smallest screens
+       still clear the fold. Phones are unaffected either way: there 76vw
+       binds first and this branch never wins. */
+    --dial: min(76vw, max(240px, calc(100vh - 448px)), 500px);
     width: var(--dial);
   }
 

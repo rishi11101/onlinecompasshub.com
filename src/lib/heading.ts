@@ -26,6 +26,22 @@ const CARDINALS = [
 export const cardinalOf = (deg: number): string =>
   CARDINALS[Math.round(norm360(deg) / 22.5) % 16];
 
+const CARDINAL_NAMES = [
+  'North', 'North-northeast', 'Northeast', 'East-northeast',
+  'East', 'East-southeast', 'Southeast', 'South-southeast',
+  'South', 'South-southwest', 'Southwest', 'West-southwest',
+  'West', 'West-northwest', 'Northwest', 'North-northwest',
+] as const;
+
+/**
+ * Spelled-out direction, for the headline readout.
+ *
+ * "West-northwest" is what someone standing outside can act on; 287° is not,
+ * unless they already think in bearings. The number stays, underneath.
+ */
+export const cardinalName = (deg: number): string =>
+  CARDINAL_NAMES[Math.round(norm360(deg) / 22.5) % 16];
+
 /**
  * Tilt-compensated compass heading from DeviceOrientationEvent Euler angles.
  *

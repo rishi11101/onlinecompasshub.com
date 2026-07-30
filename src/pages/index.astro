@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CompassCard from '../components/CompassCard.astro';
+import SiteNav from '../components/SiteNav.astro';
 
 const title = 'Online Compass — Live Direction Finder in Your Browser';
 const description =
@@ -8,14 +9,18 @@ const description =
 ---
 
 <Layout title={title} description={description}>
-  <div class="relative min-h-[100dvh] overflow-hidden">
+  <div class="relative flex min-h-[100dvh] flex-col overflow-hidden">
     <!-- Warm paper texture. Decorative, painted once, never animated. -->
     <div class="bg-grid pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
     <div class="bg-glow pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
 
+    <SiteNav current="compass" />
+
+    <!-- flex-1 rather than another 100dvh: the nav is in normal flow above,
+         so a second full-height block here would push the page into scroll. -->
     <main
       id="main"
-      class="gutter relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[640px] flex-col items-center justify-center py-4"
+      class="gutter relative z-10 mx-auto flex w-full max-w-[640px] flex-1 flex-col items-center justify-center py-4"
     >
       <div class="flex flex-col items-center text-center">
         <span class="logo-ring" aria-hidden="true">
@@ -32,7 +37,7 @@ const description =
         <!-- No width cap: the container governs it, so this wraps to two
              lines on a phone and settles onto one on desktop. -->
         <p class="mt-1.5 text-pretty text-[16px] leading-[1.5] text-ink-2">
-          Point your phone to see your live heading. Nothing leaves your device.
+          Point your phone to see your live heading. Your heading never leaves your device.
         </p>
       </div>
 
@@ -60,26 +65,6 @@ const description =
     );
   }
 
-  .logo-ring {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 38%, #fffdf8, #efe7d8);
-    box-shadow:
-      0 0 0 2px var(--color-brass),
-      inset 0 -3px 8px rgb(38 37 31 / 0.12);
-  }
-
-  .logo-needle {
-    display: block;
-    width: 6px;
-    height: 20px;
-    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-    background: linear-gradient(to bottom, var(--color-brass) 0 50%, var(--color-ink) 50% 100%);
-  }
+  /* .logo-ring / .logo-needle now live in global.css — the nav uses the same
+     mark at a smaller --ring. */
 </style>

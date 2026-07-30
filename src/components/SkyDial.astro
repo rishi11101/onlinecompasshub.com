@@ -1,0 +1,166 @@
+---
+/**
+ * Where the sun or moon is, on the same rose the compass uses.
+ *
+ * The ring carries direction and only direction. The body sits outside the
+ * face with a needle pointing at it, so the picture says "it's over there"
+ * without anything to decode. Altitude is a number in the readout, not a
+ * radius — it was a radius once, and that cost a legend.
+ *
+ * The rose and the marker live in one group so Facing mode can rotate both
+ * together: turn until the body reaches the top and you are looking at it.
+ */
+import CompassRose from './CompassRose.astro';
+import { MARKER_RADIUS, SKY_VIEWBOX } from '../lib/dial';
+
+interface Props {
+  body: 'sun' | 'moon';
+  title: string;
+}
+
+const { body, title } = Astro.props;
+---
+
+<div class="sky-dial relative mx-auto aspect-square w-[var(--dial)]">
+  <svg
+    viewBox={SKY_VIEWBOX}
+    class="absolute inset-0 size-full"
+    role="img"
+    aria-labelledby="sky-title"
+  >
+    <title id="sky-title">{title}</title>
+
+    <defs>
+      <radialGradient id="sky-face" cx="50%" cy="36%" r="70%">
+        <stop offset="0%" stop-color="#FFFDF8"></stop>
+        <stop offset="100%" stop-color="#F1EADD"></stop>
+      </radialGradient>
+      <radialGradient id="sky-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#A97F3D" stop-opacity="0.34"></stop>
+        <stop offset="100%" stop-color="#A97F3D" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+
+    <!-- Fixed marker for Facing mode: where the device points. Never rotates. -->
+    <path
+      id="sky-facing-mark"
+      d="M100 -22 L106 -10 L94 -10 Z"
+      fill="var(--color-ink)"
+      data-hidden></path>
+
+    <!-- Rose and marker rotate together, or not at all in North-up. -->
+    <g id="sky-rotate" class="sky-pivot">
+      <circle cx="100" cy="100" r="100" fill="url(#sky-face)"></circle>
+      <circle cx="100" cy="100" r="99.5" fill="none" stroke="rgb(38 37 31 / 0.06)" stroke-width="1"
+      ></circle>
+      <circle
+        cx="100"
+        cy="100"
+        r="92"
+        fill="none"
+        stroke="#A97F3D"
+        stroke-opacity="0.45"
+        stroke-width="1"></circle>
+
+      <CompassRose cardinalRadius={62} cardinalPointCount={8} cardinalSize={15} />
+
+      <!-- Needle to the body. Drawn pointing up and rotated into place, so
+           the client only ever writes one angle. -->
+      <g id="sky-needle" data-hidden>
+        <line
+          x1="100"
+          y1="100"
+          x2="100"
+          y2="46"
+          stroke="#A97F3D"
+          stroke-width="2.4"
+          stroke-linecap="round"></line>
+        <path d="M100 34 L105.5 48 L94.5 48 Z" fill="#A97F3D"></path>
+        <circle cx="100" cy="100" r="4.2" fill="#A97F3D"></circle>
+        <circle cx="100" cy="100" r="1.8" fill="#FFFDF8"></circle>
+      </g>
+
+      <!-- The body, outside the face. Translated rather than rotated so a
+           moon crescent stays upright instead of spinning with the bearing. -->
+      <g id="sky-body" data-hidden>
+        <circle id="sky-glow-disc" r={MARKER_RADIUS * 0.13} fill="url(#sky-glow)"></circle>
+        {
+          body === 'sun' ? (
+            /* Colour is declared on the GROUP and inherited, not repeated on
+               each child. A fill set on a parent cannot override a child that
+               declares its own — which is why the disc stayed brass below the
+               horizon while the rays correctly dimmed. */
+            <g id="sky-sun" fill="#A97F3D" stroke="#A97F3D">
+              <circle r="9.5" stroke="none" />
+              {Array.from({ length: 8 }, (_, i) => i * 45).map((deg) => (
+                <line
+                  x1="0"
+                  y1="-13"
+                  x2="0"
+                  y2="-17.5"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  transform={`rotate(${deg})`}
+                />
+              ))}
+            </g>
+          ) : (
+            <g id="sky-moon">
+              <circle r="10" fill="rgb(38 37 31 / 0.10)" stroke="rgb(38 37 31 / 0.22)" stroke-width="0.8" />
+              <path id="sky-phase" fill="#8A6631" />
+            </g>
+          )
+        }
+      </g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  /* One source of truth for the instrument. This page scrolls, so the dial is
+     sized against width alone and simply capped. */
+  .sky-dial {
+    --dial: min(80vw, 400px);
+  }
+
+  /* Rotates about the viewBox centre, so the pivot is exact regardless of
+     what is drawn inside. Only moves in Facing mode. */
+  .sky-pivot {
+    transform-box: view-box;
+    transform-origin: center;
+    transition: transform 120ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    will-change: transform;
+  }
+
+  /* A 30-second tick would otherwise jump; in Facing mode the rose carries
+     the movement instead and this can settle quickly. */
+  #sky-body,
+  #sky-needle {
+    transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Nothing is drawn until a location resolves — without this the marker and
+     needle would flash at the viewBox origin on first paint. `data-hidden`
+     rather than the HTML `hidden` attribute: browsers do apply their
+     `[hidden]` rule to SVG, but that is a UA stylesheet doing work the SVG
+     spec never promised, and it isn't in Astro's SVGAttributes either. */
+  #sky-body[data-hidden],
+  #sky-needle[data-hidden],
+  #sky-facing-mark[data-hidden] {
+    display: none;
+  }
+
+  /* Below the horizon a body is a fact, not a light source.
+     Both marks carry their colour on the element this rule targets, so a
+     single declaration dims the whole thing by inheritance — no per-child
+     overrides to keep in sync. */
+  #sky-body[data-below] :global(#sky-sun),
+  #sky-body[data-below] :global(#sky-phase) {
+    fill: var(--color-ink-faint);
+    stroke: var(--color-ink-faint);
+  }
+
+  #sky-body[data-below] #sky-glow-disc {
+    opacity: 0;
+  }
+</style>

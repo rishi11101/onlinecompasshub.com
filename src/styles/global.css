@@ -70,6 +70,34 @@
   }
 }
 
+@layer components {
+  /* Brand mark. Sized from one variable so the 34px hero ring and the 22px
+     nav ring stay the same object rather than two drawings that drift. */
+  .logo-ring {
+    --ring: 34px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--ring);
+    height: var(--ring);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, #fffdf8, #efe7d8);
+    box-shadow:
+      0 0 0 2px var(--color-brass),
+      inset 0 -3px 8px rgb(38 37 31 / 0.12);
+  }
+
+  .logo-needle {
+    display: block;
+    width: calc(var(--ring) * 0.176);
+    height: calc(var(--ring) * 0.588);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: linear-gradient(to bottom, var(--color-brass) 0 50%, var(--color-ink) 50% 100%);
+  }
+}
+
 @layer utilities {
   /* Rotate about the viewBox centre, not the content bbox, so the
      pivot stays exact regardless of what's drawn inside.
