@@ -99,12 +99,60 @@
 }
 
 @layer components {
+  /**
+   * Paper texture, behind the instrument only.
+   *
+   * It used to run the full height of every page, which is fine behind a dial
+   * and wrong behind a paragraph — ruled lines read as texture under an
+   * interface and as interference under running text. So it is capped to about
+   * a screen and masked to nothing well before the reading copy starts.
+   *
+   * Height and fade live here rather than in five near-identical <style>
+   * blocks, which is how the pages drifted apart in the first place.
+   */
+  .bg-grid {
+    height: min(100dvh, 860px);
+    background-image:
+      linear-gradient(rgb(38 37 31 / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(38 37 31 / 0.045) 1px, transparent 1px);
+    background-size: 46px 46px;
+    background-position: center top;
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+  }
+
+  /* Warm bloom from the top edge. Fixed-size gradient, so it fades on its own
+     and never reaches the copy however long the page runs. */
+  .bg-glow {
+    height: min(100dvh, 900px);
+    background: radial-gradient(
+      1100px 520px at 50% -8%,
+      rgb(255 253 247 / 0.92),
+      rgb(255 253 247 / 0) 62%
+    );
+  }
+
+  /**
+   * One measure for every block of reading copy on the site — the tool-page
+   * articles, the FAQs, and the about/contact/privacy/terms pages.
+   *
+   * It has to be its own thing rather than a max-width on each page, because
+   * the sun and moon pages sized their copy off the 560px tool column and so
+   * read noticeably narrower than the homepage. Changing it here changes it
+   * in all seven places at once.
+   */
+  .oc-measure {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
   /* Reading copy, below the instrument on every tool page. A looser line
-     height and a narrower measure than the tool column: this is the one part
-     of the site meant to be read rather than glanced at. */
+     height than the interface, and type a step up from it: this is the one
+     part of the site meant to be read rather than glanced at. */
   .oc-prose h2 {
     font-family: var(--font-display);
-    font-size: clamp(21px, 5vw, 26px);
+    font-size: clamp(23px, 5.2vw, 29px);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.2;
@@ -129,10 +177,10 @@
   }
 
   .oc-prose li {
-    margin-top: 0.4rem;
+    margin-top: 0.45rem;
     padding-left: 0.2rem;
-    font-size: 15.25px;
-    line-height: 1.65;
+    font-size: 16px;
+    line-height: 1.6;
     color: var(--color-ink-2);
     text-wrap: pretty;
   }
@@ -143,7 +191,7 @@
 
   .oc-prose h3 {
     font-family: var(--font-display);
-    font-size: clamp(16.5px, 4vw, 18.5px);
+    font-size: clamp(18px, 4.2vw, 20.5px);
     font-weight: 800;
     letter-spacing: -0.01em;
     line-height: 1.25;
@@ -152,9 +200,9 @@
   }
 
   .oc-prose p {
-    margin-top: 0.7rem;
-    font-size: 15.25px;
-    line-height: 1.68;
+    margin-top: 0.75rem;
+    font-size: 16px;
+    line-height: 1.62;
     color: var(--color-ink-2);
     text-wrap: pretty;
   }
@@ -174,7 +222,7 @@
   /* ---- FAQ accordion (see components/Faq.astro) ------------------- */
   .oc-faq-title {
     font-family: var(--font-display);
-    font-size: clamp(21px, 5vw, 26px);
+    font-size: clamp(23px, 5.2vw, 29px);
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--color-ink);
@@ -194,8 +242,8 @@
     gap: 1rem;
     cursor: pointer;
     list-style: none;
-    padding: 0.85rem 0;
-    font-size: 15.5px;
+    padding: 0.95rem 0;
+    font-size: 16.5px;
     font-weight: 700;
     line-height: 1.4;
     color: var(--color-ink);
@@ -223,17 +271,17 @@
   }
 
   .oc-faq-item p {
-    margin: -0.15rem 0 1rem;
+    margin: -0.1rem 0 1.2rem;
     padding-right: 1.75rem;
-    font-size: 15px;
-    line-height: 1.68;
+    font-size: 16px;
+    line-height: 1.62;
     color: var(--color-ink-2);
     text-wrap: pretty;
   }
 
   .oc-faq-close {
     margin-top: 2rem;
-    font-size: 14px;
+    font-size: 15px;
     color: var(--color-ink-3);
   }
 
@@ -254,7 +302,7 @@
     margin-top: 2rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--color-hairline);
-    font-size: 14px;
+    font-size: 15px;
     color: var(--color-ink-3);
   }
 }

@@ -33,8 +33,8 @@ const destinations = [
 
 <Layout title={title} description={description} ogTitle={heading} noindex>
   <div class="relative overflow-hidden">
-    <div class="bg-grid pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
-    <div class="bg-glow pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
+    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+    <div class="bg-glow pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
 
     <SiteNav />
 
@@ -85,22 +85,6 @@ const destinations = [
 </Layout>
 
 <style>
-  .bg-grid {
-    background-image:
-      linear-gradient(rgb(38 37 31 / 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(38 37 31 / 0.045) 1px, transparent 1px);
-    background-size: 46px 46px;
-    background-position: center top;
-  }
-
-  .bg-glow {
-    background: radial-gradient(
-      1100px 520px at 50% -8%,
-      rgb(255 253 247 / 0.92),
-      rgb(255 253 247 / 0) 62%
-    );
-  }
-
   /* A needle with nothing to point at. Slow enough to read as searching rather
      than spinning, and the global reduced-motion rule stops it for anyone who
      asked for that. */

@@ -85,8 +85,8 @@ const appSchema = {
 >
   <div class="relative overflow-hidden">
     <!-- Warm paper texture. Decorative, painted once, never animated. -->
-    <div class="bg-grid pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
-    <div class="bg-glow pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
+    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+    <div class="bg-glow pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
 
     <SiteNav current="compass" />
 
@@ -97,16 +97,15 @@ const appSchema = {
            than pushing the dial up it. `.oc-dial` measures against the same
            budget, so the two stay in agreement. -->
       <div
-        class="gutter mx-auto flex min-h-[calc(100dvh-48px)] w-full max-w-[640px] flex-col items-center justify-center py-4"
+        class="gutter mx-auto flex min-h-[calc(100dvh-48px)] w-full max-w-[680px] flex-col items-center justify-center py-4"
       >
+      <!-- No brand mark here. The nav already carries it eight rems up, and on
+           a page whose whole job is to get an instrument above the fold, 46px
+           of vertical space is worth more as dial than as a second logo. -->
       <div class="flex flex-col items-center text-center">
-        <span class="logo-ring" aria-hidden="true">
-          <span class="logo-needle"></span>
-        </span>
-
         <h1
           translate="no"
-          class="mt-3 font-display text-[clamp(28px,7.5vw,40px)] font-extrabold leading-[1.05] tracking-[-0.02em] text-ink"
+          class="font-display text-[clamp(28px,7.5vw,40px)] font-extrabold leading-[1.05] tracking-[-0.02em] text-ink"
         >
           Online Compass
         </h1>
@@ -126,7 +125,7 @@ const appSchema = {
       <!-- Below the fold. Deliberately outside the instrument's screen so it
            costs the tool nothing, and deliberately not a wall of prose: the
            headings are the questions people actually arrive with. -->
-      <article class="oc-prose gutter mx-auto w-full max-w-[680px] pb-20 pt-6">
+      <article class="oc-prose gutter oc-measure pb-20 pt-6">
         <h2>What this online compass is</h2>
         <p>
           This is a working compass that runs in a web browser. Open the page, allow motion access
@@ -221,7 +220,7 @@ const appSchema = {
 
       </article>
 
-      <Faq items={faqs} class="gutter mx-auto w-full max-w-[680px] pb-20">
+      <Faq items={faqs} class="gutter oc-measure pb-20">
         <p class="oc-faq-close">
           Free to use, no sign-up, and it works in any modern browser on Android, iPhone and iPad.
         </p>
@@ -231,22 +230,6 @@ const appSchema = {
 </Layout>
 
 <style>
-  .bg-grid {
-    background-image:
-      linear-gradient(rgb(38 37 31 / 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(38 37 31 / 0.045) 1px, transparent 1px);
-    background-size: 46px 46px;
-    background-position: center top;
-  }
-
-  .bg-glow {
-    background: radial-gradient(
-      1100px 520px at 50% -8%,
-      rgb(255 253 247 / 0.92),
-      rgb(255 253 247 / 0) 62%
-    );
-  }
-
   /* .logo-ring / .logo-needle now live in global.css — the nav uses the same
      mark at a smaller --ring. */
 

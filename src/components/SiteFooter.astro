@@ -2,21 +2,33 @@
 /**
  * Site footer. Lives in Layout, so every page gets it.
  *
+ * Brand on the left, two link columns on the right, a rule, then the small
+ * print. It was two centred rows of dot-separated links before, which gave no
+ * sense of which links belonged together and left the whole block looking like
+ * an afterthought rather than the end of a site.
+ *
  * Deliberately below everything: the compass page is built so the instrument
  * owns the first screen, and a footer that intruded on that would be trading a
  * working tool for a set of links nobody opened the site to read.
  */
-const tools = [
-  { href: '/', label: 'Compass' },
-  { href: '/sun-position/', label: 'Sun Position' },
-  { href: '/moon-position/', label: 'Moon Position' },
-];
-
-const info = [
-  { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
-  { href: '/privacy/', label: 'Privacy' },
-  { href: '/terms/', label: 'Terms' },
+const columns = [
+  {
+    heading: 'Tools',
+    links: [
+      { href: '/', label: 'Compass' },
+      { href: '/sun-position/', label: 'Sun Position' },
+      { href: '/moon-position/', label: 'Moon Position' },
+    ],
+  },
+  {
+    heading: 'Company',
+    links: [
+      { href: '/about/', label: 'About' },
+      { href: '/contact/', label: 'Contact' },
+      { href: '/privacy/', label: 'Privacy Policy' },
+      { href: '/terms/', label: 'Terms & Conditions' },
+    ],
+  },
 ];
 
 // Build-time, so it stops being 2026 the moment the site is rebuilt in 2027.
@@ -24,45 +36,58 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="oc-footer">
-  <div class="gutter mx-auto w-full max-w-[680px] py-9">
-    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
-      {
-        tools.map((t, i) => (
-          <>
-            {i > 0 && (
-              <span class="text-ink-faint" aria-hidden="true">
-                ·
-              </span>
-            )}
-            <a href={t.href}>{t.label}</a>
-          </>
-        ))
-      }
+  <!-- Wider than the 720px reading measure the pages use. Copy wants a narrow
+       column; a footer with three blocks in it wants room, and squeezing them
+       into the article width had the two link lists reading as one crowded
+       block with empty margins either side of the whole thing. -->
+  <div class="gutter mx-auto w-full max-w-[1000px] py-14">
+    <div class="flex flex-col gap-12 sm:flex-row sm:justify-between sm:gap-10">
+      <div class="max-w-[21rem]">
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <span class="logo-ring [--ring:28px]" aria-hidden="true">
+            <span class="logo-needle"></span>
+          </span>
+          <span
+            translate="no"
+            class="font-display text-[17px] font-extrabold tracking-[-0.01em] text-ink"
+            >Compass Hub</span
+          >
+        </a>
+        <p class="mt-3.5 text-[13.5px] leading-[1.6] text-ink-4">
+          A compass, and two pages that work out where the sun and the moon are. No app, no
+          sign-up.
+        </p>
+      </div>
+
+      <!-- The visual headings are paragraphs, not real headings: eight pages
+           each already have their own outline, and "Tools"/"Company" have no
+           business appearing in it. The nav landmarks carry the label for
+           screen readers instead. -->
+      <div class="flex shrink-0 gap-12 sm:gap-20">
+        {
+          columns.map((col) => (
+            <nav aria-label={col.heading}>
+              <p class="oc-footer-head">{col.heading}</p>
+              <ul class="mt-4 flex flex-col gap-2.5">
+                {col.links.map((l) => (
+                  <li>
+                    <a href={l.href}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))
+        }
+      </div>
     </div>
 
-    <div class="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
-      {
-        info.map((t, i) => (
-          <>
-            {i > 0 && (
-              <span class="text-ink-faint" aria-hidden="true">
-                ·
-              </span>
-            )}
-            <a href={t.href} class="oc-footer-muted">
-              {t.label}
-            </a>
-          </>
-        ))
-      }
+    <!-- Left-aligned rather than centred: it sits directly under the brand
+         block, and sharing that edge keeps the footer on one grid. -->
+    <div class="mt-14 border-t border-hairline pt-6">
+      <p class="text-[13px] leading-[1.5] text-ink-4">
+        © {year} Compass Hub. Free to use, no sign-up required.
+      </p>
     </div>
-
-    <p class="mt-5 text-center text-[12px] leading-[1.5] text-ink-4">
-      © {year} Compass Hub ·{' '}
-      <a class="oc-footer-muted" href="mailto:contact@onlinecompasshub.com"
-        >contact@onlinecompasshub.com</a
-      >
-    </p>
   </div>
 </footer>
 
@@ -74,24 +99,22 @@ const year = new Date().getFullYear();
     background: var(--color-bg);
   }
 
-  .oc-footer a {
-    font-size: 13.5px;
+  .oc-footer-head {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink-4);
+  }
+
+  .oc-footer li a {
+    font-size: 14.5px;
     font-weight: 600;
     color: var(--color-ink-2);
     transition: color 150ms ease;
   }
 
-  .oc-footer a:hover {
+  .oc-footer li a:hover {
     color: var(--color-accent);
-  }
-
-  .oc-footer .oc-footer-muted {
-    font-weight: 500;
-    color: var(--color-ink-3);
-  }
-
-  .oc-footer p a {
-    font-size: inherit;
-    font-weight: 500;
   }
 </style>

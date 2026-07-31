@@ -120,7 +120,23 @@ const { body, title } = Astro.props;
   /* One source of truth for the instrument. This page scrolls, so the dial is
      sized against width alone and simply capped. */
   .sky-dial {
-    --dial: min(80vw, 400px);
+    /* Note this box is NOT the face. SKY_VIEWBOX pads 30 units either side of
+       a 200-unit dial so the sun or moon marker has somewhere to sit outside
+       the ring, so the visible instrument is only ~77% of --dial. 520 puts the
+       face at ~400px, matching the weight of the compass page's dial.
+
+       436px is the measured chrome above and below the dial on the way to the
+       direction note — nav, heading, location bar, date bar, card padding, the
+       readout — so subtracting it keeps the whole instrument down to that note
+       on one screen. Without this term the dial was a fixed size and simply
+       pushed the note off the bottom on anything short of a tall monitor.
+
+       vh rather than dvh on purpose: dvh changes as mobile browser chrome
+       hides on scroll, which would resize the dial mid-scroll. 80vw binds
+       first on a phone anyway, so this branch is a desktop and tablet concern.
+       The 260px floor lets a very short window scroll a little rather than
+       shrinking the instrument into uselessness. */
+    --dial: min(80vw, max(260px, calc(100vh - 436px)), 520px);
   }
 
   /* Rotates about the viewBox centre, so the pivot is exact regardless of

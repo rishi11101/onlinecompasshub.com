@@ -95,18 +95,23 @@ const moreStats = [
   schema={[appSchema, faqPageSchema(faqs)]}
 >
   <div class="relative min-h-[100dvh] overflow-hidden">
-    <div class="bg-grid pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
-    <div class="bg-glow pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
+    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+    <div class="bg-glow pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
 
     <div class="relative z-10 flex min-h-[100dvh] flex-col">
       <SiteNav current="sun" />
 
-      <main id="main" class="gutter mx-auto w-full max-w-[560px] pb-14 pt-1">
+      <!-- main is no longer width-capped. The instrument keeps its 560px column
+           below; the article and FAQ use the site-wide reading measure, which is
+           wider. They shared one container before, and the copy inherited a width
+           chosen for the dial. -->
+      <main id="main" class="gutter mx-auto w-full pb-14 pt-1">
+        <div class="mx-auto w-full max-w-[680px]">
         <header class="text-center">
           <h1
             class="font-display text-[clamp(26px,6.5vw,34px)] font-extrabold leading-[1.05] tracking-[-0.02em] text-ink"
           >
-            Sun Position
+            Sun Position Calculator
           </h1>
           <p class="mt-1 text-[14.5px] leading-[1.45] text-ink-2">
             Which way to look, how high it sits, and today's sunrise and sunset.
@@ -220,7 +225,9 @@ const moreStats = [
         <!-- Below the tool, at the same 560px measure the stats use — narrower
              than the homepage article, which reads better and needs no extra
              container. -->
-        <article class="oc-prose pt-8">
+        </div>
+
+        <article class="oc-prose oc-measure pt-8">
           <h2>What the sun position calculator gives you</h2>
           <p>
             Give the page a location and it works out where the sun is in the sky from that spot —
@@ -294,7 +301,7 @@ const moreStats = [
 
         </article>
 
-        <Faq items={faqs}>
+        <Faq items={faqs} class="oc-measure">
           <!-- `{' '}` because Astro drops the whitespace at a line break that
                sits directly against an element, which welded "the" to the link. -->
           <p class="oc-faq-close">
@@ -308,22 +315,6 @@ const moreStats = [
 </Layout>
 
 <style>
-  .bg-grid {
-    background-image:
-      linear-gradient(rgb(38 37 31 / 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(38 37 31 / 0.045) 1px, transparent 1px);
-    background-size: 46px 46px;
-    background-position: center top;
-  }
-
-  .bg-glow {
-    background: radial-gradient(
-      1100px 520px at 50% -8%,
-      rgb(255 253 247 / 0.92),
-      rgb(255 253 247 / 0) 62%
-    );
-  }
-
   .oc-more summary::-webkit-details-marker {
     display: none;
   }

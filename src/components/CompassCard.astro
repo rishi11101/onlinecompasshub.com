@@ -59,8 +59,9 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
         class="tnum mt-0.5 font-display font-extrabold leading-none tracking-[-0.02em] text-ink"
         >0°</span
       >
-      <span id="oc-ref" class="mt-1 font-semibold tracking-[0.16em] text-ink-4">MAGNETIC NORTH</span
-      >
+      <!-- Blank until a real reading names it. Ships as a non-breaking space so
+           the slot holds its height and nothing shifts when it fills. -->
+      <span id="oc-ref" class="mt-1 font-semibold tracking-[0.16em] text-ink-4">&nbsp;</span>
     </div>
 
     <!-- Calibration guide. Overlays the dial, so showing it costs no layout
@@ -247,17 +248,22 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
        max(280px…) — floor, so a short laptop window scrolls a little
                  instead of shrinking the instrument into uselessness.
        460px   — upper cap, past which it stops reading as an instrument. */
-    /* 448px is the fixed chrome at its worst case — a narrow phone, where
-       the subtitle wraps to two lines — plus the 48px tool nav. Sized to
-       that rather than to the desktop measurement, so the smallest screens
-       still clear the fold. Phones are unaffected either way: there 76vw
-       binds first and this branch never wins. */
-    --dial: min(76vw, max(240px, calc(100vh - 448px)), 500px);
+    /* 402px is the fixed chrome at its worst case — a narrow phone, where the
+       subtitle wraps to two lines — plus the 48px tool nav. It was 448 while a
+       brand mark sat above the headline; dropping that returned its 34px ring
+       and 12px margin to the instrument, so the budget shrinks by the same 46
+       and the dial grows into it. Sized to the worst case rather than to a
+       desktop measurement, so the smallest screens still clear the fold. */
+    --dial: min(80vw, max(240px, calc(100vh - 402px)), 540px);
     width: var(--dial);
   }
 
+  /* 0.18, down from 0.2. Every size in here is a fraction of --dial, so when
+     the dial grew the readout grew with it and started crowding the rose. A
+     smaller fraction holds the number well clear of the tick ring at the new
+     size, and still scales on a phone. */
   #oc-deg {
-    font-size: calc(var(--dial) * 0.2);
+    font-size: calc(var(--dial) * 0.18);
   }
 
   #oc-cardinal {

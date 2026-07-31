@@ -25,12 +25,12 @@ const { title, description, heading, intro, updated } = Astro.props;
 
 <Layout title={title} description={description} ogTitle={heading}>
   <div class="relative overflow-hidden">
-    <div class="bg-grid pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
-    <div class="bg-glow pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
+    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+    <div class="bg-glow pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
 
     <SiteNav />
 
-    <main id="main" class="gutter relative z-10 mx-auto w-full max-w-[680px] pb-16 pt-4">
+    <main id="main" class="gutter oc-measure relative z-10 pb-16 pt-4">
       <header>
         <h1
           class="font-display text-[clamp(28px,6.5vw,36px)] font-extrabold leading-[1.08] tracking-[-0.02em] text-ink"
@@ -56,20 +56,3 @@ const { title, description, heading, intro, updated } = Astro.props;
   </div>
 </Layout>
 
-<style>
-  .bg-grid {
-    background-image:
-      linear-gradient(rgb(38 37 31 / 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(38 37 31 / 0.045) 1px, transparent 1px);
-    background-size: 46px 46px;
-    background-position: center top;
-  }
-
-  .bg-glow {
-    background: radial-gradient(
-      1100px 520px at 50% -8%,
-      rgb(255 253 247 / 0.92),
-      rgb(255 253 247 / 0) 62%
-    );
-  }
-</style>

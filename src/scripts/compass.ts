@@ -136,10 +136,11 @@ function init(): void {
     // Declination only belongs here while it's actually being applied —
     // leaving it up in magnetic mode makes the toggle look broken.
     if (coordsText) return mode === 'true' && declText ? `${coordsText} · ${declText}` : coordsText;
-    // On a machine with no magnetometer the modal delivers the explanation
-    // on tap, so the strip stays quiet rather than pre-empting the click.
-    const noSensor = status === 'preview' || status === 'unsupported';
-    if (noSensor && likelyNoSensor) return '';
+    // The strip is now the only place that says the needle is a demo — the
+    // caption inside the dial was removed, because a disclaimer stamped across
+    // the instrument is the first thing a visitor reads. It still has to be
+    // said somewhere, and a quiet line under the card is the right volume for
+    // it. Short enough to hold one line at 360px, so it cannot shift the card.
     return INFO[status] ?? '';
   }
 
@@ -176,16 +177,13 @@ function init(): void {
     }
     cta.dataset.variant = liveNow ? 'secondary' : offersEnable ? 'primary' : 'secondary';
 
-    // Say plainly, inside the instrument, that an idle dial isn't a reading.
-    // `preview` and `unsupported` mean we have concluded there is no sensor,
-    // whatever kind of machine this is — a narrow window on a laptop reports
-    // no hover and no fine pointer, so `likelyNoSensor` alone left a spinning
-    // demo needle captioned "MAGNETIC NORTH" while the strip underneath said
-    // there was no compass. Waiting states are left alone so a phone that
-    // starts up normally never flickers through this label.
-    const demoNow = next === 'preview' || next === 'unsupported' || (!liveNow && likelyNoSensor);
-    if (demoNow) refEl.textContent = 'DEMO READING';
-    else if (liveNow) refEl.textContent = mode === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH';
+    // The caption names the north reference, and only once there is a real
+    // reading to name it for. It must not fall back to "MAGNETIC NORTH" while
+    // the demo needle spins — that was the original bug — so anything short of
+    // live blanks it and the notice below the card does the talking instead.
+    // A non-breaking space rather than an empty string keeps the readout the
+    // same height, so the degrees do not jump when a sensor comes alive.
+    refEl.textContent = liveNow ? (mode === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH') : ' ';
 
     if (!liveNow) setWakeLock(false);
     else void setWakeLock(true);
@@ -487,9 +485,9 @@ function init(): void {
     }
 
     mode = next;
-    // Only a live reading gets a north label. Relabelling a demo dial as
-    // "TRUE NORTH" would overwrite the DEMO READING caption with a claim the
-    // needle cannot back up; the declination in the strip is the feedback.
+    // Only a live reading gets a north label. Captioning a demo dial "TRUE
+    // NORTH" would be a claim the needle cannot back up; on a machine without
+    // a sensor the declination in the strip is the feedback instead.
     if (status === 'live') {
       refEl.textContent = next === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH';
     }
