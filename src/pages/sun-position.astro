@@ -5,10 +5,60 @@ import SkyDial from '../components/SkyDial.astro';
 import LocationBar from '../components/LocationBar.astro';
 import DateBar from '../components/DateBar.astro';
 import FacingToggle from '../components/FacingToggle.astro';
+import Faq from '../components/Faq.astro';
+import { type FaqItem, faqPageSchema } from '../lib/faq';
 
-const title = 'Sun Position — Which Direction Is the Sun Right Now?';
+const title = 'Sun Position Calculator — Where Is the Sun Right Now?';
 const description =
-  'See which way the sun is from where you are, how high it sits, and today’s sunrise and sunset. Works on desktop and phone — no app, no sign-up.';
+  'Find the sun’s direction and angle from any location, on any date. Live solar azimuth and altitude, plus sunrise, sunset, golden hour and twilight times.';
+
+const faqs: FaqItem[] = [
+  {
+    q: 'How accurate is a sun compass?',
+    a: "The sun's position is predictable to a fraction of a degree, so the maths is never the weak link. Your accuracy comes down to judging where the sun is by eye and how squarely you line yourself up — in practice a few degrees, which still beats an uncalibrated magnetometer beside a car. Be wary around solar noon in summer, when the sun is high and its bearing swings fastest.",
+  },
+  {
+    q: "How do I calculate the sun's position for any date?",
+    a: "Use the date control above the dial: step a day at a time with the arrows, or open the calendar and pick one. Then drag the time slider to the moment you want. Direction, angle and marker all follow, and the day's sunrise, sunset and twilight times update with it. Both settings go into the page address, so the view is a link you can save or send.",
+  },
+  {
+    q: 'What is solar azimuth?',
+    a: "Solar azimuth is the compass bearing of the sun, measured clockwise from north: 0° is north, 90° east, 180° south, 270° west. Paired with altitude — the angle above the horizon — it pins the sun's position in the sky completely. Both are shown under the dial here, with the azimuth also written out in words, so 168° reads as south-southeast.",
+  },
+  {
+    q: 'How do I find golden hour time?',
+    a: 'Open More sun times. Morning golden hour ends at the time listed there; evening golden hour starts at the other. Both are set by the sun sitting 6° above the horizon, which is the low, warm, long-shadowed light photographers mean by the term. The band lasts longer the further you are from the equator — near midsummer at high latitudes it can stretch for hours.',
+  },
+  {
+    q: "Why does the sun's direction change throughout the day?",
+    a: 'Because the Earth turns. The sun comes up in the east, crosses the sky and goes down in the west, passing due south around solar noon if you are in the northern hemisphere. How far the bearing travels depends on the season: about 180° at the equinoxes, considerably more in summer and less in winter. In London it sets at 311° at midsummer and 232° at midwinter, a swing of nearly 80° across the year.',
+  },
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Sun Position Calculator',
+  url: new URL('/sun-position/', Astro.site).href,
+  description,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Android, iOS, iPadOS, Windows, macOS',
+  browserRequirements: 'Requires JavaScript.',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  featureList: [
+    'Solar azimuth and altitude for any location',
+    'Sun position on any date and time, not just now',
+    'Sunrise, sunset, solar noon and day length',
+    'Golden hour, civil, nautical and astronomical twilight',
+    'Elevation-corrected times in the location’s own time zone',
+  ],
+  publisher: {
+    '@type': 'Organization',
+    name: 'Compass Hub',
+    url: new URL('/', Astro.site).href,
+  },
+};
 
 /** Three, deliberately. Everything else lives behind "More sun times". */
 const primaryStats = [
@@ -37,7 +87,13 @@ const moreStats = [
 ];
 ---
 
-<Layout title={title} description={description}>
+<Layout
+  title={title}
+  description={description}
+  ogTitle="Sun Position Calculator"
+  ogImage="/og/sun.png"
+  schema={[appSchema, faqPageSchema(faqs)]}
+>
   <div class="relative min-h-[100dvh] overflow-hidden">
     <div class="bg-grid pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
     <div class="bg-glow pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
@@ -82,7 +138,15 @@ const moreStats = [
             >
               —
             </p>
-            <p id="sun-azimuth" class="tnum mt-1 text-[13px] font-semibold text-ink-3">&nbsp;</p>
+            <!-- "Azimuth" sits in the static markup rather than being written
+                 by the script, so the term is in the crawled HTML even though
+                 the number itself only exists once a location resolves. Muted,
+                 because the degrees are the reading and this is just the name
+                 for them — "from north" stays for anyone who doesn't know it. -->
+            <p class="tnum mt-1 text-[13px] font-semibold text-ink-3">
+              <span class="mr-1.5 font-normal text-ink-4">Azimuth</span>
+              <span id="sun-azimuth">&nbsp;</span>
+            </p>
           </div>
 
           <p
@@ -152,6 +216,92 @@ const moreStats = [
           Times assume a flat horizon at your elevation. Hills and buildings will move what you
           actually see by a few minutes.
         </p>
+
+        <!-- Below the tool, at the same 560px measure the stats use — narrower
+             than the homepage article, which reads better and needs no extra
+             container. -->
+        <article class="oc-prose pt-8">
+          <h2>What the sun position calculator gives you</h2>
+          <p>
+            Give the page a location and it works out where the sun is in the sky from that spot —
+            right now, or at any time on any date you pick. Two numbers describe that completely,
+            and both are on screen: the azimuth, which is the compass direction to look in, and the
+            altitude, which is how high the sun sits above the horizon. The dial turns them into a
+            picture, with the marker sitting outside the ring in the direction the sun actually is.
+          </p>
+
+          <h3>Azimuth and altitude</h3>
+          <p>
+            Azimuth is the one most people are after. It runs clockwise from north, so 90° is due
+            east and 270° is due west. For the sunset direction today, drag the time slider to the
+            sunset listed below and read the bearing off the dial. In London on the longest day that
+            comes out at about 311° — noticeably north of west, which catches out anyone who assumes
+            the sun sets due west all year round.
+          </p>
+          <p>
+            Altitude is the angle of the sun above the horizon at that instant: 0° at the horizon,
+            90° straight overhead, which only ever happens between the tropics. Highest point, under
+            More sun times, gives the day's maximum — the figure to use for panel tilt, or for how
+            deep the light will fall into a room.
+          </p>
+
+          <h3>Using the sun as a compass</h3>
+          <p>
+            If your phone's magnetometer is struggling — and beside a car, a laptop or a steel
+            railing it will be — the sun makes a dependable fallback. The page gives you its
+            bearing, you can see where it is, and between those two facts you have north with no
+            magnetometer involved at all. If the reading says 168°, then facing the sun is facing
+            168°, and north is that far round to your left. That is a sun compass, and people were
+            navigating with one long before anyone thought to magnetise a needle. On a phone whose
+            compass is working, tapping Facing does the turning for you: rotate until the marker
+            reaches the top and you are looking straight at the sun.
+          </p>
+
+          <h3>Any date, any time</h3>
+          <p>
+            The date control steps a day at a time or opens a calendar, and the slider moves through
+            that day minute by minute. Everything follows it — the direction, the angle, the marker
+            on the ring. That is the difference between “where is the sun now” and “where will the
+            sun be at half four next Saturday”, which is usually the real question. Both settings go
+            into the address bar, so whatever view you have set up is a link you can send to someone
+            else.
+          </p>
+
+          <h3>Golden hour, twilight and first light</h3>
+          <p>
+            Sunrise and sunset get the headline, but the useful light sits either side of them.
+            Morning golden hour runs from sunrise until the sun climbs to 6°; the evening one runs
+            from 6° back down to sunset. First and last light are civil twilight, with the sun 6°
+            below the horizon — bright enough to see without a torch. Open More sun times for the
+            nautical and astronomical figures too. Astronomical dusk is the point the sky is
+            genuinely dark, which is the one that matters for photographing stars.
+          </p>
+
+          <h3>The small print that makes the times right</h3>
+          <p>
+            Sunrise is not the moment the centre of the sun crosses the horizon. Air bends light
+            around the curve of the Earth, so the sun is visible while still geometrically below it
+            — by about 34 arcminutes — and the standard definition waits for the upper edge of the
+            disc rather than the middle. Both are built into the threshold used here, which is why
+            these times match published tables instead of sitting a few minutes out.
+          </p>
+          <p>
+            Height matters too: standing higher pushes the horizon down and brings the sun up
+            sooner, by roughly two minutes per hundred metres. Pick a city and its elevation comes
+            with it. And every time shown belongs to the place you are looking at rather than to
+            your own clock, so checking Tokyo from Berlin gives you Tokyo's sunrise in Tokyo's time.
+          </p>
+
+        </article>
+
+        <Faq items={faqs}>
+          <!-- `{' '}` because Astro drops the whitespace at a line break that
+               sits directly against an element, which welded "the" to the link. -->
+          <p class="oc-faq-close">
+            Free, no sign-up, runs in any browser. If you want a bearing rather than the sun, the{' '}
+            <a href="/">online compass</a> reads your phone's magnetometer directly.
+          </p>
+        </Faq>
       </main>
     </div>
   </div>

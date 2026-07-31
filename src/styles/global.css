@@ -98,6 +98,139 @@
   }
 }
 
+@layer components {
+  /* Reading copy, below the instrument on every tool page. A looser line
+     height and a narrower measure than the tool column: this is the one part
+     of the site meant to be read rather than glanced at. */
+  .oc-prose h2 {
+    font-family: var(--font-display);
+    font-size: clamp(21px, 5vw, 26px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--color-ink);
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .oc-prose h3 {
+    font-family: var(--font-display);
+    font-size: clamp(16.5px, 4vw, 18.5px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: var(--color-ink);
+    margin-top: 2rem;
+  }
+
+  .oc-prose p {
+    margin-top: 0.7rem;
+    font-size: 15.25px;
+    line-height: 1.68;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+
+  .oc-prose a {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+
+  .oc-prose a:hover {
+    color: var(--color-accent-hover);
+  }
+
+  /* ---- FAQ accordion (see components/Faq.astro) ------------------- */
+  .oc-faq-title {
+    font-family: var(--font-display);
+    font-size: clamp(21px, 5vw, 26px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .oc-faq-item {
+    margin-top: 0.5rem;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .oc-faq-item summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+    padding: 0.85rem 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-ink);
+    /* Stops a double-tap zoom on the question rows. */
+    touch-action: manipulation;
+  }
+
+  .oc-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .oc-faq-item summary:hover {
+    color: var(--color-accent);
+  }
+
+  .oc-faq-chevron {
+    flex: none;
+    font-size: 10px;
+    color: var(--color-ink-4);
+    transition: transform 150ms ease;
+  }
+
+  .oc-faq-item[open] .oc-faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  .oc-faq-item p {
+    margin: -0.15rem 0 1rem;
+    padding-right: 1.75rem;
+    font-size: 15px;
+    line-height: 1.68;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+
+  .oc-faq-close {
+    margin-top: 2rem;
+    font-size: 14px;
+    color: var(--color-ink-3);
+  }
+
+  .oc-faq-close a {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+
+  .oc-faq-close a:hover {
+    color: var(--color-accent-hover);
+  }
+
+  /* Sign-off, not another paragraph of the same weight. */
+  .oc-prose .oc-close {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-hairline);
+    font-size: 14px;
+    color: var(--color-ink-3);
+  }
+}
+
 @layer utilities {
   /* Rotate about the viewBox centre, not the content bbox, so the
      pivot stays exact regardless of what's drawn inside.

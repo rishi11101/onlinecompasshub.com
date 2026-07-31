@@ -1,11 +1,24 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 
+import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  // Also what makes the sitemap and every canonical/og:url absolute.
   site: 'https://onlinecompasshub.com',
+
+  /**
+   * Generated at build time from the routes that actually exist, so a new page
+   * is in the sitemap the moment it ships and a deleted one leaves.
+   *
+   * No `lastmod`, `changefreq` or `priority`. Google discarded changefreq and
+   * priority years ago, and a lastmod stamped at build time would claim every
+   * page changed whenever anything did — Google only trusts lastmod when it is
+   * consistently honest, so an absent one is worth more than a wrong one.
+   */
+  integrations: [sitemap()],
 
   // Self-hosted, latin-subset, metric-matched fallbacks.
   // No request ever leaves for fonts.googleapis.com.

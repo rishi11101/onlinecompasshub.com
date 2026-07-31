@@ -1,0 +1,42 @@
+---
+/**
+ * The visible half of an FAQ. Its JSON-LD twin comes from `faqPageSchema()`
+ * over the same array, so the two are always the same words.
+ *
+ * An accordion rather than a stack of open blocks: five or seven answers laid
+ * flat would bury whatever follows them. Collapsed content is still indexed —
+ * `<details>` ships the answers in the HTML at load, it does not fetch them on
+ * click, which is the distinction crawlers actually care about.
+ */
+import type { FaqItem } from '../lib/faq';
+
+interface Props {
+  items: readonly FaqItem[];
+  /** Heading above the list. */
+  title?: string;
+  /** Layout classes, since the tool pages and the homepage use different columns. */
+  class?: string;
+}
+
+const { items, title = 'Common questions', class: className = '' } = Astro.props;
+---
+
+<section class:list={['oc-faq', className]} aria-labelledby="faq-title">
+  <h2 id="faq-title" class="oc-faq-title">{title}</h2>
+
+  {
+    items.map((item) => (
+      <details class="oc-faq-item">
+        <summary>
+          <span>{item.q}</span>
+          <span class="oc-faq-chevron" aria-hidden="true">
+            ▼
+          </span>
+        </summary>
+        <p>{item.a}</p>
+      </details>
+    ))
+  }
+
+  <slot />
+</section>

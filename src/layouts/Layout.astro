@@ -5,10 +5,26 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  /** Share card under /og/. Each tool has its own so a link previews as itself. */
+  ogImage?: string;
+  /** Overrides the <title> in share cards, where the "— brand" tail is noise. */
+  ogTitle?: string;
+  /**
+   * JSON-LD for this page. Accepts several blocks, because a page can be both
+   * a WebApplication and an FAQPage and they are cleaner as separate graphs
+   * than as one overloaded object.
+   */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description } = Astro.props;
+const { title, description, ogImage = '/og/compass.png', ogTitle, schema } = Astro.props;
+
+const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+
+// Absolute, because every consumer of these — crawlers, scrapers, chat
+// previews — resolves them without a document base to lean on.
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
 ---
 
 <!doctype html>
@@ -26,10 +42,31 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
 
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
+    <meta property="og:site_name" content="Compass Hub" />
+    <meta property="og:locale" content="en" />
+    <meta property="og:title" content={ogTitle ?? title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={`${ogTitle ?? title} — Compass Hub`} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle ?? title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={`${ogTitle ?? title} — Compass Hub`} />
+
+    {
+      schemas.map((entry) => (
+        <script type="application/ld+json" set:html={JSON.stringify(entry)} is:inline />
+      ))
+    }
 
     {/* Display face carries the LCP headline, so preload it. The body face
         is deliberately not preloaded — two preloads compete for bandwidth. */}

@@ -1,0 +1,16 @@
+# onlinecompasshub.com
+# Three tools, all public, nothing to hide.
+
+User-agent: *
+Allow: /
+
+# Deliberately no Disallow for the ?lat=&lon=&date= query strings the tools
+# write. Blocking them would stop crawlers fetching those URLs at all, and a
+# page that cannot be fetched cannot show its <link rel="canonical"> — Google
+# would be left with a URL it knows about and cannot resolve. Every page already
+# canonicalises to its clean path, which is the correct tool for this job.
+
+# /_astro/ is not blocked either: the CSS and JS in there are needed to render
+# the pages, and hiding them only degrades how the site is understood.
+
+Sitemap: https://onlinecompasshub.com/sitemap-index.xml

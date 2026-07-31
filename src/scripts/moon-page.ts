@@ -56,8 +56,23 @@ onReady(() => {
     const at = (ms: number | null): string =>
       ms === null ? DASH : `${formatTime(ms, tz)}${ms >= t.dayEnd ? ' +1' : ''}`;
 
-    stat('moonrise').textContent = t.alwaysUp ? 'Up all day' : at(t.moonrise);
-    stat('moonset').textContent = t.neverUp ? 'Never up' : at(t.moonset);
+    /**
+     * Both rows read the same way, and a missing event says so in words.
+     *
+     * They were guarded by opposite flags, so a day the moon never set showed
+     * "Up all day" beside a bare dash — the same mismatch the sun page had.
+     * And a dash is doing real work here: the moon rises ~50 minutes later
+     * each day, so roughly once a month a calendar date genuinely contains no
+     * moonrise at all. That is an answer, not a gap, and it should look like one.
+     */
+    const row = (ms: number | null): string => {
+      if (t.alwaysUp) return 'Up all day';
+      if (t.neverUp) return 'Never up';
+      return ms === null ? 'None today' : at(ms);
+    };
+
+    stat('moonrise').textContent = row(t.moonrise);
+    stat('moonset').textContent = row(t.moonset);
     stat('transit').textContent =
       t.transit === null || t.transitAltitude === null
         ? 'None today'

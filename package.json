@@ -17,6 +17,7 @@
     "validate:moon": "node --experimental-strip-types scripts/validate-moon.ts"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.1.5",
     "magvar": "^2.0.1",
