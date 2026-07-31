@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -15,9 +16,18 @@ interface Props {
    * than as one overloaded object.
    */
   schema?: Record<string, unknown> | Record<string, unknown>[];
+  /** Keep this page out of the index — error pages, and nothing else so far. */
+  noindex?: boolean;
 }
 
-const { title, description, ogImage = '/og/compass.png', ogTitle, schema } = Astro.props;
+const {
+  title,
+  description,
+  ogImage = '/og/compass.png',
+  ogTitle,
+  schema,
+  noindex = false,
+} = Astro.props;
 
 const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
@@ -34,7 +44,10 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {/* No canonical on error pages: a 404 is served at whatever URL missed,
+        so declaring one is meaningless, and pairing it with noindex is a
+        contradictory pair of signals. */}
+    {!noindex && <link rel="canonical" href={canonical} />}
 
     <meta name="theme-color" content="#F1EADD" />
     <meta name="color-scheme" content="light" />
@@ -42,7 +55,13 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
 
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : (
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+      )
+    }
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Compass Hub" />
@@ -83,5 +102,6 @@ const ogImageUrl = new URL(ogImage, Astro.site);
       Skip to main content
     </a>
     <slot />
+    <SiteFooter />
   </body>
 </html>

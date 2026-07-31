@@ -1,0 +1,91 @@
+---
+import TextLayout from '../layouts/TextLayout.astro';
+
+const title = 'Privacy — Compass Hub';
+const description =
+  'What Compass Hub sends, what stays on your device, and what is stored. Plainly, and specifically: which requests leave the browser and where they go.';
+---
+
+<TextLayout
+  title={title}
+  description={description}
+  heading="Privacy"
+  intro="Rather than a page of reassurance, here is the specific version: what leaves your browser, where it goes, and what stays behind."
+  updated="31 July 2026"
+>
+  <h2>The compass</h2>
+  <p>
+    The compass reads your phone's motion sensors and turns them into a heading in the browser.
+    That calculation involves no network request at all — your heading is never sent anywhere,
+    because there is nothing on the other end that wants it. The same is true of the magnetic
+    declination used for true north: the model data is a file served with the page, not a lookup
+    against somebody's API.
+  </p>
+
+  <h2>The sun and moon pages</h2>
+  <p>These need to know where you are, and two things do leave your browser as a result.</p>
+  <ul>
+    <li>
+      When you search for a city, the text you type is sent to Open-Meteo's geocoding service to
+      turn it into coordinates, a time zone and a ground elevation.
+    </li>
+    <li>
+      When you use "Locate me" or paste coordinates, those coordinates — rounded to four decimal
+      places — are sent to Open-Meteo to look up the elevation, which shifts sunrise by a couple of
+      minutes per hundred metres.
+    </li>
+  </ul>
+  <p>
+    Open-Meteo is a free weather and geocoding service used without an API key, so the requests
+    carry no identifier that ties them to you or to this site beyond the usual network metadata.
+    Their handling of those requests is theirs, not mine, and worth reading if it matters to you.
+    Nothing else about your session is included.
+  </p>
+
+  <h2>What is stored on your device</h2>
+  <p>
+    Two entries in your browser's local storage, both readable in your developer tools if you would
+    like to see them:
+  </p>
+  <ul>
+    <li><strong>och:place</strong> — the location you last looked at, so the page opens on it.</li>
+    <li>
+      <strong>och:recents</strong> — up to five recently used places, to save retyping them.
+    </li>
+  </ul>
+  <p>
+    These stay in your browser and are never uploaded. Clearing your site data removes them, and the
+    tools carry on working without them — you will just be asked for a location again.
+  </p>
+
+  <h2>Your coordinates end up in the address bar</h2>
+  <p>
+    Worth saying out loud, because it is easy to miss. When you pick a location, the sun and moon
+    pages write it into the page URL so the view can be bookmarked or shared. That is a deliberate
+    feature, but it does mean a link you send someone carries the place — and possibly the date and
+    time — you were looking at. If that matters, share the plain address instead.
+  </p>
+
+  <h2>Analytics and server logs</h2>
+  <p>
+    This site uses Google Analytics to see roughly how many people use it and which of the three
+    tools they use. That involves the usual analytics cookies and the usual coarse information —
+    approximate region, device type, which pages were opened, where the visit came from. It tells me
+    that the moon page gets used, not who used it.
+  </p>
+  <p>
+    The host serving these pages keeps standard request logs, which include IP addresses, in the
+    ordinary way any web server does.
+  </p>
+  <p>
+    None of this is sold, and none of it is passed to anyone for advertising or for training models.
+    I am not running ads here and have no plans to.
+  </p>
+
+  <h2>Changes, and asking about any of it</h2>
+  <p>
+    If what the site does with data changes, this page changes with it and the date at the top moves.
+    Anything you want to ask or have removed, <a href="/contact/">contact me</a> — it is a small
+    site and it will be me reading it.
+  </p>
+</TextLayout>

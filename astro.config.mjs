@@ -18,6 +18,8 @@ export default defineConfig({
    * page changed whenever anything did — Google only trusts lastmod when it is
    * consistently honest, so an absent one is worth more than a wrong one.
    */
+  // 404 and 500 are reserved routes and the integration leaves both out
+  // already, so there is nothing to filter.
   integrations: [sitemap()],
 
   // Self-hosted, latin-subset, metric-matched fallbacks.

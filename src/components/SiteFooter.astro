@@ -1,0 +1,97 @@
+---
+/**
+ * Site footer. Lives in Layout, so every page gets it.
+ *
+ * Deliberately below everything: the compass page is built so the instrument
+ * owns the first screen, and a footer that intruded on that would be trading a
+ * working tool for a set of links nobody opened the site to read.
+ */
+const tools = [
+  { href: '/', label: 'Compass' },
+  { href: '/sun-position/', label: 'Sun Position' },
+  { href: '/moon-position/', label: 'Moon Position' },
+];
+
+const info = [
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+  { href: '/privacy/', label: 'Privacy' },
+  { href: '/terms/', label: 'Terms' },
+];
+
+// Build-time, so it stops being 2026 the moment the site is rebuilt in 2027.
+const year = new Date().getFullYear();
+---
+
+<footer class="oc-footer">
+  <div class="gutter mx-auto w-full max-w-[680px] py-9">
+    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+      {
+        tools.map((t, i) => (
+          <>
+            {i > 0 && (
+              <span class="text-ink-faint" aria-hidden="true">
+                ·
+              </span>
+            )}
+            <a href={t.href}>{t.label}</a>
+          </>
+        ))
+      }
+    </div>
+
+    <div class="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+      {
+        info.map((t, i) => (
+          <>
+            {i > 0 && (
+              <span class="text-ink-faint" aria-hidden="true">
+                ·
+              </span>
+            )}
+            <a href={t.href} class="oc-footer-muted">
+              {t.label}
+            </a>
+          </>
+        ))
+      }
+    </div>
+
+    <p class="mt-5 text-center text-[12px] leading-[1.5] text-ink-4">
+      © {year} Compass Hub ·{' '}
+      <a class="oc-footer-muted" href="mailto:contact@onlinecompasshub.com"
+        >contact@onlinecompasshub.com</a
+      >
+    </p>
+  </div>
+</footer>
+
+<style>
+  .oc-footer {
+    border-top: 1px solid var(--color-hairline);
+    /* Sits on the page background, not the card surface, so it reads as the
+       edge of the site rather than one more panel. */
+    background: var(--color-bg);
+  }
+
+  .oc-footer a {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-ink-2);
+    transition: color 150ms ease;
+  }
+
+  .oc-footer a:hover {
+    color: var(--color-accent);
+  }
+
+  .oc-footer .oc-footer-muted {
+    font-weight: 500;
+    color: var(--color-ink-3);
+  }
+
+  .oc-footer p a {
+    font-size: inherit;
+    font-weight: 500;
+  }
+</style>

@@ -7,7 +7,8 @@
  * the dial on a short window or need a matching spacer anyway.
  */
 interface Props {
-  current: 'compass' | 'sun' | 'moon';
+  /** Omitted on the about/legal pages, where none of the three is current. */
+  current?: 'compass' | 'sun' | 'moon';
 }
 
 const { current } = Astro.props;

@@ -1,0 +1,78 @@
+---
+import TextLayout from '../layouts/TextLayout.astro';
+
+const title = 'About — Compass Hub';
+const description =
+  'Why Compass Hub exists: most free browser compasses are wrong in specific, checkable ways. This is what these three tools do differently, and how the maths is verified.';
+---
+
+<TextLayout
+  title={title}
+  description={description}
+  heading="About"
+  intro="Compass Hub is three small tools — a compass, and two pages that work out where the sun and the moon are. It exists because a lot of the free ones are quietly wrong."
+>
+  <h2>Why I built it</h2>
+  <p>
+    I went looking for a compass that ran in a browser, and found plenty. Almost all of them shared
+    the same flaw. They read a single number the browser hands over — how far the phone has been
+    rotated about the vertical — and turn that into a heading. It works beautifully while the phone
+    lies flat in your palm. It stops working the moment you lift it to sight something across a
+    field, which is more or less the only time anyone reaches for a compass.
+  </p>
+  <p>
+    Several also called magnetic north "north". In much of the UK that is a small lie. In parts of
+    Alaska it is more than twenty degrees, which over a couple of hundred metres puts you somewhere
+    else entirely.
+  </p>
+  <p>
+    The sun and moon pages came from the same itch. Sunrise times on the web are usually fine.
+    Moonrise times often are not, because the moon is close enough — about sixty Earth radii — that
+    where you happen to be standing on the surface shifts its apparent position by up to a degree.
+    Leave that correction out, as a lot of quick implementations do, and your moonrise is several
+    minutes off.
+  </p>
+
+  <h2>What is actually different</h2>
+  <p>
+    The compass follows two directions at once: where the top edge of the phone points, and where
+    the rear camera points. It leans on whichever has the better grip on the horizontal at that
+    moment and fades between them as you tilt, so raising the phone does not corrupt the reading and
+    the needle does not jump when you change your grip. True north is corrected using the World
+    Magnetic Model for your actual coordinates, not a fixed offset.
+  </p>
+  <p>
+    The sun and moon pages use the standard reference formulations rather than the shortcut
+    versions. Sunrise is solved against a threshold that already contains the atmosphere's
+    refraction and the sun's own width, which is why the times line up with published tables. The
+    moon gets the topocentric correction above, plus an apparent size that changes across the month,
+    because rise and set are measured against the upper edge of the disc and not its centre. Every
+    time belongs to the place you are looking at rather than to your own clock.
+  </p>
+
+  <h2>How I check it</h2>
+  <p>
+    None of that is worth much if nobody tests it, so the maths runs against a suite of 96 checks
+    before anything ships. Some are identities that must hold for any correct implementation — the
+    sun's altitude when it crosses your meridian is exactly 90° minus the gap between your latitude
+    and its declination, and if a sign is wrong anywhere that breaks immediately. Some are published
+    sunrise and sunset times from the US Naval Observatory. My favourite are the eclipses: an
+    eclipse only happens when the moon is simultaneously at a new or full phase and crossing the
+    plane of Earth's orbit, so getting five of them right at once is very hard to fake with a
+    plausible-looking but wrong table of coefficients.
+  </p>
+
+  <h2>What it is not</h2>
+  <p>
+    A compass reading is only ever as good as the magnetometer in your phone, and that is a small
+    sensor easily confused by a car door, a laptop lid or a magnetic case. Sunrise and sunset assume
+    a flat horizon at your elevation, so a hill or a row of buildings will move what you actually
+    see by a few minutes. And none of this is built for situations where being wrong is dangerous —
+    offshore, in the mountains, or anywhere you would otherwise carry a proper instrument.
+  </p>
+  <p>
+    Beyond that: no accounts, no app to install, nothing to pay for. If something here looks wrong,{' '}
+    <a href="/contact/">tell me</a> — a tool like this is only worth having if the numbers can be
+    trusted.
+  </p>
+</TextLayout>

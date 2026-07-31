@@ -113,6 +113,34 @@
     border-top: 1px solid var(--color-hairline);
   }
 
+  /* On a page that is nothing but prose there are several h2s, and a rule
+     above every one of them turns the page into a ladder. The tool pages keep
+     the rule, because there it separates the writing from the instrument. */
+  .oc-prose-page h2 {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 2.5rem;
+  }
+
+  .oc-prose ul {
+    margin-top: 0.7rem;
+    padding-left: 1.15rem;
+    list-style: disc;
+  }
+
+  .oc-prose li {
+    margin-top: 0.4rem;
+    padding-left: 0.2rem;
+    font-size: 15.25px;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+
+  .oc-prose li::marker {
+    color: var(--color-ink-faint);
+  }
+
   .oc-prose h3 {
     font-family: var(--font-display);
     font-size: clamp(16.5px, 4vw, 18.5px);

@@ -1,0 +1,19 @@
+---
+/**
+ * Astro builds this to /404.html, which every static host serves for an
+ * unmatched path — with a real 404 status, which is the part that matters.
+ * Nothing to configure.
+ */
+import ErrorLayout from '../layouts/ErrorLayout.astro';
+---
+
+<ErrorLayout
+  code="ERROR 404"
+  heading="Page not found"
+  title="Page Not Found — Compass Hub"
+  description="That page does not exist. The compass, sun position and moon position tools are all one click away."
+  intro="That address does not lead anywhere. There are only three tools here, so whatever you were after is almost certainly one of them."
+>
+  Followed a link that should have worked?{' '}
+  <a href="/contact/">Tell me about it</a>.
+</ErrorLayout>

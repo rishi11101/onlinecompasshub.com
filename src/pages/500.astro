@@ -1,0 +1,31 @@
+---
+/**
+ * Server error. Builds to /500.html, flat like the 404.
+ *
+ * Unlike the 404 nothing wires this up, because a static site cannot throw a
+ * 500 in the first place — any 5xx a visitor sees comes from the host or the
+ * CDN in front of it. Pointing those here is one line of their config:
+ *
+ *   nginx      error_page 500 502 503 504 /500.html;
+ *   Apache     ErrorDocument 500 /500.html
+ *   Caddy      handle_errors { rewrite * /500.html }
+ *   Netlify    a [[redirects]] entry with status = 500
+ *   Cloudflare a Custom Error Page pointed at /500.html
+ *
+ * Until then it is an unlisted page costing ten kilobytes — worth it so the
+ * fallback looks like the site rather than the host's grey default. Astro keeps
+ * it out of the sitemap for us, the same way it does the 404.
+ */
+import ErrorLayout from '../layouts/ErrorLayout.astro';
+---
+
+<ErrorLayout
+  code="ERROR 500"
+  heading="Something went wrong"
+  title="Server Error — Compass Hub"
+  description="Something went wrong at our end. The compass, sun position and moon position tools are all one click away."
+  intro="This one is not your fault — the server had trouble answering. A reload usually clears it, and nothing you have saved is affected."
+>
+  Still broken after a reload?{' '}
+  <a href="/contact/">Let me know</a>.
+</ErrorLayout>
