@@ -28,6 +28,13 @@ export interface Place {
    * the page is then in the WRONG zone, so the UI has to say so out loud.
    */
   assumedZone?: boolean;
+  /**
+   * Came from the network edge rather than from the user or a sensor, so it is
+   * a city-level guess: right town, not right street, and wrong entirely
+   * behind a VPN. Good enough to fill the instrument on arrival, not good
+   * enough to present as fact — the UI labels it.
+   */
+  approximate?: boolean;
 }
 
 const GEOCODE = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -242,6 +249,75 @@ export async function placeFromCoords(lat: number, lon: number, precise = false)
     // apart, since the device's own fix is by definition in the device's zone.
     assumedZone: !precise,
   };
+}
+
+/* ---------------------------------------------------------------- the edge */
+
+/** Served by the Worker in front of these pages. Absent anywhere else. */
+const EDGE = '/api/where';
+
+/**
+ * How long to wait for the edge before giving up and asking the user.
+ *
+ * The response comes from the same node that just served the page, so it is
+ * normally tens of milliseconds; two seconds is slack for a bad mobile
+ * connection, not a budget. It exists because `fetch` has no timeout of its
+ * own: a Worker that accepts the connection and then never answers would
+ * otherwise block startup forever and leave the page on an empty dial. Giving
+ * up costs nothing worse than the location prompt that used to be there.
+ */
+const EDGE_TIMEOUT_MS = 2000;
+
+/**
+ * A city-level guess from the request itself.
+ *
+ * Cloudflare tags every request with an approximate origin, so this needs no
+ * permission prompt, no sensor and no third party — the data is already in the
+ * connection. It exists so the instrument arrives populated instead of blank.
+ *
+ * Returns null freely: the route is missing in local dev and on any other
+ * host, Cloudflare omits geo for some address ranges, and a VPN makes it
+ * meaningless. Every one of those falls back to asking, which is why nothing
+ * here ever substitutes a default coordinate for a missing one.
+ *
+ * Elevation is deliberately left at 0 rather than costing another round trip:
+ * it moves sunrise by about two minutes per hundred metres, which is noise
+ * beside the city-level error already baked into the guess. Picking a real
+ * location brings the real elevation with it.
+ */
+export async function placeFromEdge(): Promise<Place | null> {
+  // AbortController rather than AbortSignal.timeout(): the latter needs
+  // Safari 15.4, and there is no reason to drop the guess on an older browser
+  // when the plain controller has been everywhere since 2019.
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), EDGE_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(EDGE, { signal: abort.signal, cache: 'no-store' });
+    if (res.status !== 200) return null;
+
+    const d = (await res.json()) as Partial<{ lat: number; lon: number; name: string; timezone: string }>;
+    // Re-validated here rather than trusted: the page should not be able to
+    // plot a coordinate just because something answered on that route.
+    const lat = Number(d.lat);
+    const lon = Number(d.lon);
+    if (!isFiniteIn(lat, 90) || !isFiniteIn(lon, 180)) return null;
+    if (!d.timezone || !isKnownTimeZone(d.timezone)) return null;
+
+    return {
+      lat,
+      lon,
+      name: d.name || formatCoords(lat, lon),
+      timezone: d.timezone,
+      elevation: 0,
+      approximate: true,
+    };
+  } catch {
+    // Offline, blocked, timed out, or not deployed behind the Worker.
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function locateDevice(): Promise<Place> {

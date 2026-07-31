@@ -42,7 +42,7 @@ const faqs: FaqItem[] = [
   },
   {
     q: "What's the difference between magnetic north and true north?",
-    a: 'True north is the geographic pole, the north on every map. Magnetic north is where the field lines converge — currently in the Arctic Ocean, and drifting. The angle between them is magnetic declination, and it depends where you stand: under a degree in much of the UK, around 10 in the western United States, over 20 in parts of Alaska. Switch to True North and the correction for your coordinates is applied from the World Magnetic Model.',
+    a: 'True north is the geographic pole, the north on every map. Magnetic north is where the field lines converge — currently in the Arctic Ocean, and drifting. The angle between them is magnetic declination, and it depends where you stand: under a degree in much of the UK, over 20 in parts of Alaska. Switch to True North and the World Magnetic Model corrects for it, usually with no location prompt — declination varies slowly enough that a rough position suffices.',
   },
   {
     q: 'Is this online compass accurate?',
@@ -158,11 +158,13 @@ const appSchema = {
           between finding a path and walking straight past it.
         </p>
         <p>
-          Tap True North and the tool takes your coordinates, runs them through the World Magnetic
-          Model, and corrects the reading for your exact position. The declination it applied is
-          printed underneath, so if that number is all you came for, this doubles as a magnetic
-          declination checker. The model data is only fetched when you ask for it, so nobody
-          downloads it who never switches modes.
+          Tap True North and the correction is applied straight away, usually without a location
+          prompt: declination shifts by only about a tenth of a degree per fifty kilometres, so the
+          rough position already carried by your connection is far more precision than it needs.
+          If that is unavailable it asks for your location instead.
+          The declination used is printed underneath, so if that number is all you came for, this
+          doubles as a magnetic declination checker. The model data is only fetched when you ask
+          for it, so nobody downloads it who never switches modes.
         </p>
 
         <h3>Why GPS on its own can't tell you which way you're facing</h3>

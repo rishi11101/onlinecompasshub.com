@@ -12,9 +12,10 @@
     "astro": "astro",
     "check": "astro check",
     "verify": "npm run check && npm run validate && npm run build",
-    "validate": "npm run validate:sun && npm run validate:moon",
+    "validate": "npm run validate:sun && npm run validate:moon && npm run validate:edge",
     "validate:sun": "node --experimental-strip-types scripts/validate-sun.ts",
-    "validate:moon": "node --experimental-strip-types scripts/validate-moon.ts"
+    "validate:moon": "node --experimental-strip-types scripts/validate-moon.ts",
+    "validate:edge": "node --experimental-strip-types scripts/validate-edge.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

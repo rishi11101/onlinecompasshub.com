@@ -85,6 +85,8 @@ function init(): void {
   let infoHold = 0;
 
   let coords: GeolocationCoordinates | null = null;
+  /** Read through a call so `await`-crossing narrowing cannot collapse it. */
+  const currentCoords = (): GeolocationCoordinates | null => coords;
   let declination = 0;
   let declinationReady = false;
   let coordsText = '';
@@ -135,7 +137,14 @@ function init(): void {
   function restingInfo(): string {
     // Declination only belongs here while it's actually being applied —
     // leaving it up in magnetic mode makes the toggle look broken.
-    if (coordsText) return mode === 'true' && declText ? `${coordsText} · ${declText}` : coordsText;
+    // Declination is reported whether or not there are coordinates to go with
+    // it. It used to be appended to `coordsText`, which only the device fix
+    // sets — so once True North could be resolved from the edge instead, the
+    // correction was being applied silently with nothing on screen to show it.
+    const parts: string[] = [];
+    if (coordsText) parts.push(coordsText);
+    if (mode === 'true' && declText) parts.push(declText);
+    if (parts.length) return parts.join(' · ');
     // The strip is now the only place that says the needle is a demo — the
     // caption inside the dial was removed, because a disclaimer stamped across
     // the instrument is the first thing a visitor reads. It still has to be
@@ -447,14 +456,54 @@ function init(): void {
     return true;
   }
 
+  /**
+   * Coordinates good enough to correct magnetic north, without a prompt.
+   *
+   * Declination changes by roughly a tenth of a degree per fifty kilometres,
+   * so the edge's city-level guess is far more precision than this needs — the
+   * correction it produces is the same one GPS would produce. That makes True
+   * North work on the first tap instead of behind a permission dialog.
+   *
+   * The device fix is still tried first when already granted, and is still the
+   * fallback. Only the DECLINATION uses this; the Coordinates button keeps
+   * asking for a real fix, because there the coordinates are the answer rather
+   * than an input, and an approximate one would be a wrong answer.
+   */
+  async function coordsForDeclination(): Promise<{ lat: number; lon: number } | null> {
+    // Read through a call, for the reason documented on the CTA handler:
+    // `ensureLocation` assigns `coords` from inside a callback, which
+    // control-flow analysis cannot see, so a direct read after the guard above
+    // narrows to `never` and the checker rejects perfectly reachable code.
+    const have = currentCoords();
+    if (have) return { lat: have.latitude, lon: have.longitude };
+
+    try {
+      const { placeFromEdge } = await import('../lib/location.ts');
+      const guess = await placeFromEdge();
+      if (guess) return { lat: guess.lat, lon: guess.lon };
+    } catch {
+      // `location.ts` is not in this page's bundle — it is a lazy chunk pulled
+      // on the first True North tap, so it can fail on its own (offline after
+      // load, or a deploy that invalidated it). Left uncaught that rejection
+      // escaped setMode entirely and the button did nothing at all: no mode
+      // change, no message. Falling through costs one permission prompt and
+      // lands on the device fix, which was the only route before any of this.
+    }
+
+    if (!(await ensureLocation())) return null;
+    const fix = currentCoords();
+    return fix ? { lat: fix.latitude, lon: fix.longitude } : null;
+  }
+
   async function ensureDeclination(): Promise<boolean> {
     if (declinationReady) return true;
-    if (!(await ensureLocation()) || !coords) return false;
+    const at = await coordsForDeclination();
+    if (!at) return false;
 
     try {
       // ~10 kB gzipped of WMM coefficients, fetched only if True North is used.
       const { magvar } = await import('magvar');
-      declination = magvar(coords.latitude, coords.longitude);
+      declination = magvar(at.lat, at.lon);
     } catch {
       // A dropped connection mid-session shouldn't strand the control.
       return false;

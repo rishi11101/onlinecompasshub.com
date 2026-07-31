@@ -26,7 +26,12 @@
         class="block truncate text-[14px] font-semibold leading-tight text-ink"
         >Choose a location</span
       >
-      <span id="loc-sub" class="block truncate text-[11.5px] leading-tight text-ink-4"></span>
+      <!-- min-h so filling this in after a location resolves cannot push the
+           dial down. It was the one line in the header with no reserved
+           height, which made it the only real CLS source on these pages. -->
+      <span
+        id="loc-sub"
+        class="block min-h-[14px] truncate text-[11.5px] leading-tight text-ink-4"></span>
     </span>
 
     <button

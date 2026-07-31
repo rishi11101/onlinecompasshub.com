@@ -17,13 +17,18 @@ const description =
   <p>
     The compass reads your phone's motion sensors and turns them into a heading in the browser.
     That calculation involves no network request at all — your heading is never sent anywhere,
-    because there is nothing on the other end that wants it. The same is true of the magnetic
-    declination used for true north: the model data is a file served with the page, not a lookup
-    against somebody's API.
+    because there is nothing on the other end that wants it.
+  </p>
+  <p>
+    True north needs one thing the heading does not: roughly where you are, to look up the
+    magnetic declination. It uses the same approximate position described below, so there is no
+    permission prompt and no third-party call. The model itself is a file served with the page
+    rather than a lookup against somebody's API — only the position is fetched, and only when you
+    switch modes.
   </p>
 
   <h2>The sun and moon pages</h2>
-  <p>These need to know where you are, and two things do leave your browser as a result.</p>
+  <p>These need to know where you are. Two things leave your browser when you tell them:</p>
   <ul>
     <li>
       When you search for a city, the text you type is sent to Open-Meteo's geocoding service to
@@ -40,6 +45,21 @@ const description =
     carry no identifier that ties them to you or to this site beyond the usual network metadata.
     Their handling of those requests is theirs, not mine, and worth reading if it matters to you.
     Nothing else about your session is included.
+  </p>
+
+  <h2>The approximate location you start with</h2>
+  <p>
+    So the tools are not blank when you arrive, the first location shown is a rough guess taken
+    from your own connection. Every request that reaches a server carries the network address it
+    came from, and the host serving these pages resolves that to a city before the page is sent —
+    no permission prompt, no sensor, and no third party involved, because the information was
+    already part of the request. The compass uses the same guess when you switch to true north.
+  </p>
+  <p>
+    It is a city, not a street, and behind a VPN it is wherever that VPN exits. That is why it is
+    labelled "Approximate" next to the location and why the Change button sits beside it: pick a
+    city or use your device's own position and the guess is replaced. The guess itself is not
+    stored, and no record of it is kept.
   </p>
 
   <h2>What is stored on your device</h2>

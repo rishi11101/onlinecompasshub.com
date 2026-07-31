@@ -1,0 +1,29 @@
+{
+  // Worker + static assets. `main` is what makes /api/where reachable; without
+  // it the assets are served directly and that route would 404 — which the
+  // pages handle, but you would silently lose the location guess.
+  //
+  // Deployed from GitHub via Workers Builds, which reads this file but takes
+  // the build and deploy commands from the dashboard:
+  //
+  //   Build command   npm run verify      (validates, then builds to dist/)
+  //   Deploy command  npx wrangler deploy
+  //
+  // `name` must match the Worker the repo is connected to, or the first deploy
+  // creates a second one alongside it.
+  "name": "onlinecompasshub",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-07-31",
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Astro emits /404.html; this makes Cloudflare serve it with a real 404
+    // status for unmatched paths instead of a soft 200.
+    "not_found_handling": "404-page"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

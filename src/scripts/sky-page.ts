@@ -21,6 +21,7 @@ import {
   loadRecents,
   locateDevice,
   placeFromCoords,
+  placeFromEdge,
   placeFromUrl,
   placeToQuery,
   savePlace,
@@ -164,7 +165,11 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     if (remember) savePlace(next);
 
     nameEl.textContent = next.name;
-    const bits = [formatCoords(next.lat, next.lon), formatZoneLabel(now(), next.timezone)];
+    // "Approximate" leads the sub-line rather than getting its own banner: the
+    // sub-line already reserves its height, so saying it here costs no layout
+    // shift, and it sits directly beside the Change button that fixes it.
+    const bits = next.approximate ? ['Approximate'] : [];
+    bits.push(formatCoords(next.lat, next.lon), formatZoneLabel(now(), next.timezone));
     if (next.elevation) bits.push(`${Math.round(next.elevation)} m`);
     subEl.textContent = bits.join(' · ');
 
@@ -488,8 +493,19 @@ export function createSkyPage(hooks: SkyPageHooks): void {
         setPlace(await locateDevice());
         return;
       } catch {
-        /* fall through to the prompt */
+        /* fall through */
       }
+    }
+
+    // Last resort before making the visitor do the work: the approximate
+    // origin already attached to their request. Costs no permission, no
+    // sensor and no third party, and turns a blank instrument into a working
+    // one. It is labelled as approximate and not remembered, so it never
+    // hardens into a place the user appears to have chosen.
+    const guess = await placeFromEdge();
+    if (guess) {
+      setPlace(guess, false, sharedDate);
+      return;
     }
 
     setPanel(true);
