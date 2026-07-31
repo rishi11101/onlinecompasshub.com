@@ -98,12 +98,22 @@ export interface EventOptions {
   pair?: boolean;
 }
 
-export function eventsFor(
-  scan: DayScan,
-  target: number,
-  dayEnd: number,
-  { pair = true }: EventOptions = {},
-): Events {
+export interface Crossings {
+  /** Upward crossings of the target, in order, across the whole scan window. */
+  ups: number[];
+  /** Downward crossings, likewise. */
+  downs: number[];
+}
+
+/**
+ * Every crossing of `target` in the scanned window.
+ *
+ * Exposed separately from `eventsFor` because the two callers want different
+ * slices of it: the stat rows want the ones belonging to the local day, while
+ * a "sets in 3h 20m" countdown wants the next one after *now*, which is
+ * routinely tomorrow's.
+ */
+export function crossings(scan: DayScan, target: number): Crossings {
   const { values, start, step, altAt } = scan;
   const ups: number[] = [];
   const downs: number[] = [];
@@ -115,6 +125,18 @@ export function eventsFor(
     const t = bisect(altAt, target, start + (i - 1) * step, start + i * step);
     (after > before ? ups : downs).push(t);
   }
+
+  return { ups, downs };
+}
+
+export function eventsFor(
+  scan: DayScan,
+  target: number,
+  dayEnd: number,
+  { pair = true }: EventOptions = {},
+): Events {
+  const { values, start, step } = scan;
+  const { ups, downs } = crossings(scan, target);
 
   const rise = ups.find((t) => t < dayEnd) ?? null;
   const set =

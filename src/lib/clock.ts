@@ -17,11 +17,6 @@ let synced = false;
 /** True time in ms, as best we know it. */
 export const now = (): number => Date.now() + offsetMs;
 
-/** How far the device clock is out, in ms. Positive means the device is slow. */
-export const skew = (): number => offsetMs;
-
-export const isSynced = (): boolean => synced;
-
 export async function syncClock(): Promise<void> {
   if (synced) return;
   try {

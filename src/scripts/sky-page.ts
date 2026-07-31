@@ -6,9 +6,10 @@
  * change are identical. That logic lives here so the two pages stay honest
  * about being the same instrument pointed at different bodies.
  *
- * The page supplies two hooks. `onPlace` fires when the location or the local
- * calendar date changes and is where the expensive day-scoped work belongs.
- * `onTick` fires every 30 seconds with the current instant.
+ * The page supplies two hooks. `onPlace` fires when the location or the viewed
+ * day changes and is where the expensive day-scoped work belongs. `onTick`
+ * fires with the instant being VIEWED — every 30 seconds while that is the
+ * live clock, and once per drag while it is pinned to a chosen time.
  */
 
 import { now, syncClock } from '../lib/clock.ts';
@@ -26,7 +27,18 @@ import {
   searchPlaces,
 } from '../lib/location.ts';
 import { canOfferFacing, createHeadingFeed } from '../lib/orientation.ts';
-import { formatZoneLabel, localDateKey } from '../lib/time.ts';
+import {
+  MAX_YEAR,
+  MIN_YEAR,
+  addLocalDays,
+  formatDateLabel,
+  formatTime,
+  formatZoneLabel,
+  isValidDateKey,
+  localDateKey,
+  startOfLocalDate,
+  startOfLocalDay,
+} from '../lib/time.ts';
 
 export const el = <T extends Element>(id: string): T => document.getElementById(id) as unknown as T;
 
@@ -36,10 +48,17 @@ const COORD_PAIR = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s
 const TICK_MS = 30000;
 
 export interface SkyPageHooks {
-  /** Location or local date changed — recompute the day's events. */
-  onPlace(place: Place): void;
-  /** Every tick, and immediately after onPlace. */
-  onTick(place: Place, nowMs: number): void;
+  /**
+   * Location or viewed day changed — recompute the day's events.
+   * `refMs` is an instant inside the viewed local day.
+   */
+  onPlace(place: Place, refMs: number): void;
+  /**
+   * The instant being viewed. `live` is false once the user has pinned a
+   * time, which is what tells a page to drop its "sunset in 3h" countdowns —
+   * a countdown against a moment you chose is not counting down to anything.
+   */
+  onTick(place: Place, viewMs: number, live: boolean): void;
 }
 
 export function createSkyPage(hooks: SkyPageHooks): void {
@@ -51,27 +70,96 @@ export function createSkyPage(hooks: SkyPageHooks): void {
   const locateBtn = el<HTMLButtonElement>('loc-locate');
   const msgEl = el<HTMLElement>('loc-msg');
   const resultsEl = el<HTMLUListElement>('loc-results');
+  const zoneWarnEl = el<HTMLElement>('loc-zone-warn');
+
+  const datePrev = el<HTMLButtonElement>('date-prev');
+  const dateNext = el<HTMLButtonElement>('date-next');
+  const dateInput = el<HTMLInputElement>('date-input');
+  const dateLabel = el<HTMLElement>('date-label');
+  const dateToday = el<HTMLButtonElement>('date-today');
+  const timeRange = el<HTMLInputElement>('time-range');
+  const timeLabel = el<HTMLElement>('time-label');
+  const timeNow = el<HTMLButtonElement>('time-now');
 
   let place: Place | null = null;
+  /** ISO date being viewed, in the PLACE's zone. */
   let dayKey = '';
+  /** Local midnight of `dayKey`, and the next one. */
+  let dayStart = 0;
+  let dayEnd = 0;
+  /** Following the clock, versus pinned to a scrubbed instant. */
+  let live = true;
+  /** Minutes past local midnight, only meaningful while pinned. */
+  let pinnedMinutes = 0;
   let timer = 0;
 
   /* --------------------------------------------------------------- state */
 
+  /** The instant the page is currently showing. */
+  function viewMs(): number {
+    return live ? now() : dayStart + pinnedMinutes * 60000;
+  }
+
+  /** Is the viewed day the place's own today? */
+  const viewingToday = (): boolean =>
+    place !== null && dayKey === localDateKey(now(), place.timezone);
+
   function tick(): void {
-    if (!place) return;
+    if (!place || !live) return;
     // The place's midnight is what invalidates the day's events, not the
     // viewer's — someone in Delhi watching Reykjavík rolls over at Icelandic
     // midnight.
     const key = localDateKey(now(), place.timezone);
     if (key !== dayKey) {
-      dayKey = key;
-      hooks.onPlace(place);
+      setDay(key, { rerender: false });
+      hooks.onPlace(place, viewMs());
     }
-    hooks.onTick(place, now());
+    hooks.onTick(place, viewMs(), true);
+    paintDateBar();
   }
 
-  function setPlace(next: Place, remember = true): void {
+  /**
+   * Point the view at a calendar date.
+   *
+   * `live` and the viewed day are not independent: "the current instant" is
+   * only a coherent thing to draw while the current instant is inside the day
+   * on screen. Stepping to any other date therefore pins the clock, keeping
+   * the same time of day so the view reads as "this time, that day" — which
+   * is how someone checks whether the light will work next Saturday.
+   */
+  function setDay(key: string, { rerender = true } = {}): void {
+    if (!place) return;
+    dayKey = key;
+    dayStart = startOfLocalDate(key, place.timezone);
+    // A whole calendar day later, which is 23h or 25h across a DST change.
+    dayEnd = startOfLocalDate(addLocalDays(key, 1), place.timezone);
+
+    // The slider spans the actual local day. A fixed 1439 would clip an hour
+    // off a 25-hour day, or run past midnight into the next one on a 23-hour.
+    const lastMinute = Math.round((dayEnd - dayStart) / 60000) - 1;
+    timeRange.max = String(lastMinute);
+
+    if (live && !viewingToday()) {
+      live = false;
+      // Carry today's time of day across, rather than jumping to midnight.
+      const todayStart = startOfLocalDay(now(), place.timezone);
+      pinnedMinutes = Math.round((now() - todayStart) / 60000);
+    }
+    pinnedMinutes = Math.min(Math.max(pinnedMinutes, 0), lastMinute);
+
+    if (rerender) refresh();
+  }
+
+  /** Recompute the day and redraw, after any change to place or date. */
+  function refresh(): void {
+    if (!place) return;
+    hooks.onPlace(place, viewMs());
+    hooks.onTick(place, viewMs(), live);
+    paintDateBar();
+    writeUrl();
+  }
+
+  function setPlace(next: Place, remember = true, dateKey?: string): void {
     place = next;
     if (remember) savePlace(next);
 
@@ -80,16 +168,85 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     if (next.elevation) bits.push(`${Math.round(next.elevation)} m`);
     subEl.textContent = bits.join(' · ');
 
-    // Keep the URL shareable without stacking a history entry per search.
-    history.replaceState(null, '', `${location.pathname}?${placeToQuery(next)}`);
+    // Persistent, because the consequence is persistent: every clock time on
+    // the page is in the wrong zone until the user picks a real city.
+    zoneWarnEl.hidden = !next.assumedZone;
 
-    dayKey = localDateKey(now(), next.timezone);
-    hooks.onPlace(next);
-    hooks.onTick(next, now());
+    // A pinned date survives a location change — comparing sunset in two
+    // cities on the same evening is the obvious next thing to do. A live view
+    // re-resolves "today" in the new zone, which can be a different date.
+    setDay(dateKey || (live ? localDateKey(now(), next.timezone) : dayKey), { rerender: false });
+    refresh();
 
     clearInterval(timer);
     timer = window.setInterval(tick, TICK_MS);
   }
+
+  /* -------------------------------------------------------------- date UI */
+
+  function paintDateBar(): void {
+    if (!place) return;
+    const today = viewingToday();
+
+    dateLabel.textContent = today ? 'Today' : formatDateLabel(dayStart, place.timezone);
+    dateInput.value = dayKey;
+    dateToday.hidden = today && live;
+
+    const shown = viewMs();
+    timeLabel.textContent = formatTime(shown, place.timezone);
+    // Don't fight the user's finger mid-drag.
+    if (document.activeElement !== timeRange) {
+      timeRange.value = String(Math.round((shown - dayStart) / 60000));
+    }
+    timeNow.setAttribute('aria-pressed', String(live));
+  }
+
+  /** Only non-default view state goes in the URL, so a plain link stays clean. */
+  function writeUrl(): void {
+    if (!place) return;
+    const q = new URLSearchParams(placeToQuery(place));
+    if (!viewingToday()) q.set('date', dayKey);
+    if (!live) q.set('time', String(pinnedMinutes));
+    history.replaceState(null, '', `${location.pathname}?${q.toString()}`);
+  }
+
+  function goToDate(key: string): void {
+    if (!isValidDateKey(key)) return;
+    setDay(key);
+  }
+
+  datePrev.addEventListener('click', () => goToDate(addLocalDays(dayKey, -1)));
+  dateNext.addEventListener('click', () => goToDate(addLocalDays(dayKey, 1)));
+  dateInput.addEventListener('change', () => goToDate(dateInput.value));
+
+  dateToday.addEventListener('click', () => {
+    if (!place) return;
+    live = true;
+    setDay(localDateKey(now(), place.timezone));
+  });
+
+  timeRange.addEventListener('input', () => {
+    if (!place) return;
+    live = false;
+    pinnedMinutes = Number(timeRange.value);
+    // Position only — the day's rise/set times do not depend on the instant,
+    // so a drag never pays for the ~1400-sample scan.
+    hooks.onTick(place, viewMs(), false);
+    paintDateBar();
+  });
+  // The URL is only rewritten when the drag settles, not 60× per second.
+  timeRange.addEventListener('change', writeUrl);
+
+  timeNow.addEventListener('click', () => {
+    if (!place || live) return;
+    live = true;
+    // Returning to "now" also means returning to today, or the live clock
+    // would be rendered against a day it does not belong to.
+    setDay(localDateKey(now(), place.timezone));
+  });
+
+  dateInput.min = `${MIN_YEAR}-01-01`;
+  dateInput.max = `${MAX_YEAR}-12-31`;
 
   /* ------------------------------------------------------------------ UI */
 
@@ -193,7 +350,9 @@ export function createSkyPage(hooks: SkyPageHooks): void {
         resultsEl.textContent = '';
         return;
       }
-      msgEl.textContent = 'Using your device timezone for these coordinates.';
+      // No message here: the panel closes on the next line, so anything said
+      // in it is unreadable. setPlace raises the persistent banner instead.
+      msgEl.textContent = '';
       resultsEl.textContent = '';
       setPlace(await placeFromCoords(lat, lon));
       setPanel(false);
@@ -295,16 +454,30 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     // of solar azimuth, which is visible on the dial.
     await syncClock();
 
+    // A link may carry a moment as well as a place. `time` is only honoured
+    // alongside a `date`, since a pinned minute with no day to hang it on
+    // would silently reinterpret itself as today.
+    const q = new URLSearchParams(location.search);
+    const urlDate = q.get('date');
+    const sharedDate = isValidDateKey(urlDate) ? urlDate : undefined;
+    if (sharedDate) {
+      const minutes = Number(q.get('time'));
+      if (Number.isFinite(minutes) && minutes >= 0 && minutes < 1500) {
+        live = false;
+        pinnedMinutes = Math.floor(minutes);
+      }
+    }
+
     const fromUrl = placeFromUrl();
     if (fromUrl) {
       // A shared link shouldn't quietly overwrite the recipient's own place.
-      setPlace(fromUrl, false);
+      setPlace(fromUrl, false, sharedDate);
       return;
     }
 
     const stored = loadPlace();
     if (stored) {
-      setPlace(stored, false);
+      setPlace(stored, false, sharedDate);
       return;
     }
 

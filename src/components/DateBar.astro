@@ -1,0 +1,154 @@
+---
+/**
+ * Which day, and which moment of it.
+ *
+ * The tool answered "now" and only "now", which is the wrong half of what
+ * people ask a sun page: sunset on Saturday, the full moon next month, golden
+ * hour on the day of a shoot. Both controls write to the URL, so any of those
+ * is a link someone can send.
+ *
+ * The two are one component because a date alone leaves the dial stranded —
+ * "the sun is west-southwest" has no meaning on a day that isn't today until
+ * you can also say at what time. Scrubbing pins the instant; Now releases it
+ * back to the live clock, which is still the default on load.
+ */
+interface Props {
+  /** "sun" | "moon" — only used to word the scrubber's label. */
+  body: 'sun' | 'moon';
+}
+
+const { body } = Astro.props;
+---
+
+<div class="mt-2 rounded-control border border-hairline bg-surface">
+  <div class="flex items-center gap-1 p-1.5">
+    <button
+      id="date-prev"
+      type="button"
+      aria-label="Previous day"
+      class="shrink-0 rounded-[10px] px-2.5 py-2 text-[15px] font-bold leading-none text-ink-3 transition-colors duration-150 [touch-action:manipulation] hover:bg-bg hover:text-ink"
+      >‹</button
+    >
+
+    <!-- The label IS the input. A native date field gives the platform's own
+         picker — the scroll wheels on iOS, the calendar on Android — which is
+         better than anything worth hand-building here, and needs no script. -->
+    <label class="relative min-w-0 flex-1 text-center">
+      <span class="sr-only">Date</span>
+      <span
+        id="date-label"
+        class="block truncate text-[13.5px] font-semibold text-ink [touch-action:manipulation]"
+        aria-hidden="true">—</span
+      >
+      <input
+        id="date-input"
+        type="date"
+        class="absolute inset-0 size-full cursor-pointer opacity-0"
+      />
+    </label>
+
+    <button
+      id="date-next"
+      type="button"
+      aria-label="Next day"
+      class="shrink-0 rounded-[10px] px-2.5 py-2 text-[15px] font-bold leading-none text-ink-3 transition-colors duration-150 [touch-action:manipulation] hover:bg-bg hover:text-ink"
+      >›</button
+    >
+
+    <!-- Hidden while already on today, so the default view carries no clutter. -->
+    <button
+      id="date-today"
+      type="button"
+      hidden
+      class="shrink-0 rounded-[10px] bg-bg px-2.5 py-2 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
+      >Today</button
+    >
+  </div>
+
+  <div class="flex items-center gap-2.5 border-t border-hairline px-3 py-2.5">
+    <input
+      id="time-range"
+      type="range"
+      min="0"
+      max="1439"
+      step="1"
+      value="720"
+      aria-label={`Time of day for the ${body} position`}
+      class="oc-range min-w-0 flex-1"
+    />
+    <span
+      id="time-label"
+      class="tnum shrink-0 text-[12.5px] font-semibold tabular-nums text-ink">—</span
+    >
+    <button
+      id="time-now"
+      type="button"
+      aria-pressed="true"
+      class="shrink-0 rounded-[10px] px-2.5 py-1.5 text-[12px] font-semibold text-ink-3 transition-colors duration-150 [touch-action:manipulation] hover:bg-bg hover:text-ink aria-pressed:bg-accent aria-pressed:text-surface"
+      >Now</button
+    >
+  </div>
+</div>
+
+<style>
+  /* A slider is the one control here that the browser will not style to match
+     the rest of the instrument, so it is rebuilt by hand in both engines. */
+  .oc-range {
+    appearance: none;
+    background: transparent;
+    height: 22px;
+  }
+
+  .oc-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-hairline);
+  }
+
+  .oc-range::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-hairline);
+  }
+
+  .oc-range::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -7px;
+    height: 18px;
+    width: 18px;
+    border: 2px solid var(--color-surface);
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: 0 1px 3px rgb(38 37 31 / 0.28);
+  }
+
+  .oc-range::-moz-range-thumb {
+    height: 18px;
+    width: 18px;
+    border: 2px solid var(--color-surface);
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: 0 1px 3px rgb(38 37 31 / 0.28);
+  }
+
+  .oc-range:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .oc-range:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* The native date field paints its own indicator on desktop; the whole
+     control is already a click target, so it would just be a second one. */
+  #date-input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    opacity: 0;
+  }
+</style>

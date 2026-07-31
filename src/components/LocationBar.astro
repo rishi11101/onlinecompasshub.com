@@ -39,6 +39,22 @@
     >
   </div>
 
+  <!-- Lives OUTSIDE the panel on purpose. This warning used to be written
+       into the panel's message line at the moment coordinates were accepted —
+       and the very next statement closed the panel, so nobody ever saw it.
+       It belongs next to the times it undermines, not in a transient popover. -->
+  <p
+    id="loc-zone-warn"
+    hidden
+    class="mt-1.5 flex items-start gap-1.5 rounded-control bg-bg px-3 py-2 text-[11.5px] leading-[1.35] text-ink-3"
+  >
+    <span aria-hidden="true" class="shrink-0 font-bold text-accent">!</span>
+    <span
+      >Times below use your device's time zone, not this location's. Search for the city instead
+      to get local times.</span
+    >
+  </p>
+
   <div
     id="loc-panel"
     hidden

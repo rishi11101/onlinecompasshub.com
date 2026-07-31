@@ -22,16 +22,16 @@ import {
   type Equatorial,
   applyParallax,
   eclipticToEquatorial,
+  ephemerisCenturies,
   horizonDip,
   horizontalParallax,
-  julianCenturies,
   meanObliquity,
   norm360,
   refraction,
   toHorizontal,
   toJulianDay,
 } from './celestial.ts';
-import { culmination, eventsFor, scanDay } from './riseset.ts';
+import { crossings, culmination, eventsFor, scanDay } from './riseset.ts';
 import { sunEclipticLongitude, sunEquatorial } from './sun.ts';
 import { startOfLocalDay } from './time.ts';
 
@@ -179,7 +179,7 @@ export interface MoonEcliptic {
 
 /** Geocentric ecliptic coordinates of the Moon. Meeus (47). */
 export function moonEcliptic(jd: number): MoonEcliptic {
-  const t = julianCenturies(jd);
+  const t = ephemerisCenturies(jd);
 
   // Mean elements, Meeus (47.1)–(47.5).
   const Lp = norm360(
@@ -239,7 +239,7 @@ export function moonEcliptic(jd: number): MoonEcliptic {
 
 export function moonEquatorial(jd: number): Equatorial {
   const { longitude, latitude, distance } = moonEcliptic(jd);
-  const eq = eclipticToEquatorial(longitude, latitude, meanObliquity(julianCenturies(jd)));
+  const eq = eclipticToEquatorial(longitude, latitude, meanObliquity(ephemerisCenturies(jd)));
   return { ...eq, distance };
 }
 
@@ -264,6 +264,12 @@ export interface MoonPosition {
 /** Apparent radius of the lunar disc. Meeus: s = 0.2725 · π. */
 const semidiameterOf = (parallax: number): number => 0.2725 * parallax;
 
+/**
+ * Altitude of the Moon's UPPER LIMB at rise and set: 34′ of horizon
+ * refraction below the true horizon, matching the standard definition.
+ */
+export const MOON_HORIZON = -0.5667;
+
 export function moonPosition(ms: number, lat: number, lon: number): MoonPosition {
   const jd = toJulianDay(ms);
   const eq = moonEquatorial(jd);
@@ -282,6 +288,18 @@ export function moonPosition(ms: number, lat: number, lon: number): MoonPosition
     declination: eq.dec,
   };
 }
+
+/**
+ * Is the Moon up, by the same definition that produced moonrise and moonset?
+ *
+ * Rise and set are solved against the upper limb, so the disc CENTRE is still
+ * a semidiameter (~16′) below the refracted horizon at the moment of the
+ * event. Testing the centre's refracted altitude instead disagreed with the
+ * reported times for up to five minutes at high latitude — long enough to
+ * read "the moon has set" while it is climbing.
+ */
+export const moonIsUp = (p: MoonPosition, dip = 0): boolean =>
+  p.geometricAltitude + p.semidiameter > MOON_HORIZON - dip;
 
 /* ------------------------------------------------------------------- phase */
 
@@ -364,7 +382,11 @@ export function nextPhase(fromMs: number, targetAge: number): number {
   const step = 6 * 3600000;
   let prev = gap(fromMs);
 
-  for (let i = 1; i <= 4 * 30; i++) {
+  // 32 days, not 30. The longest gap actually required is 29.856 days (a last
+  // quarter in December 2024), which left barely three hours of slack — close
+  // enough that a slightly different starting instant could return NaN and
+  // put a dash on the page. Eight more iterations buys real margin.
+  for (let i = 1; i <= 4 * 32; i++) {
     const t = fromMs + i * step;
     const cur = gap(t);
     // Rising through zero is the crossing; the wrap from +180 to −180 is not.
@@ -400,6 +422,21 @@ export interface MoonTimes {
   alwaysUp: boolean;
   /** Never up during the local day. */
   neverUp: boolean;
+  /**
+   * The next rise and set AFTER the reference instant, which is what a
+   * countdown needs and is usually not the same as the two above.
+   *
+   * `moonrise`/`moonset` are the events belonging to the calendar date,
+   * because that is what a published table lists. But the Moon rises ~50
+   * minutes later each day, so a date's set routinely happens in the morning,
+   * hours before the rise that same evening. Driving "Moonset in 3h 20m" off
+   * `moonset` therefore had nothing to say for 48% of the hours the Moon was
+   * actually in the sky — it had already passed.
+   */
+  nextRise: number | null;
+  nextSet: number | null;
+  /** Horizon depression from observer elevation, in degrees. */
+  dip: number;
 }
 
 export interface MoonTimesInput {
@@ -429,12 +466,15 @@ export function moonTimes(ms: number, place: MoonTimesInput): MoonTimes {
     return applyParallax(geo, parallax) + semidiameterOf(parallax);
   };
 
-  const scan = scanDay(limbAt, dayStart, dayEnd, 120000);
+  // Scanned a day past the end so the NEXT rise or set can be found even when
+  // it lands after midnight — which, for the Moon, is most of the time.
+  const scan = scanDay(limbAt, dayStart, dayEnd + 24 * 3600000, 120000);
   // 34′ of horizon refraction, plus whatever the observer's height adds.
-  const target = -0.5667 - dip;
+  const target = MOON_HORIZON - dip;
 
   const events = eventsFor(scan, target, dayEnd, { pair: false });
   const peak = culmination(scan, dayEnd);
+  const { ups, downs } = crossings(scan, target);
 
   return {
     dayStart,
@@ -445,5 +485,8 @@ export function moonTimes(ms: number, place: MoonTimesInput): MoonTimes {
     transitAltitude: peak.clamped ? null : moonPosition(peak.time, lat, lon).altitude,
     alwaysUp: events.alwaysAbove,
     neverUp: events.alwaysBelow,
+    nextRise: ups.find((t) => t > ms) ?? null,
+    nextSet: downs.find((t) => t > ms) ?? null,
+    dip,
   };
 }

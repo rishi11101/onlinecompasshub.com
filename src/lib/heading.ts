@@ -56,9 +56,16 @@ export const cardinalName = (deg: number): string =>
  * bearing. There the meaningful direction is the device's -Z axis (where the
  * rear camera points).
  *
- * So we compute both, and use whichever has the larger horizontal projection.
- * Their magnitudes are |cos b| and sqrt(sin²g + sin²b·cos²g) respectively,
- * which cross over smoothly around 45° of tilt.
+ * So we compute both, with magnitudes |cos b| and sqrt(sin²g + sin²b·cos²g),
+ * and CROSS-FADE between them by relative confidence.
+ *
+ * Picking whichever was larger — the obvious thing, and what this used to do —
+ * put a step discontinuity exactly where the two swap over. The size of the
+ * step is how much the axes disagree at that moment, which grows with roll:
+ * 14° at 10° of roll, 41° at 30°, 90° with the phone on its side. A 0.05°
+ * change in tilt would swing the needle 41°, which on a compass reads as the
+ * instrument being broken. Fading removes the seam without changing either
+ * endpoint — flat still uses the top edge, upright still uses the camera.
  *
  * Returns null when the device is oriented such that neither axis yields a
  * usable horizontal direction.
@@ -86,14 +93,32 @@ export function headingFromEuler(
   const backN = -(sa * sg - ca * sb * cg);
   const backMag = Math.hypot(sg, sb * cg);
 
-  const useTop = topMag >= backMag;
-  const e = useTop ? topE : backE;
-  const n = useTop ? topN : backN;
+  const total = topMag + backMag;
+  if (total < 1e-6) return null;
 
-  if (Math.hypot(e, n) < 1e-6) return null;
+  // Blend in ANGLE space, not by summing the vectors: past vertical the two
+  // axes point opposite ways, and a vector sum would cancel to nothing there.
+  const topH = Math.atan2(topE, topN);
+  const backH = Math.atan2(backE, backN);
 
-  return norm360(Math.atan2(e, n) * DEG);
+  // The fade is deliberately confined to a narrow band either side of the
+  // crossover. Spreading it across the whole range would change the answer in
+  // poses that were never ambiguous — a phone lying flat but rolled 45° has a
+  // top edge that is still perfectly horizontal, and it should read straight
+  // off that edge, exactly as before. Outside the band this returns bit-for-bit
+  // what picking the larger axis returned; inside it, the seam is gone.
+  const raw = clamp01((backMag / total - 0.5 + CROSSOVER_BAND) / (2 * CROSSOVER_BAND));
+  const w = raw * raw * (3 - 2 * raw);
+
+  // Shortest way round, so the fade never takes the long path through south.
+  const delta = ((backH - topH + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  return norm360((topH + delta * w) * DEG);
 }
+
+/** Half-width of the cross-fade, as a fraction of backMag/(topMag+backMag). */
+const CROSSOVER_BAND = 0.06;
+
+const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**
  * Circular low-pass filter.
@@ -153,13 +178,18 @@ export class OrientationCoverage {
   private readonly target: number;
 
   /**
-   * `target` distinct bins counts as complete. 18 exist, but measured against
-   * real motions the numbers cluster hard: motionless or spun flat on a table
-   * covers 1, tilting side to side covers 3, and a genuine figure-8 tops out
-   * at 9. 8 sits in that gap — reached about 60% of the way through one
-   * figure-8, and unreachable by fidgeting.
+   * `target` distinct bins counts as complete. 18 exist, but the reachable
+   * number is far smaller than that suggests: a figure-8 performed with the
+   * screen facing generally upward — which is how everyone does it — only
+   * ever visits the `up` cap and the z≥0 half, and measured across amplitudes
+   * from 40° to 85° it tops out at 7. A target of 8 therefore could not be
+   * reached at all, and the ring sat at "Keep going… 88%" indefinitely.
+   *
+   * 6 keeps the separation that matters: motionless or spun flat on a table
+   * still scores 1, tilting side to side 3, and a real figure-8 clears it
+   * about two thirds of the way through.
    */
-  constructor(target = 8) {
+  constructor(target = 6) {
     this.target = target;
   }
 
@@ -245,8 +275,15 @@ export class StuckDetector {
 
   addHeading(t: number, accumulated: number): StuckVerdict {
     this.samples.push({ t, h: accumulated });
-    while (this.samples.length && t - this.samples[0].t > this.windowMs) this.samples.shift();
 
+    // No sliding-window trim here. There used to be one, and it fought the
+    // gate below: it discarded anything older than `windowMs`, guaranteeing
+    // the span was AT MOST windowMs, while the gate requires AT LEAST that —
+    // so only an exact tie got through. It survived purely because browsers
+    // coarsen performance.now() to a value that divides 4500 evenly, and even
+    // then it dropped 44% of its checks on Chrome and effectively all of them
+    // under the finer 5 µs clock a cross-origin-isolated page gets.
+    // The window is emptied after every verdict anyway, so it self-limits.
     if (this.samples.length < this.minSamples) return null;
     if (t - this.samples[0].t < this.windowMs) return null;
 

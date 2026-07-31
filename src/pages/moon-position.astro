@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SkyDial from '../components/SkyDial.astro';
 import LocationBar from '../components/LocationBar.astro';
+import DateBar from '../components/DateBar.astro';
 import FacingToggle from '../components/FacingToggle.astro';
 
 const title = 'Moon Position — Which Direction Is the Moon Right Now?';
@@ -46,6 +47,7 @@ const moreStats = [
 
         <div class="mt-3">
           <LocationBar />
+          <DateBar body="moon" />
         </div>
 
         <section

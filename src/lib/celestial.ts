@@ -30,6 +30,58 @@ export const fromJulianDay = (jd: number): number => (jd - 2440587.5) * 86400000
 export const julianCenturies = (jd: number): number => (jd - 2451545) / 36525;
 
 /**
+ * ΔT = TT − UT, in seconds.
+ *
+ * Ephemeris series are written against Terrestrial Time, a uniform scale.
+ * A JS timestamp is UT, which wanders with the Earth's rotation — they differ
+ * by about 69 seconds right now. Sidereal time genuinely wants UT (it *is* a
+ * rotation angle), so only the series get corrected; `toHorizontal` keeps the
+ * raw value.
+ *
+ * Ignoring this put every moon phase instant ~70 s late, which is a whole
+ * minute on a display that rounds to minutes. It is invisible for the Sun,
+ * whose longitude moves 2500× slower than the Moon's.
+ *
+ * Polynomials from Espenak & Meeus (NASA Five Millennium Canon). Good to a
+ * second or two over the range this site can address, and the long-term
+ * parabola outside it is honest about being an extrapolation.
+ */
+export function deltaTSeconds(jd: number): number {
+  // Decimal year is precise enough — ΔT changes by under a second per year.
+  const year = 2000 + (jd - 2451545) / 365.25;
+
+  if (year >= 2005 && year < 2050) {
+    const t = year - 2000;
+    return 62.92 + t * (0.32217 + t * 0.005589);
+  }
+  if (year >= 1986 && year < 2005) {
+    const t = year - 2000;
+    return (
+      63.86 +
+      t * (0.3345 + t * (-0.060374 + t * (0.0017275 + t * (0.000651814 + t * 0.00002373599))))
+    );
+  }
+  if (year >= 1961 && year < 1986) {
+    const t = year - 1975;
+    return 45.45 + t * (1.067 + t * (-1 / 260 + t * (-1 / 718)));
+  }
+  if (year >= 2050 && year < 2150) {
+    const u = (year - 1820) / 100;
+    return -20 + 32 * u * u - 0.5628 * (2150 - year);
+  }
+  // Outside the fitted range: the long-term parabola, which is all anyone has.
+  const u = (year - 1820) / 100;
+  return -20 + 32 * u * u;
+}
+
+/**
+ * Julian centuries of Terrestrial Time — the argument every ephemeris series
+ * below actually wants, given a Julian Day derived from a UT timestamp.
+ */
+export const ephemerisCenturies = (jd: number): number =>
+  julianCenturies(jd + deltaTSeconds(jd) / 86400);
+
+/**
  * Greenwich Mean Sidereal Time in degrees. Meeus (12.4).
  *
  * This is what converts "where the sky is" into "where the sky is *from
@@ -143,11 +195,27 @@ export const applyParallax = (altitude: number, parallax: number): number =>
  * why sunrise is defined against a depressed geometric altitude rather than
  * zero.
  */
+/** Below this the formula is held constant rather than extrapolated. */
+const REFRACTION_HOLD = -0.9;
+/** ...and by this depth it has faded to nothing. */
+const REFRACTION_FADE_END = -3;
+
 export function refraction(altitudeDeg: number): number {
-  // Below the horizon the formula diverges, and nothing visible is happening.
-  if (altitudeDeg < -1) return 0;
-  const h = Math.max(altitudeDeg, -0.9);
-  return 1 / Math.tan((h + 7.31 / (h + 4.4)) * DEG) / 60;
+  if (altitudeDeg <= REFRACTION_FADE_END) return 0;
+
+  // Bennett stops describing anything real once the body is properly under
+  // the horizon, so the correction is held at its horizon value below −0.9°.
+  const h = Math.max(altitudeDeg, REFRACTION_HOLD);
+  const bennett = 1 / Math.tan((h + 7.31 / (h + 4.4)) * DEG) / 60;
+  if (altitudeDeg >= REFRACTION_HOLD) return bennett;
+
+  // ...and then faded out smoothly rather than switched off. Cutting it dead
+  // at −1° put an 0.8° STEP in the middle of the altitude readout — two
+  // minutes after every sunset the displayed altitude jumped from "0.1° down"
+  // to "1.0° down" between one 30-second tick and the next, and the polar
+  // night "highest point" fell 1.2° in a day where the truth moves 0.3°.
+  const t = (altitudeDeg - REFRACTION_FADE_END) / (REFRACTION_HOLD - REFRACTION_FADE_END);
+  return bennett * t * t * (3 - 2 * t);
 }
 
 /**

@@ -62,6 +62,63 @@ export function localDateKey(ms: number, tz: string): string {
   return `${f('year')}-${f('month')}-${f('day')}`;
 }
 
+/**
+ * UTC instant of local midnight on a given calendar date in `tz`.
+ *
+ * Noon UTC on the requested date is only guaranteed to fall on that same date
+ * for zones inside ±12; Kiritimati (+14) and Baker Island (−12) push it onto
+ * the neighbouring day. So the guess is walked a day at a time until the local
+ * date matches — ISO date strings compare correctly as plain strings, which is
+ * the whole reason this format is used as the key.
+ */
+export function startOfLocalDate(dateKey: string, tz: string): number {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  let guess = Date.UTC(y, m - 1, d, 12, 0, 0);
+
+  for (let i = 0; i < 3; i++) {
+    const key = localDateKey(guess, tz);
+    if (key === dateKey) break;
+    guess += (key < dateKey ? 1 : -1) * 86400000;
+  }
+  return startOfLocalDay(guess, tz);
+}
+
+/** Shift an ISO date key by whole calendar days, without touching a zone. */
+export function addLocalDays(dateKey: string, days: number): string {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const shifted = new Date(Date.UTC(y, m - 1, d + days));
+  return shifted.toISOString().slice(0, 10);
+}
+
+/** Is this ISO date key a real calendar date, and inside the supported range? */
+export function isValidDateKey(key: string | null): key is string {
+  if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+  const [y, m, d] = key.split('-').map(Number);
+  if (y < MIN_YEAR || y > MAX_YEAR) return false;
+  // Round-tripping catches 31 February and friends, which the regex allows.
+  const probe = new Date(Date.UTC(y, m - 1, d));
+  return probe.toISOString().slice(0, 10) === key;
+}
+
+/**
+ * Outside this the ΔT polynomials become extrapolation and the Meeus series
+ * lose the accuracy the rest of the site is built on. Well beyond any date a
+ * person is realistically checking sunrise for.
+ */
+export const MIN_YEAR = 1900;
+export const MAX_YEAR = 2100;
+
+/** "Fri, 31 Jul 2026" — the date being viewed, in the place's own zone. */
+export function formatDateLabel(ms: number, tz: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    timeZone: tz,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(ms));
+}
+
 /** Locale-respecting clock time — 12h or 24h follows the user's own setting. */
 export function formatTime(ms: number, tz: string): string {
   return new Intl.DateTimeFormat(undefined, {

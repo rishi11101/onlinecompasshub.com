@@ -12,6 +12,7 @@ import type { Place } from '../lib/location.ts';
 import {
   type MoonPhase,
   type MoonTimes,
+  moonIsUp,
   moonPhase,
   moonPosition,
   moonTimes,
@@ -43,8 +44,10 @@ onReady(() => {
   let times: MoonTimes | null = null;
   let phase: MoonPhase | null = null;
 
-  function onPlace(place: Place): void {
-    const t = moonTimes(Date.now(), place);
+  function onPlace(place: Place, refMs: number): void {
+    // The viewed instant, not the wall clock: it decides both which local day
+    // the rows describe and where nextRise/nextSet are measured from.
+    const t = moonTimes(refMs, place);
     times = t;
     const tz = place.timezone;
 
@@ -61,15 +64,17 @@ onReady(() => {
         : `${at(t.transit)} · ${t.transitAltitude.toFixed(1)}°`;
   }
 
-  function onTick(place: Place, nowMs: number): void {
+  function onTick(place: Place, nowMs: number, live: boolean): void {
     const p = moonPosition(nowMs, place.lat, place.lon);
     const ph = moonPhase(nowMs);
     phase = ph;
+    // Upper limb, matching the threshold moonrise and moonset were solved at.
+    const up = moonIsUp(p, times?.dip ?? 0);
 
     const { x, y } = markerPoint(p.azimuth);
     bodyG.setAttribute('transform', `translate(${x} ${y})`);
     delete bodyG.dataset.hidden;
-    if (p.altitude < 0) bodyG.dataset.below = 'true';
+    if (!up) bodyG.dataset.below = 'true';
     else delete bodyG.dataset.below;
 
     phaseEl.setAttribute('d', moonPhasePath(DISC_R, ph.illumination, ph.waxing));
@@ -91,7 +96,7 @@ onReady(() => {
     stat('age').textContent = `${ph.ageDays.toFixed(1)} days`;
 
     renderUpcoming(nowMs, place.timezone);
-    noteEl.textContent = times ? noteFor(times, nowMs, p.altitude) : '';
+    noteEl.textContent = times ? noteFor(times, nowMs, up, live) : '';
   }
 
   /**
@@ -115,14 +120,33 @@ onReady(() => {
     }
   }
 
-  function noteFor(t: MoonTimes, nowMs: number, altitude: number): string {
+  /**
+   * Countdowns run off `nextRise`/`nextSet`, not the calendar-day rows.
+   *
+   * The rows are what a published table lists for this date, and for the Moon
+   * that routinely means a set in the morning belonging to the previous night.
+   * Counting down to it gave nothing to say for roughly half the hours the
+   * moon was actually visible; counting down to the next one always can.
+   */
+  function noteFor(t: MoonTimes, nowMs: number, up: boolean, live: boolean): string {
     if (t.neverUp) return 'The moon stays below the horizon all day here.';
     if (t.alwaysUp) return 'The moon is above the horizon all day here.';
-    if (altitude < 0) {
-      if (t.moonrise !== null && nowMs < t.moonrise) return `Below the horizon. Moonrise in ${formatDuration(t.moonrise - nowMs)}.`;
+
+    // Against a chosen time a countdown would be counting down to nothing.
+    if (!live) {
+      if (up) return t.nextSet !== null
+        ? `Above the horizon — sets ${formatDuration(t.nextSet - nowMs)} later.`
+        : 'Above the horizon at this time.';
+      return t.nextRise !== null
+        ? `Below the horizon — rises ${formatDuration(t.nextRise - nowMs)} later.`
+        : 'Below the horizon at this time.';
+    }
+
+    if (!up) {
+      if (t.nextRise !== null) return `Below the horizon. Moonrise in ${formatDuration(t.nextRise - nowMs)}.`;
       return 'Below the horizon — the moon has set.';
     }
-    if (t.moonset !== null && nowMs < t.moonset) return `Moonset in ${formatDuration(t.moonset - nowMs)}.`;
+    if (t.nextSet !== null) return `Moonset in ${formatDuration(t.nextSet - nowMs)}.`;
     if (phase) return `${phase.name}, ${(phase.illumination * 100).toFixed(0)}% lit.`;
     return '';
   }

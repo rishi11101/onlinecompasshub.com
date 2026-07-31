@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SkyDial from '../components/SkyDial.astro';
 import LocationBar from '../components/LocationBar.astro';
+import DateBar from '../components/DateBar.astro';
 import FacingToggle from '../components/FacingToggle.astro';
 
 const title = 'Sun Position — Which Direction Is the Sun Right Now?';
@@ -16,14 +17,23 @@ const primaryStats = [
   { id: 'sunset', label: 'Sunset' },
 ];
 
+/**
+ * Nautical and astronomical twilight were already being solved for on every
+ * location change and then thrown away. They cost nothing extra to show, and
+ * they are the rows anyone photographing a night sky actually came for.
+ */
 const moreStats = [
   { id: 'noon', label: 'Solar noon' },
   { id: 'peak', label: 'Highest point' },
   { id: 'daylength', label: 'Day length' },
+  { id: 'astro-dawn', label: 'Astronomical dawn' },
+  { id: 'nautical-dawn', label: 'Nautical dawn' },
   { id: 'dawn', label: 'First light' },
   { id: 'golden-end', label: 'Morning golden hour ends' },
   { id: 'golden-start', label: 'Evening golden hour starts' },
   { id: 'dusk', label: 'Last light' },
+  { id: 'nautical-dusk', label: 'Nautical dusk' },
+  { id: 'astro-dusk', label: 'Astronomical dusk' },
 ];
 ---
 
@@ -49,6 +59,7 @@ const moreStats = [
 
         <div class="mt-3">
           <LocationBar />
+          <DateBar body="sun" />
         </div>
 
         <section
@@ -126,6 +137,15 @@ const moreStats = [
               ))
             }
           </div>
+
+          <!-- Why a row can read "None" rather than a time. Inside the
+               details, next to the rows it explains. -->
+          <p
+            id="sun-twilight-note"
+            hidden
+            class="border-t border-hairline px-3.5 py-2.5 text-[12px] leading-[1.4] text-ink-3"
+          >
+          </p>
         </details>
 
         <p class="mt-2.5 px-2 text-center text-[11.5px] leading-[1.45] text-ink-4">

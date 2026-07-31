@@ -22,6 +22,12 @@ export interface Place {
   elevation: number;
   /** Came from the device's own sensor, so worth trusting over a search hit. */
   precise?: boolean;
+  /**
+   * The zone is the device's, not this place's — true for pasted coordinates,
+   * where nothing available can resolve a point to a timezone. Every time on
+   * the page is then in the WRONG zone, so the UI has to say so out loud.
+   */
+  assumedZone?: boolean;
 }
 
 const GEOCODE = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -41,6 +47,17 @@ const isFiniteIn = (v: number, limit: number): boolean => Number.isFinite(v) && 
 /** Parse a query value, mapping missing and blank to NaN rather than 0. */
 const numeric = (raw: string | null): number =>
   raw === null || raw.trim() === '' ? Number.NaN : Number(raw);
+
+/**
+ * Metres above sea level, kept inside the range a person can actually stand
+ * at. The horizon dip goes as √h, so an unchecked query string was enough to
+ * break the maths outright: `?elev=1000000` depresses the horizon by 34.7°,
+ * which put the Sun above it around the clock and had the page announce
+ * midnight sun in London.
+ */
+const ELEVATION_LIMIT = 9000;
+const cleanElevation = (v: number): number =>
+  Number.isFinite(v) ? Math.min(Math.max(v, 0), ELEVATION_LIMIT) : 0;
 
 export const isValidPlace = (p: Partial<Place> | null): p is Place =>
   !!p &&
@@ -65,12 +82,16 @@ export function placeFromUrl(search: string = location.search): Place | null {
   if (!isFiniteIn(lat, 90) || !isFiniteIn(lon, 180)) return null;
 
   const tz = q.get('tz') || deviceTimeZone();
+  const known = isKnownTimeZone(tz);
   const place: Place = {
     lat,
     lon,
     name: q.get('name') || formatCoords(lat, lon),
-    timezone: isKnownTimeZone(tz) ? tz : deviceTimeZone(),
-    elevation: Number(q.get('elev')) || 0,
+    timezone: known ? tz : deviceTimeZone(),
+    elevation: cleanElevation(Number(q.get('elev'))),
+    // A link that carried no usable zone falls back to the reader's own, which
+    // is the same wrong-times trap that pasted coordinates have.
+    assumedZone: !known,
   } satisfies Place;
   return place;
 }
@@ -214,8 +235,12 @@ export async function placeFromCoords(lat: number, lon: number, precise = false)
     lon,
     name: formatCoords(lat, lon),
     timezone: deviceTimeZone(),
-    elevation: await lookupElevation(lat, lon),
+    elevation: cleanElevation(await lookupElevation(lat, lon)),
     precise,
+    // Right when you are standing here, wrong for a coordinate pasted from the
+    // other side of the world — and `precise` is exactly how we tell those
+    // apart, since the device's own fix is by definition in the device's zone.
+    assumedZone: !precise,
   };
 }
 

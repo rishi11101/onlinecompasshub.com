@@ -15,8 +15,8 @@ import {
   DEG,
   RAD,
   type Equatorial,
+  ephemerisCenturies,
   horizonDip,
-  julianCenturies,
   meanObliquity,
   norm360,
   refraction,
@@ -44,7 +44,7 @@ export const SUN_ANGLE = {
 
 /** Apparent geocentric equatorial coordinates of the Sun. */
 export function sunEquatorial(jd: number): Equatorial {
-  const t = julianCenturies(jd);
+  const t = ephemerisCenturies(jd);
 
   // Geometric mean longitude and mean anomaly.
   const L0 = norm360(280.46646 + t * (36000.76983 + t * 0.0003032));
@@ -76,7 +76,7 @@ export function sunEquatorial(jd: number): Equatorial {
 
 /** Apparent ecliptic longitude of the Sun in degrees — the Moon's phase reference. */
 export function sunEclipticLongitude(jd: number): number {
-  const t = julianCenturies(jd);
+  const t = ephemerisCenturies(jd);
   const L0 = 280.46646 + t * (36000.76983 + t * 0.0003032);
   const M = (357.52911 + t * (35999.05029 - t * 0.0001537)) * DEG;
   const C =
@@ -109,6 +109,21 @@ export function sunPosition(ms: number, lat: number, lon: number): SunPosition {
   };
 }
 
+/**
+ * Is the Sun up, by the same definition that produced sunrise and sunset?
+ *
+ * Not `altitude > 0`. Sunrise is defined at a GEOMETRIC altitude of −0.833°,
+ * whose refracted value is −0.048° — still negative. So the refracted altitude
+ * is below zero for a minute or two either side of the event, and testing it
+ * made the page announce "the sun has set for today" while the sun was
+ * demonstrably up. On the day a polar night begins it did so for the entire
+ * 15-minute day.
+ *
+ * Both facts have to come from one threshold, and this is it.
+ */
+export const sunIsUp = (p: SunPosition, dip = 0): boolean =>
+  p.geometricAltitude > SUN_ANGLE.horizon - dip;
+
 /* --------------------------------------------------------------- events */
 
 export interface SunTimes {
@@ -139,6 +154,15 @@ export interface SunTimes {
   polarDay: boolean;
   /** Sun down for the whole local day. */
   polarNight: boolean;
+  /**
+   * The Sun never drops below −6°, so civil twilight runs right through the
+   * night and there is no true dawn or dusk to report.
+   *
+   * Everywhere above about 60° of latitude gets this for weeks around the
+   * solstice — Reykjavík has it from late May to mid-July. Without the flag
+   * those rows are a bare dash the page cannot explain.
+   */
+  nightless: boolean;
   /** Horizon depression from observer elevation, in degrees. */
   dip: number;
 }
@@ -213,29 +237,8 @@ export function sunTimes(ms: number, place: SunTimesInput): SunTimes {
     goldenStart: golden.set,
     polarDay: day.alwaysAbove,
     polarNight: day.alwaysBelow,
+    nightless: civil.alwaysAbove,
     dip,
   };
 }
 
-/* ----------------------------------------------------------- day path */
-
-export interface PathPoint {
-  ms: number;
-  azimuth: number;
-  altitude: number;
-}
-
-/**
- * The Sun's track across the sky for one local day, for drawing.
- *
- * Sampled every 10 minutes: the arc is smooth at that cadence once projected
- * onto a 200px dial, and it keeps the emitted SVG path under ~150 points.
- */
-export function sunPath(times: SunTimes, lat: number, lon: number, stepMs = 600000): PathPoint[] {
-  const points: PathPoint[] = [];
-  for (let t = times.dayStart; t <= times.dayEnd; t += stepMs) {
-    const p = sunPosition(t, lat, lon);
-    points.push({ ms: t, azimuth: p.azimuth, altitude: p.geometricAltitude });
-  }
-  return points;
-}

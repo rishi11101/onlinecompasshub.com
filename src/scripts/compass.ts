@@ -177,7 +177,14 @@ function init(): void {
     cta.dataset.variant = liveNow ? 'secondary' : offersEnable ? 'primary' : 'secondary';
 
     // Say plainly, inside the instrument, that an idle dial isn't a reading.
-    if (!liveNow && likelyNoSensor) refEl.textContent = 'DEMO READING';
+    // `preview` and `unsupported` mean we have concluded there is no sensor,
+    // whatever kind of machine this is — a narrow window on a laptop reports
+    // no hover and no fine pointer, so `likelyNoSensor` alone left a spinning
+    // demo needle captioned "MAGNETIC NORTH" while the strip underneath said
+    // there was no compass. Waiting states are left alone so a phone that
+    // starts up normally never flickers through this label.
+    const demoNow = next === 'preview' || next === 'unsupported' || (!liveNow && likelyNoSensor);
+    if (demoNow) refEl.textContent = 'DEMO READING';
     else if (liveNow) refEl.textContent = mode === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH';
 
     if (!liveNow) setWakeLock(false);
@@ -480,7 +487,10 @@ function init(): void {
     }
 
     mode = next;
-    if (status === 'live' || !likelyNoSensor) {
+    // Only a live reading gets a north label. Relabelling a demo dial as
+    // "TRUE NORTH" would overwrite the DEMO READING caption with a claim the
+    // needle cannot back up; the declination in the strip is the feedback.
+    if (status === 'live') {
       refEl.textContent = next === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH';
     }
     for (const b of modeGroup.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
