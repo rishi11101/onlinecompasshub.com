@@ -13,6 +13,8 @@
  */
 
 import { now, syncClock } from '../lib/clock.ts';
+import { C } from '../lib/dial.ts';
+import { RotationAccumulator } from '../lib/heading.ts';
 import {
   type Place,
   formatCoords,
@@ -397,8 +399,23 @@ export function createSkyPage(hooks: SkyPageHooks): void {
   const facingMark = el<SVGPathElement>('sky-facing-mark');
   const facingHint = el<HTMLElement>('oc-facing-hint');
 
+  const rotation = new RotationAccumulator();
+
   const feed = createHeadingFeed((deg) => {
-    rotateG.style.transform = `rotate(${-deg}deg)`;
+    /**
+     * Two things this line has to get right, both of which it used to get
+     * wrong — see the note in SkyDial.astro for the first.
+     *
+     * The pivot is named explicitly rather than left to `transform-origin`,
+     * which cannot express the face centre unambiguously under this viewBox.
+     *
+     * And the angle is ACCUMULATED, not the raw 0–360 heading. Handing a
+     * value that wraps to a transition makes the dial take the long way round
+     * every time the user crosses north — a full 359° spin in 120ms, over and
+     * over. The compass page has always accumulated for exactly this reason;
+     * the sky pages were the ones feeding it raw.
+     */
+    rotateG.setAttribute('transform', `rotate(${-rotation.push(deg)} ${C} ${C})`);
   });
 
   function setFacing(on: boolean): void {
@@ -407,10 +424,19 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     }
     if (on) {
       delete facingMark.dataset.hidden;
+      // Turns the transition on only while a heading is actually driving the
+      // rose. The first reading has already been written by now, so it lands
+      // instantly instead of sweeping in from north.
+      rotateG.dataset.tracking = '';
     } else {
       feed.stop();
       facingMark.dataset.hidden = '';
-      rotateG.style.transform = '';
+      // Order matters: dropping the transition before clearing the rotation
+      // means north-up snaps back rather than unwinding through the last
+      // heading.
+      delete rotateG.dataset.tracking;
+      rotateG.removeAttribute('transform');
+      rotation.reset();
       facingHint.textContent = '';
     }
   }

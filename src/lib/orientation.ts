@@ -41,7 +41,27 @@ export function createHeadingFeed(onHeading: (deg: number) => void): HeadingFeed
   const smoother = new AngleSmoother(0.25);
   let attached = false;
   let timeout = 0;
+  let poll = 0;
   let sawReading = false;
+  /** Resolver for an in-flight `start()`, so `stop()` can end it cleanly. */
+  let settle: ((state: FeedState) => void) | null = null;
+
+  /**
+   * End the probe exactly once, clearing both timers.
+   *
+   * The interval used to be a local that only its own success path could
+   * clear, so a device that never reported a heading left it polling every
+   * 120ms for the life of the page. And `stop()` cleared the timeout without
+   * settling the promise, so tapping North up while the probe was still
+   * running left the awaiting click handler hung and its button stuck busy.
+   */
+  function finish(state: FeedState): void {
+    clearTimeout(timeout);
+    clearInterval(poll);
+    const resolve = settle;
+    settle = null;
+    resolve?.(state);
+  }
 
   function onOrient(event: DeviceOrientationEvent): void {
     const e = event as WebkitOrientationEvent;
@@ -90,18 +110,16 @@ export function createHeadingFeed(onHeading: (deg: number) => void): HeadingFeed
       // Android fires nothing at all on a device without a magnetometer, so
       // silence has to be treated as an answer rather than waited on forever.
       return await new Promise<FeedState>((resolve) => {
-        timeout = window.setTimeout(() => resolve(sawReading ? 'live' : 'unsupported'), 1500);
-        const poll = window.setInterval(() => {
-          if (!sawReading) return;
-          clearInterval(poll);
-          clearTimeout(timeout);
-          resolve('live');
+        settle = resolve;
+        timeout = window.setTimeout(() => finish(sawReading ? 'live' : 'unsupported'), 1500);
+        poll = window.setInterval(() => {
+          if (sawReading) finish('live');
         }, 120);
       });
     },
 
     stop(): void {
-      clearTimeout(timeout);
+      finish('idle');
       if (!attached) return;
       removeEventListener('deviceorientationabsolute', onOrient as EventListener, true);
       removeEventListener('deviceorientation', onOrient as EventListener, true);

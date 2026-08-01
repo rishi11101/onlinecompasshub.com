@@ -312,7 +312,15 @@
      pivot stays exact regardless of what's drawn inside.
      The short transition only matters on devices that report orientation
      at a low rate — it turns visible stepping into a glide. Headings are
-     already smoothed in JS, so it stays brief enough not to feel laggy. */
+     already smoothed in JS, so it stays brief enough not to feel laggy.
+
+     This only lands on the right point because the compass viewBox is
+     `0 0 200 200`. `transform-box: view-box` takes its size from the viewBox
+     but sits at the local origin, so `center` is (width/2, height/2) — which
+     equals the visual centre only while min-x and min-y are 0. The sky dial
+     pads its viewBox to `-30 -30 260 260` and this exact rule put its pivot
+     30 units off, orbiting the rose around the card; it now names the centre
+     in an SVG rotate() instead. Do not copy this rule onto an offset viewBox. */
   .rose-pivot {
     transform-box: view-box;
     transform-origin: center;
