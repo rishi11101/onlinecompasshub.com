@@ -433,8 +433,16 @@ function init(): void {
 
   /* ------------------------------------------------------------- location */
 
+  /**
+   * "26.7696° N" — the hemisphere letter gets air, rather than being welded to
+   * the degree sign where it read as one more digit of the number.
+   *
+   * The space is non-breaking on purpose. The strip below the card wraps, and
+   * a plain space there would let a line end on "26.7696°" and start the next
+   * with a lone "N", which is worse than the crowding this fixes.
+   */
   const fmtCoord = (v: number, pos: string, neg: string): string =>
-    `${Math.abs(v).toFixed(4)}°${v >= 0 ? pos : neg}`;
+    `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`;
 
   async function ensureLocation(): Promise<boolean> {
     if (coords) return true;
@@ -450,7 +458,11 @@ function init(): void {
     if (!pos) return false;
 
     coords = pos.coords;
-    coordsText = `${fmtCoord(coords.latitude, 'N', 'S')} ${fmtCoord(coords.longitude, 'E', 'W')}`;
+    // Comma, not the bare space it was. `restingInfo()` joins facts with " · ",
+    // so a space left all four parts reading as one flat run — the comma binds
+    // the pair into a single coordinate and lets the middot separate it from
+    // the declination beside it.
+    coordsText = `${fmtCoord(coords.latitude, 'N', 'S')}, ${fmtCoord(coords.longitude, 'E', 'W')}`;
     coordsBtn.setAttribute('aria-pressed', 'true');
     refreshInfo();
     return true;
