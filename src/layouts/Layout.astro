@@ -97,6 +97,22 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <Font cssVariable="--font-sans" />
 
     <meta name="generator" content={Astro.generator} />
+
+    {/* Google tag (gtag.js) */}
+    <script
+      is:inline
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-LYKTZM6E46"
+    ></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+
+      gtag('config', 'G-LYKTZM6E46');
+    </script>
   </head>
   <body>
     <a
