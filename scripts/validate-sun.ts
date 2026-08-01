@@ -166,7 +166,7 @@ for (const site of SITES) {
   check(
     hours > 20 && hours < 22 && t.sunsetNextDay,
     'Reykjavik 2024-06-21',
-    `${hours.toFixed(2)}h of daylight, sunset ${formatTime(t.sunset as number, 'Atlantic/Reykjavik')} next day`,
+    `${hours.toFixed(2)}h of daylight, sunset ${formatTime(t.sunset as number, 'Atlantic/Reykjavik', 'en')} next day`,
   );
 }
 
@@ -217,7 +217,7 @@ for (const [date, expectedUtc] of [
 ] as const) {
   const ms = Date.parse(`${date}T12:00:00Z`);
   const t = sunTimes(ms, { lat: 51.4779, lon: 0, timezone: 'UTC' });
-  const shown = formatTime(t.solarNoon, 'UTC');
+  const shown = formatTime(t.solarNoon, 'UTC', 'en');
   const [h, m] = expectedUtc.split(':').map(Number);
   const expectedMs = Date.parse(`${date}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`);
   const delta = Math.abs(t.solarNoon - expectedMs);
@@ -268,7 +268,7 @@ for (const c of PUBLISHED) {
       continue;
     }
     const delta = Math.abs(actual - parseLocalClock(expected, actual, c.tz));
-    check(delta <= 90000, `${c.label} ${key}`, `${formatTime(actual, c.tz)} vs ${expected} (Δ${Math.round(delta / 1000)}s)`);
+    check(delta <= 90000, `${c.label} ${key}`, `${formatTime(actual, c.tz, 'en')} vs ${expected} (Δ${Math.round(delta / 1000)}s)`);
   }
 }
 

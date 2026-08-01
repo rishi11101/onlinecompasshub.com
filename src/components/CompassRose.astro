@@ -14,25 +14,24 @@ import { cardinalPoints, dialTicks } from '../lib/dial';
 interface Props {
   id?: string;
   class?: string;
+  /**
+   * Cardinal glyphs, clockwise from north. Four for the compass, eight for the
+   * sky dials. Supplied by the caller's dictionary rather than fixed here —
+   * see `cardinalPoints` for why the letters cannot be assumed.
+   */
+  cardinals: readonly string[];
   /** Where the cardinal glyphs sit, measured from the centre. */
   cardinalRadius?: number;
-  /** Four letters, or eight including the intercardinals. */
-  cardinalPointCount?: 4 | 8;
-  /** Font size for N; the others render slightly smaller. */
+  /** Font size for north; the others render slightly smaller. */
   cardinalSize?: number;
 }
 
-const {
-  id,
-  class: className,
-  cardinalRadius = 62,
-  cardinalPointCount = 4,
-  cardinalSize = 17,
-} = Astro.props;
+const { id, class: className, cardinals: labels, cardinalRadius = 62, cardinalSize = 17 } =
+  Astro.props;
 
 // 0° is left empty — the brass north pointer occupies that slot.
 const ticks = dialTicks({ skipNorth: true });
-const cardinals = cardinalPoints(cardinalRadius, cardinalPointCount);
+const cardinals = cardinalPoints(labels, cardinalRadius);
 ---
 
 <g id={id} class={className}>
@@ -54,16 +53,21 @@ const cardinals = cardinalPoints(cardinalRadius, cardinalPointCount);
   <path d="M100 12 L105.5 26 L94.5 26 Z" fill="#A97F3D"></path>
 
   {
-    cardinals.map((c) => (
+    /* North is emphasised by INDEX, not by matching the letter "N". The glyph
+       is not N in every language — Indonesian writes U, Japanese 北 — and
+       worse, German writes N for north but O for east where Spanish writes O
+       for west, so any letter test is wrong somewhere. Index 0 is north by the
+       contract `cardinalPoints` documents. */
+    cardinals.map((c, i) => (
       <text
         x={c.x}
         y={c.y}
         text-anchor="middle"
         dominant-baseline="central"
         font-family="var(--font-display)"
-        font-size={c.label === 'N' ? cardinalSize : cardinalSize - 2}
-        font-weight={c.label === 'N' ? 800 : 600}
-        fill={c.label === 'N' ? '#8A6631' : '#777267'}
+        font-size={i === 0 ? cardinalSize : cardinalSize - 2}
+        font-weight={i === 0 ? 800 : 600}
+        fill={i === 0 ? '#8A6631' : '#777267'}
       >
         {c.label}
       </text>

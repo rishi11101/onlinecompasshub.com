@@ -1,0 +1,119 @@
+---
+/**
+ * French compass article.
+ *
+ * The declination section is built around a fact unique to this locale: French
+ * is spoken on both sides of a fifteen-degree swing in the magnetic field.
+ * Paris needs the correction hardly at all; Québec needs it badly, and in the
+ * opposite direction. Figures computed with this site's own WMM data.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Ce qu’est cette boussole en ligne</h2>
+<p>
+  C’est une vraie boussole qui fonctionne dans un navigateur. Ouvrez la page, autorisez l’accès aux
+  capteurs de mouvement quand votre téléphone le demande, et le cadran se met à suivre. Il lit le
+  même magnétomètre que la boussole et les cartes déjà installées sur l’appareil : rien à installer,
+  aucun compte à créer, et le cap est calculé sur le téléphone plutôt qu’envoyé quelque part.
+</p>
+
+<h3>Lire le cadran</h3>
+<p>
+  Le grand chiffre est votre cap en degrés, compté dans le sens des aiguilles d’une montre depuis le
+  nord : 90° c’est l’est, 180° le sud et 270° l’ouest. Au-dessus se trouve l’aire de vent — N, NE,
+  E, SE, S, SO, O, NO et les seize divisions intermédiaires — parce qu’« Ouest-Nord-Ouest » est
+  quelque chose sur quoi on peut agir tout de suite, là où 287° demande une seconde de réflexion.
+</p>
+<p>
+  Le petit triangle sombre en haut du cadran ne bouge jamais. C’est le repère de visée, et ce qu’il
+  désigne est la direction vers laquelle pointe le bord supérieur de votre téléphone. Pour suivre un
+  cap, tournez sur place jusqu’à ce que le chiffre voulu passe dessous.
+</p>
+
+<h3>Le nord magnétique n’est pas le nord géographique</h3>
+<p>
+  Presque tous ceux qui ouvrent une boussole en ligne pour trouver le nord pensent au nord
+  géographique, celui des cartes. Une aiguille, elle, désigne autre chose : le pôle magnétique.
+  L’écart entre les deux s’appelle la déclinaison magnétique, et il dépend entièrement de l’endroit
+  où vous vous trouvez.
+</p>
+<p>
+  Le français a la particularité d’être parlé des deux côtés d’un écart considérable. En Europe
+  francophone la correction est modeste : environ 2,1° vers l’est à Paris, 2,8° à Marseille, 2,6° à
+  Bruxelles, 3,0° à Genève. Au Québec, c’est une tout autre affaire — 13,6° à Montréal et 14,9° à
+  Québec, et cette fois vers l’OUEST. Le signe est inversé et l’ampleur est sept fois plus grande.
+</p>
+<p>
+  Concrètement : à Paris, suivre l’aiguille au lieu de la carte vous écarte d’environ 37 mètres sur
+  un kilomètre, ce qui se rattrape. À Québec, le même kilomètre vous en écarte de 266, dans l’autre
+  sens. C’est la différence entre une imprécision et une erreur de navigation.
+</p>
+<p>
+  Touchez Géographique et la correction s’applique immédiatement, en général sans demander votre
+  position : la déclinaison ne varie que d’un dixième de degré environ tous les cinquante
+  kilomètres, la position approximative que porte déjà votre connexion est donc bien plus précise
+  qu’il ne faut. Si elle n’est pas disponible, la page demande alors votre position. La déclinaison
+  utilisée est affichée en dessous — si c’est ce chiffre que vous cherchiez, cette page fait aussi
+  office de calculateur de déclinaison. Les données du modèle ne sont téléchargées qu’à la demande,
+  personne ne les charge s’il ne change jamais de mode.
+</p>
+
+<h3>Pourquoi le GPS seul ne sait pas où vous regardez</h3>
+<p>
+  Celle-ci trompe assez de monde pour mériter d’être dite clairement. Le GPS vous donne une
+  position, et une position ne porte aucune direction. Les applications de cartes semblent connaître
+  votre cap parce qu’elles le déduisent d’une suite de points successifs : cela fonctionne tant que
+  vous marchez et s’effondre à l’instant où vous vous arrêtez.
+</p>
+<p>
+  Un magnétomètre mesure directement le champ magnétique terrestre, il vous donne donc une direction
+  à l’arrêt, à l’intérieur, et sans le moindre réseau. C’est la vraie différence entre un cap GPS et
+  une boussole, et la raison pour laquelle cette page demande l’accès aux mouvements plutôt qu’à
+  votre position pour faire son travail principal.
+</p>
+
+<h3>À plat dans la main, ou relevé</h3>
+<p>
+  La plupart des boussoles du web ne lisent que la rotation du téléphone autour de l’axe vertical.
+  C’est très bien tant qu’il repose à plat dans la paume, et cela cesse discrètement de fonctionner
+  dès que vous relevez l’écran vers votre visage — c’est-à-dire exactement la façon dont on tient un
+  téléphone pour viser un repère.
+</p>
+<p>
+  Celle-ci suit deux directions à la fois : celle vers laquelle pointe le bord supérieur du
+  téléphone, et celle que vise l’appareil photo arrière. Elle s’appuie sur celle qui tient le mieux
+  l’horizontale à cet instant et fond de l’une à l’autre quand vous inclinez, si bien que l’aiguille
+  ne saute pas quand vous changez de prise. À plat sur une carte ou relevée vers un clocher lointain,
+  la mesure veut dire la même chose.
+</p>
+
+<h3>Obtenir une mesure fiable</h3>
+<p>
+  Les magnétomètres dérivent et se laissent facilement tromper. Si l’aiguille se bloque, ou si la
+  direction est manifestement fausse, bougez le téléphone lentement en 8 à plusieurs reprises. Le
+  guide à l’écran se remplit à mesure que vous couvrez assez d’angles : vous voyez donc quand c’est
+  suffisant au lieu d’agiter en espérant.
+</p>
+<p>
+  Faites ensuite attention à ce qui vous entoure. Tableaux de bord, capots d’ordinateurs portables,
+  enceintes, coques et supports magnétiques, rambardes en acier, radiateurs et planchers en béton
+  armé tirent tous l’aiguille. Écartez-vous de deux mètres au clair et reprenez la mesure.
+</p>
+
+<h3>Sur un ordinateur portable ou de bureau</h3>
+<p>
+  Les ordinateurs de bureau et la quasi-totalité des portables n’ont pas de magnétomètre : il n’y a
+  donc rien à lire pour une boussole. Plutôt que d’animer une aiguille qui a l’air vivante sans
+  l’être, le cadran sur ordinateur porte la mention démonstration et le dit franchement. Y toucher
+  Activer la boussole fait apparaître un QR code, le moyen le plus rapide de reprendre tout ceci
+  comme vraie boussole sur votre téléphone. Si vous préférez rester au bureau,{' '}
+  <a href={localePath(lang, 'sun')}>la position du soleil</a> vous donne quand même une direction :
+  indiquez-lui un lieu et elle calcule où est le soleil, ce qui suffit à s’orienter dehors.
+</p>

@@ -1,0 +1,80 @@
+---
+/**
+ * Portuguese about page. The "96 checks" figure is the sun and moon suites
+ * together — what "the maths" means here.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Por que eu fiz isto</h2>
+<p>
+  Fui procurar uma bússola que rodasse no navegador e encontrei várias. Quase todas tinham o mesmo
+  defeito. Elas leem um único número que o navegador entrega — o quanto o celular girou em torno da
+  vertical — e transformam isso num rumo. Funciona lindamente enquanto o celular está deitado na
+  palma da mão. Para de funcionar no instante em que você o ergue para mirar alguma coisa do outro
+  lado de um campo, que é mais ou menos a única hora em que alguém pega uma bússola.
+</p>
+<p>
+  Várias ainda chamavam o norte magnético de «norte». Em Portugal isso é uma mentira pequena. No
+  Brasil passa de vinte graus, o que numa caminhada de um quilômetro te deixa quase quatrocentos
+  metros fora do lugar.
+</p>
+<p>
+  As páginas do sol e da lua nasceram da mesma coceira. Os horários de nascer do sol pela web
+  costumam estar certos. Os de nascer da lua muitas vezes não, porque a lua está perto o bastante —
+  uns sessenta raios terrestres — para que o ponto da superfície onde você está desloque a posição
+  aparente dela em até um grau. Deixe essa correção de fora, como muitas implementações rápidas
+  fazem, e o seu nascer da lua sai vários minutos errado.
+</p>
+
+<h2>O que é realmente diferente</h2>
+<p>
+  A bússola acompanha duas direções ao mesmo tempo: para onde aponta a borda superior do celular e
+  para onde aponta a câmera traseira. Ela se apoia na que tiver melhor domínio da horizontal naquele
+  momento e faz a transição entre as duas conforme você inclina, de modo que erguer o aparelho não
+  estraga a leitura e a agulha não pula quando você muda a pegada. O norte geográfico é corrigido
+  com o Modelo Magnético Mundial para as suas coordenadas reais, não com um desvio fixo.
+</p>
+<p>
+  As páginas do sol e da lua usam as formulações de referência padrão, não as versões atalhadas. O
+  nascer do sol é resolvido contra um limiar que já contém a refração da atmosfera e a própria
+  largura do sol, e é por isso que os horários batem com as tabelas publicadas. A lua recebe a
+  correção topocêntrica citada acima, mais um tamanho aparente que muda ao longo do mês, porque o
+  nascer e o ocaso são medidos contra a borda superior do disco e não contra o centro. Cada horário
+  pertence ao lugar que você está olhando, não ao seu relógio.
+</p>
+
+<h2>Como eu verifico</h2>
+<p>
+  Nada disso vale muito se ninguém testar, então a matemática passa por uma bateria de 96
+  verificações antes de qualquer coisa ir ao ar. Algumas são identidades que precisam valer em
+  qualquer implementação correta: a altura do sol ao cruzar o seu meridiano é exatamente 90° menos a
+  diferença entre a sua latitude e a declinação dele, e se houver um sinal trocado em qualquer lugar
+  isso quebra na hora. Outras são horários de nascer e pôr do sol publicados pelo Observatório Naval
+  dos Estados Unidos. As minhas favoritas são os eclipses: um eclipse só acontece quando a lua está
+  ao mesmo tempo em fase nova ou cheia e cruzando o plano da órbita da Terra, então acertar cinco
+  deles de uma vez é dificílimo de fingir com uma tabela de coeficientes que pareça plausível mas
+  esteja errada.
+</p>
+
+<h2>O que isto não é</h2>
+<p>
+  Uma leitura de bússola nunca é melhor que o magnetômetro do seu celular, e esse é um sensor
+  pequeno que se confunde facilmente com a porta de um carro, a tampa de um notebook ou uma capinha
+  magnética. O nascer e o pôr do sol supõem um horizonte plano na sua altitude, então um morro ou
+  uma fileira de prédios vai deslocar em alguns minutos o que você realmente vê. E nada disto foi
+  feito para situações em que errar seja perigoso: no mar, na montanha ou em qualquer lugar onde
+  você levaria um instrumento de verdade.
+</p>
+<p>
+  Fora isso: sem contas, sem aplicativo para instalar e sem nada a pagar. Se alguma coisa aqui
+  parecer errada,{' '}
+  <a href={localePath(lang, 'contact')}>me avise</a> — uma ferramenta como esta só vale a pena se dá
+  para confiar nos números.
+</p>

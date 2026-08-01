@@ -9,9 +9,16 @@
  *
  * The useful content on any of these is the same: the site is three tools deep,
  * so list them rather than apologise at length.
+ *
+ * English only, and not translated per locale. Cloudflare's
+ * `not_found_handling: "404-page"` serves ONE `/404.html` for every unmatched
+ * path on the site, so a `/es/404.html` would be built and never reached — and
+ * the page's whole job is to hand the visitor back to a working tool, which
+ * three links do in any language.
  */
 import Layout from './Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
+import { DEFAULT_LOCALE } from '../i18n/config.ts';
 
 interface Props {
   /** Shown small above the heading, e.g. "ERROR 404". */
@@ -31,12 +38,12 @@ const destinations = [
 ];
 ---
 
-<Layout title={title} description={description} ogTitle={heading} noindex>
+<Layout lang={DEFAULT_LOCALE} title={title} description={description} ogTitle={heading} noindex>
   <div class="relative overflow-hidden">
     <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
     <div class="bg-glow pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
 
-    <SiteNav />
+    <SiteNav lang={DEFAULT_LOCALE} page="home" />
 
     <main
       id="main"

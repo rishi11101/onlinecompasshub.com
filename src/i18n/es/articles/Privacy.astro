@@ -1,0 +1,114 @@
+---
+/**
+ * Spanish privacy page.
+ *
+ * Translated closely rather than rewritten. Every paragraph here makes a
+ * specific factual claim about what leaves the browser and where it goes; a
+ * livelier Spanish version that drifted would be a claim that is simply wrong.
+ * The storage keys, the service names and the scope of each statement match
+ * the English exactly.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>La brújula</h2>
+<p>
+  La brújula lee los sensores de movimiento de tu teléfono y los convierte en un rumbo dentro del
+  navegador. Ese cálculo no implica ninguna petición de red: tu rumbo no se envía nunca a ninguna
+  parte, porque no hay nada al otro lado que lo quiera.
+</p>
+<p>
+  El norte geográfico necesita una cosa que el rumbo no necesita: saber aproximadamente dónde estás,
+  para consultar la declinación magnética. Usa la misma posición aproximada que se describe más
+  abajo, así que no hay petición de permiso ni llamada a terceros. El modelo en sí es un archivo que
+  se sirve con la página y no una consulta contra la API de nadie: solo se obtiene la posición, y
+  solo cuando cambias de modo.
+</p>
+
+<h2>Las páginas del sol y de la luna</h2>
+<p>Estas necesitan saber dónde estás. Dos cosas salen de tu navegador cuando se lo dices:</p>
+<ul>
+  <li>
+    Cuando buscas una ciudad, el texto que escribes se envía al servicio de geocodificación de
+    Open-Meteo para convertirlo en coordenadas, zona horaria y altitud del terreno.
+  </li>
+  <li>
+    Cuando usas «Ubicarme» o pegas unas coordenadas, esas coordenadas —redondeadas a cuatro
+    decimales— se envían a Open-Meteo para consultar la altitud, que desplaza el amanecer un par de
+    minutos por cada cien metros.
+  </li>
+</ul>
+<p>
+  Open-Meteo es un servicio gratuito de meteorología y geocodificación que se usa sin clave de API,
+  así que las peticiones no llevan ningún identificador que las ate a ti o a este sitio más allá de
+  los metadatos de red habituales. Lo que ellos hagan con esas peticiones es cosa suya y no mía, y
+  vale la pena leerlo si te importa. No se incluye nada más de tu sesión.
+</p>
+
+<h2>La ubicación aproximada con la que empiezas</h2>
+<p>
+  Para que las herramientas no estén en blanco cuando llegas, la primera ubicación que se muestra es
+  una estimación aproximada tomada de tu propia conexión. Toda petición que llega a un servidor
+  lleva la dirección de red desde la que se hizo, y el servidor que sirve estas páginas la resuelve
+  a una ciudad antes de enviar la página: sin petición de permiso, sin sensor y sin terceros de por
+  medio, porque esa información ya formaba parte de la petición. La brújula usa esa misma
+  estimación cuando cambias al norte geográfico.
+</p>
+<p>
+  Es una ciudad, no una calle, y detrás de una VPN es allá donde salga esa VPN. Por eso se etiqueta
+  como «Aproximada» junto a la ubicación y por eso el botón Cambiar está justo al lado: elige una
+  ciudad o usa la posición de tu propio dispositivo y la estimación queda sustituida. La estimación
+  en sí no se almacena, y no se guarda ningún registro de ella.
+</p>
+
+<h2>Qué se guarda en tu dispositivo</h2>
+<p>
+  Dos entradas en el almacenamiento local de tu navegador, ambas legibles desde las herramientas de
+  desarrollo si quieres verlas:
+</p>
+<ul>
+  <li><strong>och:place</strong> — la última ubicación que consultaste, para que la página se abra en ella.</li>
+  <li><strong>och:recents</strong> — hasta cinco lugares usados recientemente, para no tener que reescribirlos.</li>
+</ul>
+<p>
+  Se quedan en tu navegador y no se suben nunca. Borrar los datos del sitio las elimina, y las
+  herramientas siguen funcionando sin ellas: simplemente te volverán a pedir una ubicación.
+</p>
+
+<h2>Tus coordenadas acaban en la barra de direcciones</h2>
+<p>
+  Vale la pena decirlo en voz alta, porque es fácil que se pase por alto. Cuando eliges una
+  ubicación, las páginas del sol y de la luna la escriben en la URL para que la vista se pueda
+  guardar o compartir. Es una función deliberada, pero significa que un enlace que le mandes a
+  alguien lleva el lugar —y posiblemente la fecha y la hora— que estabas consultando. Si eso te
+  importa, comparte la dirección sin más.
+</p>
+
+<h2>Analítica y registros del servidor</h2>
+<p>
+  Este sitio usa Google Analytics para ver aproximadamente cuánta gente lo utiliza y cuál de las
+  tres herramientas usa. Eso implica las cookies de analítica habituales y la información gruesa de
+  siempre: región aproximada, tipo de dispositivo, qué páginas se abrieron y de dónde vino la
+  visita. Me dice que la página de la luna se usa, no quién la usó.
+</p>
+<p>
+  El servidor que sirve estas páginas guarda los registros de peticiones estándar, que incluyen
+  direcciones IP, de la forma corriente en que lo hace cualquier servidor web.
+</p>
+<p>
+  Nada de esto se vende, y nada de ello se pasa a nadie para publicidad ni para entrenar modelos. No
+  tengo anuncios aquí ni pienso ponerlos.
+</p>
+
+<h2>Cambios, y preguntar por cualquiera de estas cosas</h2>
+<p>
+  Si cambia lo que el sitio hace con los datos, esta página cambia con ello y la fecha de arriba se
+  mueve. Cualquier cosa que quieras preguntar o pedir que se elimine,{' '}
+  <a href={localePath(lang, 'contact')}>escríbeme</a> — es un sitio pequeño y seré yo quien lo lea.
+</p>

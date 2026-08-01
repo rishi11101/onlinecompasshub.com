@@ -12,12 +12,27 @@
  * you can also say at what time. Scrubbing pins the instant; Now releases it
  * back to the live clock, which is still the default on load.
  */
+import type { Locale } from '../i18n/config.ts';
+import { getDictionary } from '../i18n/index.ts';
+
 interface Props {
+  lang: Locale;
   /** "sun" | "moon" — only used to word the scrubber's label. */
   body: 'sun' | 'moon';
 }
 
-const { body } = Astro.props;
+const { lang, body } = Astro.props;
+
+const d = getDictionary(lang);
+const ui = d.ui.sky;
+
+/**
+ * The slider's label is a whole sentence per body rather than one sentence
+ * with the body's name slotted in. English tolerates the substitution; many
+ * languages inflect around it, and a template would force every translator to
+ * write a phrase that reads well with two different nouns dropped into it.
+ */
+const timeSliderLabel = body === 'sun' ? d.ui.sun.timeSliderLabel : d.ui.moon.timeSliderLabel;
 ---
 
 <div class="mt-2 rounded-control border border-hairline bg-surface">
@@ -25,7 +40,7 @@ const { body } = Astro.props;
     <button
       id="date-prev"
       type="button"
-      aria-label="Previous day"
+      aria-label={ui.prevDay}
       class="shrink-0 rounded-[10px] px-2.5 py-2 text-[15px] font-bold leading-none text-ink-3 transition-colors duration-150 [touch-action:manipulation] hover:bg-bg hover:text-ink"
       >‹</button
     >
@@ -34,7 +49,7 @@ const { body } = Astro.props;
          picker — the scroll wheels on iOS, the calendar on Android — which is
          better than anything worth hand-building here, and needs no script. -->
     <label class="relative min-w-0 flex-1 text-center">
-      <span class="sr-only">Date</span>
+      <span class="sr-only">{ui.dateLabel}</span>
       <span
         id="date-label"
         class="block truncate text-[13.5px] font-semibold text-ink [touch-action:manipulation]"
@@ -50,7 +65,7 @@ const { body } = Astro.props;
     <button
       id="date-next"
       type="button"
-      aria-label="Next day"
+      aria-label={ui.nextDay}
       class="shrink-0 rounded-[10px] px-2.5 py-2 text-[15px] font-bold leading-none text-ink-3 transition-colors duration-150 [touch-action:manipulation] hover:bg-bg hover:text-ink"
       >›</button
     >
@@ -61,7 +76,7 @@ const { body } = Astro.props;
       type="button"
       hidden
       class="shrink-0 rounded-[10px] bg-bg px-2.5 py-2 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
-      >Today</button
+      >{ui.today}</button
     >
   </div>
 
@@ -73,7 +88,7 @@ const { body } = Astro.props;
       max="1439"
       step="1"
       value="720"
-      aria-label={`Time of day for the ${body} position`}
+      aria-label={timeSliderLabel}
       class="oc-range min-w-0 flex-1"
     />
     <span
@@ -85,7 +100,7 @@ const { body } = Astro.props;
       type="button"
       aria-pressed="true"
       class="shrink-0 rounded-[10px] px-2.5 py-1.5 text-[12px] font-semibold text-ink-3 transition-colors duration-150 [touch-action:manipulation] hover:bg-bg hover:text-ink aria-pressed:bg-accent aria-pressed:text-surface"
-      >Now</button
+      >{ui.now}</button
     >
   </div>
 </div>

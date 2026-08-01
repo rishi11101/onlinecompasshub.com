@@ -1,0 +1,110 @@
+---
+/**
+ * The compass page's below-the-fold article.
+ *
+ * A fragment, not a page: the caller owns the `<article>` wrapper and its
+ * measure, so every locale sits in identical layout and only the words change.
+ *
+ * Per language this is a rewrite rather than a translation. The headings are
+ * the questions people actually arrive with, and those differ by market — a
+ * section that earns its place in English may not in Japanese, and vice versa.
+ * Structure is free to change here; only the wrapper is fixed.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>What this online compass is</h2>
+<p>
+  This is a working compass that runs in a web browser. Open the page, allow motion access when
+  your phone asks for it, and the dial starts tracking. It reads the same magnetometer that drives
+  the digital compass in your phone's built-in apps — there is nothing to install, no account to
+  make, and the heading is worked out on the device rather than sent anywhere.
+</p>
+
+<h3>Reading the dial</h3>
+<p>
+  The large number is your heading in degrees, counted clockwise from north, so 90° is east, 180°
+  is south and 270° is west. Above it sits the compass point — N, NE, E, SE, S, SW, W, NW and the
+  sixteen divisions between them — because “west-northwest” is something you can act on straight
+  away, while 287° takes a second to place.
+</p>
+<p>
+  The small dark triangle at the top of the dial never moves. That is the bearing marker, and
+  whatever it points at is the direction the top of your phone is facing. To follow a bearing, turn
+  on the spot until the number you want sits underneath it.
+</p>
+
+<h3>Magnetic north is not true north</h3>
+<p>
+  Most people opening an online compass to find north mean true north — the north on maps and
+  charts. A needle points somewhere else: at the magnetic pole. The gap between the two is called
+  magnetic declination, and it depends entirely on where you are standing. Barely a degree across
+  much of the UK, around 10° in parts of the western United States, more than 20° in Alaska and New
+  Zealand. Over a few hundred metres that is the difference between finding a path and walking
+  straight past it.
+</p>
+<p>
+  Tap True North and the correction is applied straight away, usually without a location prompt:
+  declination shifts by only about a tenth of a degree per fifty kilometres, so the rough position
+  already carried by your connection is far more precision than it needs. If that is unavailable it
+  asks for your location instead. The declination used is printed underneath, so if that number is
+  all you came for, this doubles as a magnetic declination checker. The model data is only fetched
+  when you ask for it, so nobody downloads it who never switches modes.
+</p>
+
+<h3>Why GPS on its own can't tell you which way you're facing</h3>
+<p>
+  This one catches people out often enough to be worth stating plainly. GPS gives you a position,
+  and a position has no direction attached to it. Map apps appear to know your heading because they
+  infer it from a run of consecutive fixes, which works while you are walking and falls apart the
+  moment you stand still.
+</p>
+<p>
+  A magnetometer measures the Earth's magnetic field directly, so it gives you a direction while
+  stationary, indoors, and with no signal at all. That is the real difference between a GPS bearing
+  and a compass, and it is why this page asks for motion access rather than your location to do its
+  main job.
+</p>
+
+<h3>Hold it flat, or hold it up</h3>
+<p>
+  Most compasses on the web read only how far the phone has been turned about the vertical axis.
+  That is fine while it lies flat in your palm, and it quietly stops working as you raise the screen
+  towards your face — which is exactly how anyone holds a phone to sight a landmark.
+</p>
+<p>
+  This one follows two directions at once: where the top edge of the phone points, and where the
+  rear camera points. It leans on whichever has the firmer grip on the horizontal at that moment and
+  fades between them as you tilt, so the needle does not jump when you change your grip. Flat over a
+  map or raised at a distant church spire, the reading means the same thing.
+</p>
+
+<h3>Getting a reading you can trust</h3>
+<p>
+  Magnetometers drift, and they are easily fooled. If the needle sticks, or the direction is
+  obviously wrong, move the phone in a slow figure-8 a few times. The on-screen guide fills as you
+  cover enough angles, so you can see when you have done enough instead of waving hopefully and
+  guessing.
+</p>
+<p>
+  Then mind what is nearby. Car dashboards, laptop lids, speakers, magnetic cases and ring mounts,
+  steel railings, radiators and reinforced concrete floors will all pull the needle off. Step a
+  couple of metres into the clear and take the reading again.
+</p>
+
+<h3>On a laptop or desktop</h3>
+<p>
+  Desktops and almost all laptops have no magnetometer, so there is nothing for a compass to read.
+  Rather than animate a needle that looks live but is not, the dial on a computer is labelled as a
+  demo and says so plainly. Pressing Enable Compass there brings up a QR code, which is the quickest
+  way to pick this up as a live compass on your phone instead. If you would rather stay at the
+  desk,{' '}
+  <a href={localePath(lang, 'sun')}>Sun Position</a> still gives you a direction — feed it your
+  location and it works out where the sun is, which is enough to orient yourself outdoors.
+</p>

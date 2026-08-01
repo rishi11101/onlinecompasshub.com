@@ -1,0 +1,50 @@
+---
+/**
+ * Indonesian contact page. No `<style>` block — see the note in `i18n/articles.ts`.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+/** One address, every language. */
+const email = 'contact@onlinecompasshub.com';
+---
+
+<p class="oc-contact-card">
+  <a href={`mailto:${email}`}>{email}</a>
+</p>
+
+<h2>Kalau ada yang tampak keliru</h2>
+<p>
+  Ini pesan yang paling ingin saya terima. Alat seperti ini hanya berguna kalau angkanya bisa
+  dipercaya, jadi pembacaan yang terasa janggal lebih berharga bagi saya daripada pujian. Supaya
+  tidak perlu saling balas berkali-kali, sangat membantu kalau Anda menyertakan:
+</p>
+<ul>
+  <li>Halaman yang mana — kompas, matahari, atau bulan.</li>
+  <li>
+    Lokasi dan tanggal yang sedang Anda lihat. Halaman matahari dan bulan menaruh keduanya di bilah
+    alamat, jadi menempelkan URL-nya sudah mencakup semuanya sekaligus.
+  </li>
+  <li>Apa yang Anda harapkan, dan apa yang muncul.</li>
+  <li>Perangkat dan peramban Anda, kalau ini soal kompas — arah sangat bergantung pada perangkat kerasnya.</li>
+</ul>
+<p>
+  Dengan itu saya biasanya bisa menghasilkan ulang pembacaan persis yang Anda lihat, dan itu bagian
+  terbesar dari pekerjaannya. Tanpa itu saya menebak.
+</p>
+
+<h2>Hal lain</h2>
+<p>
+  Saran, fitur yang terus Anda harapkan ada, penggunaan yang belum terpikir oleh saya, atau
+  pertanyaan tentang bagaimana sesuatu dihitung — semuanya diterima. Kalau pertanyaannya soal data,{' '}
+  <a href={localePath(lang, 'privacy')}>halaman privasi</a> kemungkinan sudah menjawabnya, tetapi
+  tanyakan saja kalau ternyata belum.
+</p>
+<p>
+  Ini situs kecil yang dijalankan satu orang, jadi balasannya tidak instan. Semuanya dibaca.
+</p>

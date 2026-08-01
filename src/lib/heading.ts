@@ -15,32 +15,26 @@ export const norm360 = (d: number): number => ((d % 360) + 360) % 360;
 export const shortestDelta = (a: number, b: number): number =>
   ((b - a + 540) % 360) - 180;
 
-const CARDINALS = [
-  'N', 'NNE', 'NE', 'ENE',
-  'E', 'ESE', 'SE', 'SSE',
-  'S', 'SSW', 'SW', 'WSW',
-  'W', 'WNW', 'NW', 'NNW',
-] as const;
-
-/** 16-point cardinal for a heading in degrees. */
-export const cardinalOf = (deg: number): string =>
-  CARDINALS[Math.round(norm360(deg) / 22.5) % 16];
-
-const CARDINAL_NAMES = [
-  'North', 'North-northeast', 'Northeast', 'East-northeast',
-  'East', 'East-southeast', 'Southeast', 'South-southeast',
-  'South', 'South-southwest', 'Southwest', 'West-southwest',
-  'West', 'West-northwest', 'Northwest', 'North-northwest',
-] as const;
+/** Which of the 16 points a heading falls in. 0 is north, clockwise. */
+export const cardinalIndex = (deg: number): number => Math.round(norm360(deg) / 22.5) % 16;
 
 /**
- * Spelled-out direction, for the headline readout.
+ * 16-point label for a heading, from a caller-supplied set.
  *
- * "West-northwest" is what someone standing outside can act on; 287° is not,
- * unless they already think in bearings. The number stays, underneath.
+ * The labels are a parameter rather than a constant because they are language,
+ * not maths. Spanish and French write O where English writes W; German writes
+ * O where English writes E, so the same glyph means opposite directions one
+ * border apart. Indonesian drops the Latin initials entirely (U/T/S/B). A
+ * compass that hard-codes one alphabet is a compass that points wrong in
+ * another language.
+ *
+ * The same function serves both the abbreviations on the dial and the
+ * spelled-out names in the sun and moon readouts — both are 16-point arrays,
+ * and "West-northwest" is what someone standing outside can act on where 287°
+ * is not, unless they already think in bearings.
  */
-export const cardinalName = (deg: number): string =>
-  CARDINAL_NAMES[Math.round(norm360(deg) / 22.5) % 16];
+export const cardinalOf = (deg: number, labels: readonly string[]): string =>
+  labels[cardinalIndex(deg)] ?? '';
 
 /**
  * Tilt-compensated compass heading from DeviceOrientationEvent Euler angles.

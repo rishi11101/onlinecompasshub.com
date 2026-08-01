@@ -1,0 +1,82 @@
+---
+/**
+ * German about page. The "96 checks" figure is the sun and moon suites
+ * together — what "the maths" means here.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Warum ich das gebaut habe</h2>
+<p>
+  Ich habe nach einem Kompass gesucht, der im Browser läuft, und reichlich gefunden. Fast alle
+  teilten denselben Fehler. Sie lesen eine einzige Zahl aus, die der Browser liefert – wie weit das
+  Handy um die Hochachse gedreht wurde – und machen daraus eine Richtung. Das funktioniert
+  wunderbar, solange das Handy flach in der Handfläche liegt. Es hört in dem Moment auf zu
+  funktionieren, in dem du es anhebst, um etwas am anderen Ende einer Wiese anzupeilen – also mehr
+  oder weniger in der einzigen Situation, in der überhaupt jemand zum Kompass greift.
+</p>
+<p>
+  Etliche nannten magnetisch Nord außerdem einfach „Norden“. Im deutschsprachigen Raum sind das drei
+  bis fünf Grad, über einen Kilometer also fast neunzig Meter Versatz. In Teilen Alaskas oder
+  Neuseelands wären es über zwanzig Grad.
+</p>
+<p>
+  Die Sonnen- und Mondseiten entstanden aus demselben Ärger. Sonnenaufgangszeiten im Netz stimmen
+  meistens. Mondaufgangszeiten oft nicht, weil der Mond nah genug ist – etwa sechzig Erdradien –,
+  dass dein Standort auf der Oberfläche seine scheinbare Position um bis zu ein Grad verschiebt.
+  Lässt man diese Korrektur weg, wie viele schnelle Umsetzungen es tun, liegt der Mondaufgang
+  mehrere Minuten daneben.
+</p>
+
+<h2>Was tatsächlich anders ist</h2>
+<p>
+  Der Kompass verfolgt zwei Richtungen gleichzeitig: wohin die Oberkante des Handys zeigt und wohin
+  die Rückkamera blickt. Er stützt sich auf die, die gerade den besseren Griff auf die Waagerechte
+  hat, und blendet beim Kippen zwischen beiden über, sodass das Anheben die Messung nicht verdirbt
+  und die Nadel nicht springt, wenn du die Haltung änderst. Geografisch Nord wird mit dem World
+  Magnetic Model für deine tatsächlichen Koordinaten korrigiert, nicht mit einem festen Versatz.
+</p>
+<p>
+  Die Sonnen- und Mondseiten verwenden die üblichen Referenzformulierungen statt der abgekürzten
+  Varianten. Der Sonnenaufgang wird gegen eine Schwelle gelöst, die die Refraktion der Atmosphäre
+  und die eigene Breite der Sonne bereits enthält – deshalb decken sich die Zeiten mit
+  veröffentlichten Tabellen. Der Mond bekommt die oben genannte topozentrische Korrektur, dazu eine
+  scheinbare Größe, die sich über den Monat ändert, weil Auf- und Untergang am oberen Rand der
+  Scheibe gemessen werden und nicht an ihrer Mitte. Jede Zeit gehört dem Ort, den du dir ansiehst,
+  nicht deiner eigenen Uhr.
+</p>
+
+<h2>Wie ich das prüfe</h2>
+<p>
+  Nichts davon ist viel wert, wenn es niemand testet, deshalb läuft die Mathematik vor jeder
+  Veröffentlichung gegen eine Sammlung von 96 Prüfungen. Manche sind Identitäten, die in jeder
+  korrekten Umsetzung gelten müssen: die Höhe der Sonne beim Meridiandurchgang ist exakt 90° minus
+  dem Abstand zwischen deiner Breite und ihrer Deklination, und ein falsches Vorzeichen irgendwo
+  bricht das sofort. Andere sind veröffentlichte Auf- und Untergangszeiten des US Naval Observatory.
+  Meine Lieblinge sind die Finsternisse: eine Finsternis tritt nur ein, wenn der Mond gleichzeitig
+  in Neu- oder Vollmondstellung steht und die Bahnebene der Erde kreuzt – fünf davon auf einmal
+  richtig zu treffen ist mit einer plausibel aussehenden, aber falschen Koeffiziententabelle kaum zu
+  fälschen.
+</p>
+
+<h2>Was es nicht ist</h2>
+<p>
+  Eine Kompassmessung ist immer nur so gut wie das Magnetometer in deinem Handy, und das ist ein
+  kleiner Sensor, den eine Autotür, ein Laptopdeckel oder eine Magnethülle leicht durcheinander
+  bringt. Sonnenauf- und -untergang setzen einen flachen Horizont auf deiner Höhe voraus, ein Hügel
+  oder eine Häuserzeile verschiebt das Gesehene also um einige Minuten. Und nichts davon ist für
+  Situationen gebaut, in denen ein Irrtum gefährlich ist – auf See, im Gebirge oder überall dort, wo
+  du sonst ein richtiges Instrument dabeihättest.
+</p>
+<p>
+  Darüber hinaus: keine Konten, keine App zum Installieren, nichts zu bezahlen. Wenn hier etwas
+  falsch aussieht,{' '}
+  <a href={localePath(lang, 'contact')}>schreib mir</a> – ein Werkzeug wie dieses lohnt sich nur,
+  wenn man den Zahlen trauen kann.
+</p>

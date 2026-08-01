@@ -314,21 +314,35 @@ export interface MoonPhase {
   ageDays: number;
   /** Growing towards full. */
   waxing: boolean;
-  name: string;
+  /**
+   * Which of the eight named phases, 0 = new and running forwards through the
+   * cycle. An index rather than a name, so the astronomy carries no language —
+   * the caller looks the word up in its own dictionary.
+   */
+  phaseIndex: number;
 }
 
 /** Mean length of a lunation, days. */
 export const SYNODIC_MONTH = 29.530588861;
 
-function nameFor(age: number): string {
-  if (age < 11.25 || age >= 348.75) return 'New Moon';
-  if (age < 78.75) return 'Waxing Crescent';
-  if (age < 101.25) return 'First Quarter';
-  if (age < 168.75) return 'Waxing Gibbous';
-  if (age < 191.25) return 'Full Moon';
-  if (age < 258.75) return 'Waning Gibbous';
-  if (age < 281.25) return 'Last Quarter';
-  return 'Waning Crescent';
+/**
+ * The eight phases are not eight equal slices.
+ *
+ * New, full and the two quarters are narrow 22.5° bands centred on the exact
+ * event, because "first quarter" means the quarter, not the week around it.
+ * The crescent and gibbous phases fill the 67.5° gaps between them. Rounding
+ * to the nearest eighth would spread all eight evenly and call a moon three
+ * days past new a "first quarter".
+ */
+function phaseIndexFor(age: number): number {
+  if (age < 11.25 || age >= 348.75) return 0;
+  if (age < 78.75) return 1;
+  if (age < 101.25) return 2;
+  if (age < 168.75) return 3;
+  if (age < 191.25) return 4;
+  if (age < 258.75) return 5;
+  if (age < 281.25) return 6;
+  return 7;
 }
 
 export function moonPhase(ms: number): MoonPhase {
@@ -360,7 +374,7 @@ export function moonPhase(ms: number): MoonPhase {
     age,
     ageDays: (age / 360) * SYNODIC_MONTH,
     waxing: age < 180,
-    name: nameFor(age),
+    phaseIndex: phaseIndexFor(age),
   };
 }
 

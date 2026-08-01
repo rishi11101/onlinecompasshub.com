@@ -1,0 +1,75 @@
+---
+/**
+ * Spanish terms page.
+ *
+ * Like Privacy, translated closely rather than rewritten. The liability and
+ * "do not rely on this" sections are the point of the page, and a warmer
+ * Spanish version that softened them would defeat it.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Uso del sitio</h2>
+<p>
+  Compass Hub es gratuito, no necesita cuenta, y puedes usar las lecturas para lo que quieras,
+  personal o comercial. No hay nada que aceptar más allá de lo que pone en esta página. Eso sí, no
+  castigues las herramientas con peticiones automatizadas: la geocodificación de la que dependen es
+  un servicio gratuito y abusar de él lo estropea para todo el mundo.
+</p>
+
+<h2>La precisión y sus límites</h2>
+<p>
+  Se pone mucho esfuerzo en que estos números sean correctos, y se comprueban contra tablas
+  publicadas e identidades físicas antes de publicar nada. Eso no es lo mismo que una garantía.
+</p>
+<p>
+  La brújula está limitada por el magnetómetro de tu dispositivo, que es un sensor pequeño que se
+  desvía, necesita calibrarse y puede desplazarse bastante por metal, imanes o corriente eléctrica
+  cercanos. No es el software lo que decide la precisión de tu rumbo. Las horas del sol y de la luna
+  suponen un horizonte plano a tu altitud, así que colinas, edificios y árboles moverán lo que
+  realmente ves. Las ubicaciones que vienen de una búsqueda son solo tan buenas como la
+  geocodificación que hay detrás, y las coordenadas pegadas usan la zona horaria de tu dispositivo
+  porque nada de aquí puede resolver un punto del globo a una zona horaria. La ubicación que se te
+  da al llegar, antes de que elijas una, es una estimación aproximada de tu conexión: la ciudad
+  correcta en el mejor de los casos, y otro sitio completamente distinto detrás de una VPN. Aparece
+  etiquetada como «Aproximada» allí donde se muestra, y elegir un lugar la sustituye.
+</p>
+
+<h2>No dependas solo de esto donde importe</h2>
+<p>
+  Esto es una herramienta de navegador funcionando sobre hardware de consumo. No está homologada
+  para navegación y no está hecha para depender de ella. Si estás en el mar, en la montaña, volando,
+  trabajando o en cualquier otro sitio donde un rumbo equivocado o una hora de atardecer equivocada
+  puedan poner a alguien en peligro, lleva equipo adecuado y trata cualquier cosa de aquí como una
+  segunda opinión aproximada, como mucho. No puedo hacerme responsable de lo que ocurra si haces lo
+  contrario.
+</p>
+
+<h2>Tal cual, y sin responsabilidad</h2>
+<p>
+  El sitio se ofrece tal cual y según disponibilidad, sin garantías de ningún tipo, expresas o
+  implícitas, incluida cualquier garantía implícita de exactitud, idoneidad para un fin concreto o
+  disponibilidad ininterrumpida. En la máxima medida que permita la ley, no soy responsable de
+  ninguna pérdida, lesión o daño derivado del uso del sitio o de la imposibilidad de usarlo.
+</p>
+
+<h2>Cosas fuera de mi control</h2>
+<p>
+  La búsqueda de ciudades y las consultas de altitud vienen de Open-Meteo, un servicio de terceros
+  con sus propios términos. Si cambia, se ralentiza o desaparece, partes de las páginas del sol y de
+  la luna dejarán de funcionar, y eso no es algo que yo pueda prometer.
+</p>
+
+<h2>Cambios</h2>
+<p>
+  Las herramientas se actualizan y, de vez en cuando, estos términos también: la fecha de arriba
+  dice cuándo lo hicieron por última vez. Seguir usando el sitio después de eso es la forma de
+  aceptar la versión vigente. Si algo de aquí no está claro,{' '}
+  <a href={localePath(lang, 'contact')}>pregunta</a>.
+</p>

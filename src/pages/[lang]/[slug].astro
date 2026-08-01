@@ -1,0 +1,42 @@
+---
+/**
+ * Every translated page except the locale root.
+ *
+ * One route rather than six files, because the SLUG is translated too:
+ * `/es/posicion-del-sol/` carries the keyword that `/es/sun-position/` throws
+ * away, and a directory named after the English slug could only ever produce
+ * the latter. So the pairs are generated from the slug map instead, which also
+ * makes that map the single place a URL is decided.
+ *
+ * Only combinations present in `SLUGS` are built, so a locale cannot
+ * accidentally expose a page it has no translation for.
+ */
+import type { GetStaticPaths } from 'astro';
+import MoonPage from '../../components/pages/MoonPage.astro';
+import SunPage from '../../components/pages/SunPage.astro';
+import TextPage from '../../components/pages/TextPage.astro';
+import { PAGES, PREFIXED_LOCALES, SLUGS, type Locale, type PageId } from '../../i18n/config.ts';
+
+export const getStaticPaths = (() =>
+  PREFIXED_LOCALES.flatMap((lang) =>
+    PAGES.filter((page) => page !== 'home').map((page) => ({
+      params: { lang, slug: SLUGS[lang][page] },
+      props: { lang, page },
+    })),
+  )) satisfies GetStaticPaths;
+
+interface Props {
+  lang: Locale;
+  page: Exclude<PageId, 'home'>;
+}
+
+const { lang, page } = Astro.props;
+---
+
+{page === 'sun' && <SunPage lang={lang} />}
+{page === 'moon' && <MoonPage lang={lang} />}
+{
+  (page === 'about' || page === 'contact' || page === 'privacy' || page === 'terms') && (
+    <TextPage lang={lang} page={page} />
+  )
+}

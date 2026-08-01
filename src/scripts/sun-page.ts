@@ -8,15 +8,27 @@
  */
 
 import { markerPoint } from '../lib/dial.ts';
-import { cardinalName } from '../lib/heading.ts';
+import { cardinalOf } from '../lib/heading.ts';
 import type { Place } from '../lib/location.ts';
 import { type SunTimes, sunIsUp, sunPosition, sunTimes } from '../lib/sun.ts';
 import { formatDuration, formatTime } from '../lib/time.ts';
+import { bundle, num, t } from './i18n-runtime.ts';
+// Type-only, so nothing from the dictionary registry reaches this bundle.
+import type { SunBundle } from '../i18n/bundle.ts';
 import { createSkyPage, el, onReady } from './sky-page.ts';
 
+/** Not language: the same em dash stands for "no value" in every locale. */
 const DASH = '—';
 
 onReady(() => {
+  const {
+    sun: SUN,
+    sky: SKY,
+    locale: L,
+    duration: DUR,
+    cardinalNames: NAMES,
+  } = bundle<SunBundle>();
+
   const bodyG = el<SVGGElement>('sky-body');
   const needle = el<SVGGElement>('sky-needle');
 
@@ -28,14 +40,15 @@ onReady(() => {
   if (!bodyG || !directionEl) return;
 
   const stat = (id: string): HTMLElement => el<HTMLElement>(`stat-${id}`);
+  const span = (ms: number): string => formatDuration(ms, DUR);
 
   let times: SunTimes | null = null;
 
   function onPlace(place: Place, refMs: number): void {
     // The instant the controller is showing, which is the live clock only
     // while the view is following it.
-    const t = sunTimes(refMs, place);
-    times = t;
+    const t2 = sunTimes(refMs, place);
+    times = t2;
     const tz = place.timezone;
 
     /**
@@ -46,37 +59,37 @@ onReady(() => {
      * twelve hours before it happens.
      */
     const at = (ms: number | null): string =>
-      ms === null ? DASH : `${formatTime(ms, tz)}${ms >= t.dayEnd ? ' +1' : ''}`;
+      ms === null ? DASH : `${formatTime(ms, tz, L)}${ms >= t2.dayEnd ? SKY.nextDaySuffix : ''}`;
 
     // Under midnight sun or polar night the sun neither rises NOR sets, so
     // both cells say so. Guarding them with opposite flags read as a glitch:
     // Longyearbyen in July showed "Sunrise —" beside "Sunset None".
-    const noEvents = t.polarDay || t.polarNight;
-    stat('sunrise').textContent = noEvents ? 'None' : at(t.sunrise);
-    stat('sunset').textContent = noEvents ? 'None' : at(t.sunset);
-    stat('noon').textContent = at(t.solarNoon);
-    stat('peak').textContent = `${t.noonAltitude.toFixed(1)}°`;
-    stat('daylength').textContent = formatDuration(t.dayLength);
+    const noEvents = t2.polarDay || t2.polarNight;
+    stat('sunrise').textContent = noEvents ? SUN.none : at(t2.sunrise);
+    stat('sunset').textContent = noEvents ? SUN.none : at(t2.sunset);
+    stat('noon').textContent = at(t2.solarNoon);
+    stat('peak').textContent = `${num(t2.noonAltitude, L)}°`;
+    stat('daylength').textContent = span(t2.dayLength);
 
     // A dash means "no value"; these have a reason, and it deserves a word.
     const twilight = (ms: number | null): string =>
-      ms !== null ? at(ms) : t.nightless || t.polarDay ? 'None' : DASH;
-    stat('dawn').textContent = twilight(t.dawn);
-    stat('dusk').textContent = twilight(t.dusk);
-    stat('nautical-dawn').textContent = twilight(t.nauticalDawn);
-    stat('nautical-dusk').textContent = twilight(t.nauticalDusk);
-    stat('astro-dawn').textContent = twilight(t.astronomicalDawn);
-    stat('astro-dusk').textContent = twilight(t.astronomicalDusk);
-    stat('golden-end').textContent = twilight(t.goldenEnd);
-    stat('golden-start').textContent = twilight(t.goldenStart);
+      ms !== null ? at(ms) : t2.nightless || t2.polarDay ? SUN.none : DASH;
+    stat('dawn').textContent = twilight(t2.dawn);
+    stat('dusk').textContent = twilight(t2.dusk);
+    stat('nautical-dawn').textContent = twilight(t2.nauticalDawn);
+    stat('nautical-dusk').textContent = twilight(t2.nauticalDusk);
+    stat('astro-dawn').textContent = twilight(t2.astronomicalDawn);
+    stat('astro-dusk').textContent = twilight(t2.astronomicalDusk);
+    stat('golden-end').textContent = twilight(t2.goldenEnd);
+    stat('golden-start').textContent = twilight(t2.goldenStart);
 
     // The rows above can only say "None"; this says why.
-    twilightNote.textContent = t.polarDay
-      ? 'The sun stays above the horizon all day, so there is no twilight to report.'
-      : t.polarNight
-        ? 'The sun stays below the horizon all day.'
-        : t.nightless
-          ? 'The sun never drops more than 6° below the horizon tonight — it does not get fully dark here today.'
+    twilightNote.textContent = t2.polarDay
+      ? SUN.twilightPolarDay
+      : t2.polarNight
+        ? SUN.twilightPolarNight
+        : t2.nightless
+          ? SUN.twilightNightless
           : '';
     twilightNote.hidden = twilightNote.textContent === '';
   }
@@ -95,13 +108,15 @@ onReady(() => {
     needle.setAttribute('transform', `rotate(${p.azimuth} 100 100)`);
     delete needle.dataset.hidden;
 
-    directionEl.textContent = cardinalName(p.azimuth);
-    azimuthEl.textContent = `${Math.round(p.azimuth) % 360}° from north`;
+    directionEl.textContent = cardinalOf(p.azimuth, NAMES);
+    azimuthEl.textContent = t(SKY.azimuthValue, { deg: Math.round(p.azimuth) % 360 });
 
     // Plain language beats a signed number: "12.4° below horizon" is
     // immediately clear where "−12.4°" makes you stop and think.
     stat('altitude').textContent =
-      p.altitude >= 0 ? `${p.altitude.toFixed(1)}°` : `${Math.abs(p.altitude).toFixed(1)}° down`;
+      p.altitude >= 0
+        ? `${num(p.altitude, L)}°`
+        : t(SKY.altitudeBelow, { v: num(Math.abs(p.altitude), L) });
 
     noteEl.textContent = times ? noteFor(times, nowMs, up, live) : '';
   }
@@ -112,26 +127,29 @@ onReady(() => {
    * 3h" is a statement about now, not about a Saturday afternoon in August. So
    * a pinned view describes the sky at that moment instead.
    */
-  function noteFor(t: SunTimes, nowMs: number, up: boolean, live: boolean): string {
-    if (t.polarDay) return "Midnight sun — the sun doesn't set that day.";
-    if (t.polarNight) return "Polar night — the sun doesn't rise that day.";
+  function noteFor(t2: SunTimes, nowMs: number, up: boolean, live: boolean): string {
+    if (t2.polarDay) return SUN.notePolarDay;
+    if (t2.polarNight) return SUN.notePolarNight;
 
     if (!live) {
-      if (up) return t.sunset !== null && nowMs < t.sunset
-        ? `Above the horizon — ${formatDuration(t.sunset - nowMs)} of daylight left at this point.`
-        : 'Above the horizon at this time.';
-      return t.sunrise !== null && nowMs < t.sunrise
-        ? `Below the horizon — ${formatDuration(t.sunrise - nowMs)} before sunrise.`
-        : 'Below the horizon at this time.';
+      if (up)
+        return t2.sunset !== null && nowMs < t2.sunset
+          ? t(SUN.pinnedAboveWithSunset, { d: span(t2.sunset - nowMs) })
+          : SUN.pinnedAbove;
+      return t2.sunrise !== null && nowMs < t2.sunrise
+        ? t(SUN.pinnedBelowWithSunrise, { d: span(t2.sunrise - nowMs) })
+        : SUN.pinnedBelow;
     }
 
     if (!up) {
-      if (t.sunrise !== null && nowMs < t.sunrise) return `Below the horizon. Sunrise in ${formatDuration(t.sunrise - nowMs)}.`;
-      return 'Below the horizon — the sun has set for today.';
+      if (t2.sunrise !== null && nowMs < t2.sunrise)
+        return t(SUN.liveBelowWithSunrise, { d: span(t2.sunrise - nowMs) });
+      return SUN.liveBelowSet;
     }
-    if (t.sunset !== null && nowMs < t.sunset) return `Sunset in ${formatDuration(t.sunset - nowMs)}.`;
+    if (t2.sunset !== null && nowMs < t2.sunset)
+      return t(SUN.liveAboveWithSunset, { d: span(t2.sunset - nowMs) });
     // Up, with no sunset left in the local day: the day midnight sun begins.
-    if (t.sunset === null) return "The sun doesn't set again today.";
+    if (t2.sunset === null) return SUN.liveAboveNoSunset;
     return '';
   }
 

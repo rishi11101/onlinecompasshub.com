@@ -1,0 +1,112 @@
+---
+/**
+ * Spanish compass article.
+ *
+ * Same facts, same structure and same claims as the English — it is the same
+ * tool being described. What changes is the phrasing and the examples: the
+ * declination figures name Spanish-speaking places rather than the UK and
+ * Alaska, and every one of them was computed with the site's own WMM data
+ * rather than converted from the English text.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Qué es esta brújula online</h2>
+<p>
+  Es una brújula de verdad que funciona dentro del navegador. Abre la página, permite el acceso al
+  movimiento cuando el teléfono te lo pida y la esfera empezará a seguirte. Lee el mismo
+  magnetómetro que mueve la brújula de las aplicaciones que ya tienes instaladas: no hay nada que
+  descargar, no hay cuenta que crear, y el rumbo se calcula en el propio dispositivo en lugar de
+  enviarse a ninguna parte.
+</p>
+
+<h3>Cómo se lee la esfera</h3>
+<p>
+  El número grande es tu rumbo en grados, contados en sentido horario desde el norte, así que 90°
+  es este, 180° es sur y 270° es oeste. Encima está el rumbo de la rosa —N, NE, E, SE, S, SO, O, NO
+  y las dieciséis divisiones intermedias— porque «oeste-noroeste» es algo con lo que puedes actuar
+  de inmediato, mientras que 287° cuesta un segundo de más situar.
+</p>
+<p>
+  El pequeño triángulo oscuro de la parte superior nunca se mueve. Ese es el marcador de rumbo, y
+  aquello a lo que apunta es la dirección hacia la que mira el borde superior de tu teléfono. Para
+  seguir un rumbo, gira sobre ti mismo hasta que el número que quieres quede justo debajo.
+</p>
+
+<h3>El norte magnético no es el norte geográfico</h3>
+<p>
+  Casi todo el que abre una brújula online para buscar el norte se refiere al norte geográfico: el
+  de los mapas y las cartas. Una aguja apunta a otro sitio, al polo magnético. La diferencia entre
+  ambos se llama declinación magnética y depende por completo de dónde estés parado. En España
+  apenas son un par de grados, en Bogotá cerca de 9° y en Buenos Aires más de 10°. Sobre unos
+  cientos de metros, eso es la diferencia entre encontrar un sendero y pasar de largo.
+</p>
+<p>
+  Pulsa Geográfico y la corrección se aplica al momento, normalmente sin pedirte la ubicación: la
+  declinación cambia solo una décima de grado cada cincuenta kilómetros, así que la posición
+  aproximada que ya viaja con tu conexión es mucha más precisión de la que hace falta. Si no está
+  disponible, entonces sí te pide la ubicación. Debajo se imprime la declinación utilizada, de modo
+  que si ese número era lo único que buscabas, esto también te sirve de calculadora de declinación
+  magnética. Los datos del modelo solo se descargan cuando los pides, así que nadie carga con ellos
+  si nunca cambia de modo.
+</p>
+
+<h3>Por qué el GPS por sí solo no sabe hacia dónde miras</h3>
+<p>
+  Esta confunde a bastante gente como para decirla con claridad. El GPS te da una posición, y una
+  posición no lleva ninguna dirección incorporada. Las aplicaciones de mapas parecen conocer tu
+  rumbo porque lo deducen de una serie de posiciones consecutivas, algo que funciona mientras
+  caminas y se viene abajo en cuanto te quedas quieto.
+</p>
+<p>
+  Un magnetómetro mide directamente el campo magnético terrestre, así que te da una dirección
+  estando parado, bajo techo y sin cobertura alguna. Esa es la diferencia real entre un rumbo de
+  GPS y una brújula, y es la razón por la que esta página pide acceso al movimiento y no a tu
+  ubicación para hacer su trabajo principal.
+</p>
+
+<h3>En plano o en alto</h3>
+<p>
+  La mayoría de brújulas que hay en la web leen únicamente cuánto se ha girado el teléfono sobre el
+  eje vertical. Eso está bien mientras el teléfono descansa plano en la palma de la mano, y deja de
+  funcionar sin avisar en cuanto levantas la pantalla hacia la cara, que es exactamente como
+  cualquiera sostiene un teléfono para apuntar a algo lejano.
+</p>
+<p>
+  Esta sigue dos direcciones a la vez: hacia dónde apunta el borde superior del teléfono y hacia
+  dónde apunta la cámara trasera. Se apoya en la que en ese momento tenga mejor agarre sobre la
+  horizontal y funde entre ambas a medida que inclinas, de forma que la aguja no da saltos cuando
+  cambias de postura. En plano sobre un mapa o en alto hacia el campanario de una iglesia lejana, la
+  lectura significa lo mismo.
+</p>
+
+<h3>Cómo conseguir una lectura fiable</h3>
+<p>
+  Los magnetómetros se desvían y se engañan con facilidad. Si la aguja se queda clavada, o la
+  dirección es claramente errónea, mueve el teléfono despacio dibujando un 8 unas cuantas veces. La
+  guía que aparece en pantalla se va llenando conforme cubres suficientes ángulos, así que ves
+  cuándo has hecho bastante en lugar de agitarlo a ciegas.
+</p>
+<p>
+  Después fíjate en lo que tienes cerca. Los salpicaderos, las tapas de los portátiles, los
+  altavoces, las fundas y soportes magnéticos, las barandillas de acero, los radiadores y los suelos
+  de hormigón armado tiran todos de la aguja. Apártate un par de metros a campo abierto y vuelve a
+  tomar la lectura.
+</p>
+
+<h3>En una computadora o un portátil</h3>
+<p>
+  Las computadoras de escritorio y casi todos los portátiles no tienen magnetómetro, así que no hay
+  nada que una brújula pueda leer. En lugar de animar una aguja que parece real y no lo es, en una
+  computadora la esfera está etiquetada como demostración y lo dice sin rodeos. Pulsar Activar
+  brújula ahí muestra un código QR, que es la forma más rápida de seguir con esto como brújula de
+  verdad en el teléfono. Si prefieres quedarte en el escritorio,{' '}
+  <a href={localePath(lang, 'sun')}>la posición del sol</a> también te da una dirección: dale tu
+  ubicación y calcula dónde está el sol, que es suficiente para orientarte al aire libre.
+</p>

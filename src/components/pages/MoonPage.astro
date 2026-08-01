@@ -1,0 +1,213 @@
+---
+/**
+ * The moon page, in one language. Mirrors `SunPage.astro` — same instrument,
+ * same controller, one extra readout for the phase.
+ */
+import Layout from '../../layouts/Layout.astro';
+import SiteNav from '../SiteNav.astro';
+import SkyDial from '../SkyDial.astro';
+import LocationBar from '../LocationBar.astro';
+import DateBar from '../DateBar.astro';
+import FacingToggle from '../FacingToggle.astro';
+import Faq from '../Faq.astro';
+import { BUNDLE_ID, moonBundle, serializeBundle } from '../../i18n/bundle.ts';
+import { moonArticles } from '../../i18n/articles.ts';
+import { type Locale, LOCALE_META, localePath } from '../../i18n/config.ts';
+import { getDictionary } from '../../i18n/index.ts';
+import { appSchema } from '../../i18n/schema.ts';
+import { faqPageSchema } from '../../lib/faq.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const d = getDictionary(lang);
+const ui = d.ui.moon;
+const meta = d.meta.moon;
+const faqs = d.faq.moon;
+
+const Article = moonArticles[lang];
+
+/** Language-aware caps — see the note in `SunPage.astro`. */
+const caps = (s: string): string => s.toLocaleUpperCase(LOCALE_META[lang].htmlLang);
+
+const schema = [appSchema(lang, 'moon', Astro.site), faqPageSchema(faqs)];
+
+const primaryStats = ['altitude', 'moonrise', 'moonset'] as const;
+const moreStats = ['transit', 'distance', 'age', 'next-full', 'next-new'] as const;
+---
+
+<Layout
+  lang={lang}
+  page="moon"
+  title={meta.title}
+  description={meta.description}
+  ogTitle={meta.ogTitle}
+  ogImage="/og/moon.png"
+  schema={schema}
+>
+  <div class="relative min-h-[100dvh] overflow-hidden">
+    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+    <div class="bg-glow pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+
+    <div class="relative z-10 flex min-h-[100dvh] flex-col">
+      <SiteNav lang={lang} page="moon" current="moon" />
+
+      <!-- main is no longer width-capped. The instrument keeps its 560px column
+           below; the article and FAQ use the site-wide reading measure, which is
+           wider. They shared one container before, and the copy inherited a width
+           chosen for the dial. -->
+      <main id="main" class="gutter mx-auto w-full pb-14 pt-1">
+        <div class="mx-auto w-full max-w-[680px]">
+          <header class="text-center">
+            <h1
+              class="font-display text-[clamp(26px,6.5vw,34px)] font-extrabold leading-[1.05] tracking-[-0.02em] text-ink"
+            >
+              {ui.h1}
+            </h1>
+            <p class="mt-1 text-[14.5px] leading-[1.45] text-ink-2">{ui.subtitle}</p>
+          </header>
+
+          <div class="mt-3">
+            <LocationBar lang={lang} />
+            <DateBar lang={lang} body="moon" />
+          </div>
+
+          <section
+            class="mt-2.5 rounded-card border border-hairline bg-surface p-[clamp(16px,4vw,22px)] shadow-[0_1px_0_rgb(255_255_255/0.8)_inset,0_40px_80px_-46px_rgb(38_37_31/0.5)]"
+            aria-labelledby="sky-card-title"
+          >
+            <h2 id="sky-card-title" class="sr-only">{ui.cardTitle}</h2>
+
+            <SkyDial lang={lang} body="moon" title={ui.dialTitle} />
+
+            <FacingToggle lang={lang} />
+
+            <div class="mt-3 text-center">
+              <p class="text-[11px] font-semibold tracking-[0.14em] text-ink-4">
+                {ui.directionOverline}
+              </p>
+              <p
+                id="moon-direction"
+                class="mt-1 font-display text-[clamp(24px,6.5vw,31px)] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink"
+              >
+                —
+              </p>
+              <!-- Matches the sun page: the term is static so it is crawlable,
+                   the degrees arrive with the location. -->
+              <p class="tnum mt-1 text-[13px] font-semibold text-ink-3">
+                <span class="mr-1.5 font-normal text-ink-4">{d.ui.sky.azimuthLabel}</span>
+                <span id="moon-azimuth">&nbsp;</span>
+              </p>
+            </div>
+
+            <p
+              id="moon-note"
+              aria-live="polite"
+              class="mt-2 min-h-[18px] px-2 text-center text-[12.5px] leading-[1.35] text-ink-3"
+            >
+            </p>
+          </section>
+
+          <!-- Phase is the one moon fact that isn't a direction or a time, and
+               the dial already draws it — this names what you can see there. -->
+          <p
+            id="moon-phase-line"
+            class="mt-2.5 rounded-control border border-hairline bg-surface px-3.5 py-2.5 text-center text-[13.5px] font-semibold text-ink"
+          >
+            —
+          </p>
+
+          <section class="mt-2 grid grid-cols-3 gap-2" aria-label={ui.statsLabel}>
+            {
+              primaryStats.map((id) => (
+                <div class="rounded-control border border-hairline bg-surface px-2.5 py-3 text-center">
+                  <p class="text-[10.5px] font-semibold tracking-[0.12em] text-ink-4">
+                    {caps(ui.stats[id])}
+                  </p>
+                  <p
+                    id={`stat-${id}`}
+                    class="mt-1 font-display text-[clamp(15px,4.2vw,18px)] font-extrabold tracking-[-0.01em] text-ink"
+                  >
+                    —
+                  </p>
+                </div>
+              ))
+            }
+          </section>
+
+          <details class="oc-more mt-2 rounded-control border border-hairline bg-surface">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between px-3.5 py-3 text-[13.5px] font-semibold text-ink-2 [touch-action:manipulation] hover:text-ink"
+            >
+              {ui.moreLabel}
+              <span class="oc-chevron text-[11px] text-ink-4" aria-hidden="true">▼</span>
+            </summary>
+            <div class="border-t border-hairline">
+              {
+                moreStats.map((id, i) => (
+                  <div
+                    class:list={[
+                      'flex items-baseline justify-between gap-3 px-3.5 py-2.5',
+                      i > 0 && 'border-t border-hairline',
+                    ]}
+                  >
+                    <span class="text-[13px] text-ink-2">{ui.stats[id]}</span>
+                    <span id={`stat-${id}`} class="shrink-0 text-[13.5px] font-semibold text-ink">
+                      —
+                    </span>
+                  </div>
+                ))
+              }
+            </div>
+          </details>
+
+          <p class="mt-2.5 px-2 text-center text-[11.5px] leading-[1.45] text-ink-4">
+            {ui.disclaimer}
+          </p>
+        </div>
+
+        <article class="oc-prose oc-measure pt-8">
+          <Article />
+        </article>
+
+        <Faq items={faqs} title={d.ui.common.faqTitle} class="oc-measure">
+          <p class="oc-faq-close">
+            {ui.faqClose.before}<a href={localePath(lang, 'sun')}>{ui.faqClose.link}</a>{
+              ui.faqClose.after
+            }
+          </p>
+        </Faq>
+      </main>
+    </div>
+  </div>
+</Layout>
+
+{/* This locale's strings for `scripts/moon-page.ts` and the shared controller. */}
+<script
+  type="application/json"
+  id={BUNDLE_ID}
+  is:inline
+  set:html={serializeBundle(moonBundle(lang))}
+/>
+
+<style>
+  .oc-more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .oc-more[open] .oc-chevron {
+    transform: rotate(180deg);
+  }
+
+  .oc-chevron {
+    display: inline-block;
+    transition: transform 150ms ease;
+  }
+</style>
+
+<script>
+  import '../../scripts/moon-page';
+</script>

@@ -1,0 +1,115 @@
+---
+/**
+ * French privacy page.
+ *
+ * Translated closely rather than rewritten. Every paragraph makes a specific
+ * factual claim about what leaves the browser and where it goes; the storage
+ * keys, service names and the scope of each statement match the English
+ * exactly, with nothing softened or added.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>La boussole</h2>
+<p>
+  La boussole lit les capteurs de mouvement de votre téléphone et les transforme en un cap, dans le
+  navigateur. Ce calcul n’implique aucune requête réseau : votre cap n’est jamais envoyé nulle part,
+  parce qu’il n’y a rien à l’autre bout qui le veuille.
+</p>
+<p>
+  Le nord géographique a besoin d’une chose dont le cap se passe : savoir approximativement où vous
+  êtes, pour aller chercher la déclinaison magnétique. Il utilise la même position approximative
+  décrite plus bas, il n’y a donc ni demande d’autorisation ni appel à un tiers. Le modèle lui-même
+  est un fichier servi avec la page, pas une requête vers l’API de quelqu’un — seule la position est
+  récupérée, et uniquement quand vous changez de mode.
+</p>
+
+<h2>Les pages du soleil et de la lune</h2>
+<p>Celles-ci ont besoin de savoir où vous êtes. Deux choses quittent votre navigateur quand vous le leur dites :</p>
+<ul>
+  <li>
+    Quand vous cherchez une ville, le texte que vous saisissez est envoyé au service de géocodage
+    d’Open-Meteo pour le transformer en coordonnées, fuseau horaire et altitude du terrain.
+  </li>
+  <li>
+    Quand vous utilisez « Ma position » ou collez des coordonnées, ces coordonnées — arrondies à
+    quatre décimales — sont envoyées à Open-Meteo pour récupérer l’altitude, laquelle décale le
+    lever du soleil de quelques minutes par centaine de mètres.
+  </li>
+</ul>
+<p>
+  Open-Meteo est un service météo et de géocodage gratuit utilisé sans clé d’API : les requêtes ne
+  portent donc aucun identifiant qui les relie à vous ou à ce site au-delà des métadonnées réseau
+  habituelles. Ce qu’ils font de ces requêtes les regarde, pas moi, et cela vaut d’être lu si le
+  sujet vous importe. Rien d’autre de votre session n’est inclus.
+</p>
+
+<h2>La position approximative du départ</h2>
+<p>
+  Pour que les outils ne soient pas vides à votre arrivée, le premier lieu affiché est une estimation
+  grossière tirée de votre propre connexion. Toute requête qui atteint un serveur porte l’adresse
+  réseau d’où elle vient, et le serveur qui sert ces pages la résout en une ville avant d’envoyer la
+  page — sans demande d’autorisation, sans capteur et sans tiers, puisque l’information faisait déjà
+  partie de la requête. La boussole utilise la même estimation quand vous passez au nord
+  géographique.
+</p>
+<p>
+  C’est une ville, pas une rue, et derrière un VPN c’est là où ce VPN ressort. C’est pour cela qu’elle
+  porte la mention « Approximative » à côté du lieu, et que le bouton Modifier se trouve juste à
+  côté : choisissez une ville ou utilisez la position de votre appareil, et l’estimation est
+  remplacée. L’estimation elle-même n’est pas stockée, et il n’en est gardé aucune trace.
+</p>
+
+<h2>Ce qui est stocké sur votre appareil</h2>
+<p>
+  Deux entrées dans le stockage local de votre navigateur, toutes deux lisibles dans les outils de
+  développement si vous souhaitez les voir :
+</p>
+<ul>
+  <li><strong>och:place</strong> — le dernier lieu consulté, pour que la page s’ouvre dessus.</li>
+  <li><strong>och:recents</strong> — jusqu’à cinq lieux récents, pour éviter de les ressaisir.</li>
+</ul>
+<p>
+  Elles restent dans votre navigateur et ne sont jamais téléversées. Effacer les données du site les
+  supprime, et les outils continuent de fonctionner sans elles — on vous redemandera simplement un
+  lieu.
+</p>
+
+<h2>Vos coordonnées finissent dans la barre d’adresse</h2>
+<p>
+  Cela mérite d’être dit clairement, parce que c’est facile à manquer. Quand vous choisissez un lieu,
+  les pages du soleil et de la lune l’écrivent dans l’URL pour que la vue puisse être mise en favori
+  ou partagée. C’est une fonctionnalité voulue, mais elle implique qu’un lien que vous envoyez
+  transporte le lieu — et éventuellement la date et l’heure — que vous regardiez. Si cela compte,
+  partagez plutôt l’adresse simple.
+</p>
+
+<h2>Analyse d’audience et journaux du serveur</h2>
+<p>
+  Ce site utilise Google Analytics pour voir approximativement combien de personnes l’utilisent et
+  lequel des trois outils elles utilisent. Cela implique les cookies d’analyse habituels et les
+  informations grossières habituelles — région approximative, type d’appareil, pages ouvertes,
+  provenance de la visite. Cela me dit que la page de la lune est utilisée, pas qui l’a utilisée.
+</p>
+<p>
+  Le serveur qui sert ces pages conserve les journaux de requêtes standards, qui contiennent des
+  adresses IP, comme le fait ordinairement n’importe quel serveur web.
+</p>
+<p>
+  Rien de tout cela n’est vendu, et rien n’est transmis à quiconque pour de la publicité ou pour
+  entraîner des modèles. Je ne diffuse pas de publicité ici et n’ai pas l’intention de le faire.
+</p>
+
+<h2>Changements, et questions sur tout cela</h2>
+<p>
+  Si ce que le site fait des données change, cette page change avec, et la date en haut avance. Pour
+  toute question ou toute demande de suppression,{' '}
+  <a href={localePath(lang, 'contact')}>écrivez-moi</a> — c’est un petit site et ce sera moi qui
+  lirai.
+</p>

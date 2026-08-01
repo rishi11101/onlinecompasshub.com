@@ -1,0 +1,64 @@
+---
+/**
+ * The moon page's below-the-fold article. A fragment; the caller owns the
+ * `<article>` wrapper. See `Compass.astro` for why this is a rewrite per
+ * language rather than a translation.
+ */
+---
+
+<h2>What the moon position calculator shows you</h2>
+<p>
+  Give it a location and it works out where the moon is from there — which way to look, how high it
+  is, and what shape it will be when you find it. The dial carries the bearing and the marker
+  carries the phase, so the picture answers “where is the moon right now” before you read a single
+  figure. The date and time controls lift it off the present, so any evening you like is a couple of
+  taps away.
+</p>
+
+<h3>Lunar azimuth and altitude</h3>
+<p>
+  Azimuth is the compass bearing to the moon, running clockwise from north — 90° is due east, 270°
+  due west — and it sits under the dial next to the direction in words. Altitude is how far above
+  the horizon it is, going negative once the moon has set. Highest point, under More moon details,
+  gives the transit: the moment the moon crosses your meridian, which is when it is at its highest
+  and you are looking through the least atmosphere to see it.
+</p>
+
+<h3>Phase, illumination and the next full moon</h3>
+<p>
+  The line beneath the dial names the phase and gives the percentage lit, and the marker is drawn to
+  match — a real crescent when it is a crescent, filling through gibbous to a full disc. As a moon
+  phase calculator it also gives the age of the current cycle in days and the next full and new moon
+  to the minute rather than rounded to a date. South of the equator the moon appears turned about
+  180°, so a waxing crescent is lit on the left instead of the right; the marker flips to match when
+  your location is down there.
+</p>
+
+<h3>Using the moon as a compass</h3>
+<p>
+  A bright moon works exactly the way the sun does. If the page says 214°, then looking at the moon
+  is looking at 214°, and north is that far round to your right — no magnetometer, no signal, and no
+  daylight needed. That is a moon compass, and under a gibbous or full moon it is easily good enough
+  to keep you walking a straight line. On a phone with a working compass, Facing turns the dial with
+  you so you can line the marker up instead of counting degrees.
+</p>
+
+<h3>The day the moon skips</h3>
+<p>
+  The moon comes up around fifty minutes later each day, and that has an odd consequence: roughly
+  once a month a calendar date contains no moonrise at all, because one rise fell just before
+  midnight and the next falls just after. Moonset does the same thing. When it happens the row says
+  “None today” rather than inventing a time, and near the poles you will see “Up all day” or “Never
+  up” instead.
+</p>
+
+<h3>Why moonrise is harder to pin down than sunrise</h3>
+<p>
+  The sun is far enough away that everyone on Earth sees it in essentially the same spot. The moon
+  is not. At roughly sixty Earth radii it is close enough that where you stand on the surface moves
+  its apparent position by up to a degree near the horizon, and leaving that correction out is the
+  most common reason a moonrise time on the web lands several minutes off. It is applied here, along
+  with the moon's changing apparent size — it swings between about 14.7 and 16.8 arcminutes across a
+  month, which matters because rise and set are measured against the upper edge of the disc, not its
+  centre.
+</p>

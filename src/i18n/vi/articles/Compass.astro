@@ -1,0 +1,106 @@
+---
+/**
+ * Vietnamese compass article.
+ *
+ * The declination section says the correction hardly matters here — under two
+ * degrees the length of the country — which is the opposite of what the German
+ * and Japanese articles say and correct for this reader. Figures computed with
+ * this site's own WMM data.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>La bàn trực tuyến này là gì</h2>
+<p>
+  Đây là một chiếc la bàn thật chạy trong trình duyệt. Mở trang, cho phép truy cập cảm biến chuyển
+  động khi điện thoại hỏi, và mặt la bàn bắt đầu bám theo bạn. Nó đọc đúng cái từ kế đang chạy ứng
+  dụng la bàn và bản đồ có sẵn trên máy — không có gì phải cài, không có tài khoản nào phải tạo, và
+  phương hướng được tính ngay trên thiết bị chứ không gửi đi đâu cả.
+</p>
+
+<h3>Đọc mặt la bàn</h3>
+<p>
+  Con số lớn là phương hướng của bạn tính bằng độ, đếm theo chiều kim đồng hồ từ hướng bắc, nên 90°
+  là đông, 180° là nam và 270° là tây. Phía trên nó là hướng trên hoa gió — B, ĐB, Đ, ĐN, N, TN, T,
+  TB cùng mười sáu vạch chia ở giữa — bởi vì “Tây Tây Bắc” là thứ bạn hành động được ngay, còn 287°
+  thì phải mất một nhịp để hình dung.
+</p>
+<p>
+  Hình tam giác sẫm nhỏ ở đỉnh mặt la bàn không bao giờ dịch chuyển. Đó là dấu ngắm hướng, và nơi nó
+  chỉ tới chính là hướng mà cạnh trên điện thoại của bạn đang quay về. Muốn đi theo một hướng, hãy
+  xoay tại chỗ cho tới khi con số bạn cần nằm ngay bên dưới nó.
+</p>
+
+<h3>Ở Việt Nam, bắc từ gần như trùng bắc thực</h3>
+<p>
+  Hầu hết những người mở la bàn trực tuyến để tìm hướng bắc đều đang nghĩ tới bắc thực, tức hướng
+  bắc trên bản đồ. Còn kim la bàn thì chỉ về nơi khác: cực từ. Khoảng chênh giữa hai hướng gọi là độ
+  từ thiên, và nó phụ thuộc hoàn toàn vào chỗ bạn đứng.
+</p>
+<p>
+  Ở nhiều nước đây là chuyện lớn — tại Brazil khoảng chênh vượt hai mươi độ. Ở Việt Nam thì ngược
+  lại, và đó là tin tốt: khoảng 1,7° tại Hà Nội, 1,4° tại Đà Nẵng, 1,0° tại Nha Trang và chỉ 0,6°
+  tại TP.HCM. Trên cả chiều dài đất nước, con số này chưa bao giờ vượt quá hai độ, tức là nhỏ hơn
+  chính sai số của từ kế trong điện thoại.
+</p>
+<p>
+  Nút Bắc thực vẫn có, và bấm vào là hiệu chỉnh được áp dụng ngay, thường không cần hỏi vị trí của
+  bạn. Giá trị độ từ thiên đang dùng được in ngay bên dưới, nên nếu con số đó mới là thứ bạn cần thì
+  trang này cũng dùng được như một công cụ tra độ từ thiên. Nhưng nếu bạn đang ở Việt Nam, đừng chờ
+  đợi thấy khác biệt trên mặt la bàn — thứ thực sự quyết định độ chính xác của bạn là hiệu chuẩn cho
+  tốt và tránh xa kim loại.
+</p>
+
+<h3>Vì sao chỉ có GPS thì không biết bạn đang quay về hướng nào</h3>
+<p>
+  Chuyện này gây hiểu nhầm đủ nhiều để cần nói thẳng. GPS cho bạn một vị trí, mà một vị trí thì
+  không kèm theo hướng nào cả. Các ứng dụng bản đồ có vẻ biết bạn đang quay về đâu là vì chúng suy
+  ra từ một chuỗi vị trí liên tiếp — cách đó chạy được khi bạn đang đi, và sụp đổ ngay khi bạn đứng
+  yên.
+</p>
+<p>
+  Từ kế đo trực tiếp từ trường Trái Đất, nên nó cho bạn một hướng ngay cả khi đứng yên, ở trong nhà,
+  và không có sóng. Đó là khác biệt thật sự giữa hướng từ GPS và một chiếc la bàn, và là lý do trang
+  này xin quyền cảm biến chuyển động chứ không phải vị trí của bạn để làm việc chính của nó.
+</p>
+
+<h3>Cầm ngang hay giơ lên</h3>
+<p>
+  Phần lớn la bàn trên web chỉ đọc xem điện thoại đã xoay bao nhiêu quanh trục thẳng đứng. Điều đó
+  ổn khi máy nằm ngang trong lòng bàn tay, và lặng lẽ ngừng hoạt động ngay khi bạn nâng màn hình lên
+  phía mặt — mà đó lại đúng là cách người ta cầm điện thoại để ngắm một vật ở xa.
+</p>
+<p>
+  Cái này theo dõi hai hướng cùng lúc: hướng mà cạnh trên điện thoại chỉ tới, và hướng mà camera sau
+  đang nhìn. Nó dựa vào bên nào đang bám mặt phẳng ngang chắc hơn ở thời điểm đó và chuyển mượt giữa
+  hai bên khi bạn nghiêng máy, nên kim không nhảy khi bạn đổi tư thế cầm. Đặt ngang trên bản đồ hay
+  giơ lên nhắm về một tháp chuông xa, số đo vẫn có cùng một ý nghĩa.
+</p>
+
+<h3>Để có số đo đáng tin</h3>
+<p>
+  Từ kế bị trôi và rất dễ bị đánh lừa. Nếu kim đứng im, hoặc hướng rõ ràng sai, hãy di chuyển điện
+  thoại chậm rãi theo hình số 8 vài lần. Vòng hướng dẫn trên màn hình đầy dần khi bạn phủ đủ các
+  góc, nên bạn biết lúc nào là đủ thay vì phải đoán.
+</p>
+<p>
+  Sau đó hãy để ý những gì ở gần. Táp lô ô tô, nắp laptop, loa, ốp và giá đỡ nam châm, lan can thép,
+  lò sưởi và sàn bê tông cốt thép đều kéo kim lệch đi. Hãy bước ra chỗ trống vài mét rồi đo lại.
+</p>
+
+<h3>Trên laptop hoặc máy tính để bàn</h3>
+<p>
+  Máy tính để bàn và gần như mọi laptop không có từ kế, nên chẳng có gì để một chiếc la bàn đọc cả.
+  Thay vì làm hoạt ảnh một cây kim trông như thật mà không phải, mặt la bàn trên máy tính được ghi
+  rõ là bản demo và nói thẳng ra như vậy. Bấm Bật la bàn ở đó sẽ hiện một mã QR — cách nhanh nhất để
+  tiếp tục dùng cái này như một chiếc la bàn thật trên điện thoại. Còn nếu bạn muốn ngồi lại bàn
+  làm việc,{' '}
+  <a href={localePath(lang, 'sun')}>vị trí mặt trời</a> vẫn cho bạn một hướng: nhập địa điểm vào và
+  nó tính ra mặt trời đang ở đâu, thế là đủ để định hướng khi ở ngoài trời.
+</p>

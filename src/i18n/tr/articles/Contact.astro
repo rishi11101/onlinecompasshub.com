@@ -1,0 +1,50 @@
+---
+/**
+ * Turkish contact page. No `<style>` block — see the note in `i18n/articles.ts`.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+/** One address, every language. */
+const email = 'contact@onlinecompasshub.com';
+---
+
+<p class="oc-contact-card">
+  <a href={`mailto:${email}`}>{email}</a>
+</p>
+
+<h2>Bir şey yanlış görünüyorsa</h2>
+<p>
+  Almak istediğim mesaj en çok budur. Böyle bir araç ancak sayılarına güvenilebiliyorsa değerlidir, o
+  yüzden tuhaf görünen bir ölçüm benim için bir övgüden daha kıymetlidir. Bir tur yazışmadan
+  kurtulmak için şunları eklemeniz çok yardımcı olur:
+</p>
+<ul>
+  <li>Hangi sayfa — pusula, güneş ya da ay.</li>
+  <li>
+    Baktığınız konum ve tarih. Güneş ve ay sayfaları ikisini de adres çubuğuna yazar, dolayısıyla
+    bağlantıyı yapıştırmak her şeyi tek seferde aktarır.
+  </li>
+  <li>Ne beklediğiniz ve ne çıktığı.</li>
+  <li>Konu pusulaysa cihazınız ve tarayıcınız — yönler donanıma çok bağlıdır.</li>
+</ul>
+<p>
+  Bunlarla gördüğünüz ölçümü genellikle birebir yeniden üretebiliyorum, ki işin büyük kısmı odur.
+  Bunlar olmadan tahmin yürütüyorum.
+</p>
+
+<h2>Başka her şey</h2>
+<p>
+  Öneriler, hep olmasını istediğiniz bir özellik, aklıma gelmemiş bir kullanım ya da bir şeyin nasıl
+  hesaplandığına dair bir soru — hepsi memnuniyetle. Sorunuz veriyleyse{' '}
+  <a href={localePath(lang, 'privacy')}>gizlilik sayfası</a> büyük olasılıkla yanıtlıyordur, ama
+  yanıtlamıyorsa yine de sorun.
+</p>
+<p>
+  Tek kişinin yürüttüğü küçük bir site, dolayısıyla yanıtlar anında gelmiyor. Ama hepsi okunuyor.
+</p>

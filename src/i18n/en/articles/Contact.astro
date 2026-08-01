@@ -1,0 +1,52 @@
+---
+/**
+ * Contact page body.
+ *
+ * No `<style>` block here, and none in any article fragment — see the note in
+ * `i18n/articles.ts`. The address card is styled by `.oc-contact-card` in
+ * `global.css`.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+/** One address, every language. */
+const email = 'contact@onlinecompasshub.com';
+---
+
+<p class="oc-contact-card">
+  <a href={`mailto:${email}`}>{email}</a>
+</p>
+
+<h2>If something looks wrong</h2>
+<p>
+  This is the message I most want to get. A tool like this is only worth having if the numbers can
+  be trusted, so a reading that looks off is worth more to me than a compliment. To save a round
+  trip, it helps enormously if you can include:
+</p>
+<ul>
+  <li>Which page — compass, sun or moon.</li>
+  <li>
+    The location and the date you were looking at. Sun and moon pages put both in the address bar,
+    so pasting the URL captures everything in one go.
+  </li>
+  <li>What you expected, and what you got.</li>
+  <li>Your device and browser, if it is the compass — headings depend heavily on the hardware.</li>
+</ul>
+<p>
+  With that I can usually reproduce the exact reading you saw, which is most of the work. Without it
+  I am guessing.
+</p>
+
+<h2>Anything else</h2>
+<p>
+  Suggestions, a feature you keep wishing were there, a use I have not thought about, or a question
+  about how something is calculated — all welcome. If you are asking about data, the{' '}
+  <a href={localePath(lang, 'privacy')}>privacy page</a> probably covers it, but ask anyway if it
+  does not.
+</p>
+<p>It is a small site run by one person, so replies are not instant. Everything gets read.</p>

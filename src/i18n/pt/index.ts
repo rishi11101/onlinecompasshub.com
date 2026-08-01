@@ -1,0 +1,24 @@
+/**
+ * Portuguese (Brazilian). Checked against the English shape by the
+ * `Dictionary` type, so a missing key is a build failure.
+ */
+
+import { faq } from './faq.ts';
+import { messages } from './messages.ts';
+import { meta } from './meta.ts';
+import { ui } from './ui.ts';
+import {
+  cardinalNames16,
+  cardinals16,
+  cardinals4,
+  cardinals8,
+  duration,
+} from './units.ts';
+
+export const pt = {
+  ui,
+  meta,
+  faq,
+  messages,
+  units: { cardinals4, cardinals8, cardinals16, cardinalNames16, duration },
+};

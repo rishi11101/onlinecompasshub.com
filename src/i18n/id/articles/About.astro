@@ -1,0 +1,79 @@
+---
+/**
+ * Indonesian about page. The "96 checks" figure is the sun and moon suites
+ * together — what "the maths" means here.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Kenapa saya membuatnya</h2>
+<p>
+  Saya mencari kompas yang berjalan di peramban dan menemukan banyak. Hampir semuanya punya cacat
+  yang sama. Mereka membaca satu angka yang diberikan peramban — seberapa jauh ponsel diputar pada
+  sumbu tegak — dan mengubahnya menjadi arah. Itu bekerja dengan baik selama ponsel tergeletak datar
+  di telapak tangan. Ia berhenti bekerja begitu Anda mengangkatnya untuk membidik sesuatu di seberang
+  lapangan, yang kurang lebih satu-satunya saat orang memerlukan kompas.
+</p>
+<p>
+  Beberapa juga menyebut utara magnetis sebagai “utara” begitu saja. Di Indonesia kebetulan itu
+  hampir tidak berakibat, karena selisihnya di bawah satu derajat. Di Brasil selisih yang sama lebih
+  dari dua puluh derajat, dan di sana kekeliruan itu menyesatkan sungguhan.
+</p>
+<p>
+  Halaman matahari dan bulan lahir dari kejengkelan yang sama. Waktu matahari terbit di internet
+  biasanya benar. Waktu bulan terbit sering tidak, karena bulan cukup dekat — sekitar enam puluh
+  jari-jari Bumi — sehingga titik permukaan tempat Anda berdiri menggeser posisi tampaknya sampai
+  satu derajat. Lewatkan koreksi itu, seperti dilakukan banyak implementasi cepat, dan waktu bulan
+  terbit Anda meleset beberapa menit.
+</p>
+
+<h2>Apa yang benar-benar berbeda</h2>
+<p>
+  Kompasnya mengikuti dua arah sekaligus: ke mana sisi atas ponsel menunjuk, dan ke mana kamera
+  belakang menghadap. Ia bersandar pada yang saat itu punya pegangan lebih baik pada bidang datar dan
+  memadukan keduanya saat Anda memiringkan ponsel, sehingga mengangkat ponsel tidak merusak
+  pembacaan dan jarumnya tidak melompat saat Anda mengubah cara memegang. Utara sejati dikoreksi
+  memakai World Magnetic Model untuk koordinat Anda yang sebenarnya, bukan selisih tetap.
+</p>
+<p>
+  Halaman matahari dan bulan memakai rumusan rujukan baku, bukan versi pintasnya. Matahari terbit
+  diselesaikan terhadap ambang yang sudah memuat refraksi atmosfer dan lebar matahari itu sendiri,
+  dan itulah sebabnya jam-jamnya cocok dengan tabel yang diterbitkan. Bulan mendapat koreksi
+  toposentris di atas, ditambah ukuran tampak yang berubah sepanjang bulan, karena terbit dan
+  terbenam diukur terhadap tepi atas piringan dan bukan pusatnya. Setiap jam milik tempat yang sedang
+  Anda lihat, bukan milik jam Anda sendiri.
+</p>
+
+<h2>Bagaimana saya memeriksanya</h2>
+<p>
+  Semua itu tidak banyak artinya kalau tidak ada yang mengujinya, jadi perhitungannya dijalankan
+  terhadap 96 pemeriksaan sebelum apa pun dirilis. Sebagian adalah identitas yang harus berlaku pada
+  implementasi mana pun yang benar: ketinggian matahari saat melintasi meridian Anda tepat 90°
+  dikurangi selisih antara lintang Anda dan deklinasinya, dan satu tanda yang keliru di mana pun akan
+  langsung mematahkannya. Sebagian lain adalah waktu terbit dan terbenam yang diterbitkan US Naval
+  Observatory. Favorit saya adalah gerhana: gerhana hanya terjadi ketika bulan sekaligus berada pada
+  fase baru atau purnama dan sedang melintasi bidang orbit Bumi, jadi menepatkan lima gerhana
+  sekaligus sangat sulit dipalsukan dengan tabel koefisien yang tampak masuk akal tetapi salah.
+</p>
+
+<h2>Apa yang bukan</h2>
+<p>
+  Pembacaan kompas tidak akan pernah lebih baik daripada magnetometer di ponsel Anda, dan itu sensor
+  kecil yang mudah dikacaukan pintu mobil, tutup laptop, atau casing magnetik. Matahari terbit dan
+  terbenam mengandaikan ufuk datar pada ketinggian Anda, jadi bukit atau deretan gedung akan
+  menggeser apa yang benar-benar terlihat beberapa menit. Dan tidak satu pun dari ini dibuat untuk
+  keadaan yang salah arahnya berbahaya — di laut, di gunung, atau di mana pun Anda biasanya membawa
+  alat sungguhan.
+</p>
+<p>
+  Selebihnya: tanpa akun, tanpa aplikasi untuk dipasang, tanpa biaya. Kalau ada yang tampak keliru di
+  sini,{' '}
+  <a href={localePath(lang, 'contact')}>beri tahu saya</a> — alat seperti ini hanya berguna kalau
+  angkanya bisa dipercaya.
+</p>

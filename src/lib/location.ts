@@ -46,8 +46,22 @@ const MAX_RECENTS = 5;
 
 /* ------------------------------------------------------------ formatting */
 
-export const formatCoords = (lat: number, lon: number): string =>
-  `${Math.abs(lat).toFixed(4)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(4)}°${lon >= 0 ? 'E' : 'W'}`;
+/**
+ * Hemisphere letters, from the page's dictionary.
+ *
+ * These are the initials of the direction words, so they are language and not
+ * notation: a Spanish page writes O for oeste where English writes W, and an
+ * Indonesian one writes U/S/T/B throughout.
+ */
+export interface Hemispheres {
+  north: string;
+  south: string;
+  east: string;
+  west: string;
+}
+
+export const formatCoords = (lat: number, lon: number, h: Hemispheres): string =>
+  `${Math.abs(lat).toFixed(4)}°${lat >= 0 ? h.north : h.south}, ${Math.abs(lon).toFixed(4)}°${lon >= 0 ? h.east : h.west}`;
 
 const isFiniteIn = (v: number, limit: number): boolean => Number.isFinite(v) && Math.abs(v) <= limit;
 
@@ -79,7 +93,7 @@ export const isValidPlace = (p: Partial<Place> | null): p is Place =>
  * Shareable state. A URL that carries the place means a link to "sunset in
  * Reykjavík" opens showing Reykjavík, which is the whole point of sharing one.
  */
-export function placeFromUrl(search: string = location.search): Place | null {
+export function placeFromUrl(hemi: Hemispheres, search: string = location.search): Place | null {
   const q = new URLSearchParams(search);
   // Number(null) and Number('') are both 0, and 0 is a legitimate latitude —
   // so a bare /sun-position would otherwise resolve to Null Island instead of
@@ -93,7 +107,7 @@ export function placeFromUrl(search: string = location.search): Place | null {
   const place: Place = {
     lat,
     lon,
-    name: q.get('name') || formatCoords(lat, lon),
+    name: q.get('name') || formatCoords(lat, lon, hemi),
     timezone: known ? tz : deviceTimeZone(),
     elevation: cleanElevation(Number(q.get('elev'))),
     // A link that carried no usable zone falls back to the reader's own, which
@@ -181,11 +195,23 @@ function labelFor(hit: GeocodeHit): string {
   return parts.join(', ');
 }
 
-export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
+/**
+ * `language` is the page's, not English.
+ *
+ * Open-Meteo returns localized place names, so a French page asking for
+ * "Allemagne" gets French labels back — "Munich, Bavière, Allemagne" rather
+ * than "Munich, Bavaria, Germany". Without it a translated page would fill its
+ * one user-visible piece of fetched data with English.
+ */
+export async function searchPlaces(
+  query: string,
+  language: string,
+  signal?: AbortSignal,
+): Promise<Place[]> {
   const q = query.trim();
   if (q.length < 2) return [];
 
-  const url = `${GEOCODE}?name=${encodeURIComponent(q)}&count=6&language=en&format=json`;
+  const url = `${GEOCODE}?name=${encodeURIComponent(q)}&count=6&language=${encodeURIComponent(language)}&format=json`;
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`Geocoding failed (${res.status})`);
 
@@ -236,11 +262,16 @@ async function lookupElevation(lat: number, lon: number): Promise<number> {
  * a coordinate pasted from the other side of the world. The UI shows the zone
  * it settled on so the discrepancy is visible rather than silent.
  */
-export async function placeFromCoords(lat: number, lon: number, precise = false): Promise<Place> {
+export async function placeFromCoords(
+  lat: number,
+  lon: number,
+  hemi: Hemispheres,
+  precise = false,
+): Promise<Place> {
   return {
     lat,
     lon,
-    name: formatCoords(lat, lon),
+    name: formatCoords(lat, lon, hemi),
     timezone: deviceTimeZone(),
     elevation: cleanElevation(await lookupElevation(lat, lon)),
     precise,
@@ -285,7 +316,7 @@ const EDGE_TIMEOUT_MS = 2000;
  * beside the city-level error already baked into the guess. Picking a real
  * location brings the real elevation with it.
  */
-export async function placeFromEdge(): Promise<Place | null> {
+export async function placeFromEdge(hemi: Hemispheres): Promise<Place | null> {
   // AbortController rather than AbortSignal.timeout(): the latter needs
   // Safari 15.4, and there is no reason to drop the guess on an older browser
   // when the plain controller has been everywhere since 2019.
@@ -307,7 +338,7 @@ export async function placeFromEdge(): Promise<Place | null> {
     return {
       lat,
       lon,
-      name: d.name || formatCoords(lat, lon),
+      name: d.name || formatCoords(lat, lon, hemi),
       timezone: d.timezone,
       elevation: 0,
       approximate: true,
@@ -320,7 +351,7 @@ export async function placeFromEdge(): Promise<Place | null> {
   }
 }
 
-export async function locateDevice(): Promise<Place> {
+export async function locateDevice(hemi: Hemispheres): Promise<Place> {
   if (!('geolocation' in navigator)) throw new Error('This browser has no location support.');
 
   const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
@@ -333,5 +364,5 @@ export async function locateDevice(): Promise<Place> {
 
   // GPS altitude is usually null and, when present, is height above the
   // ellipsoid rather than the terrain. The lookup is the better source.
-  return placeFromCoords(pos.coords.latitude, pos.coords.longitude, true);
+  return placeFromCoords(pos.coords.latitude, pos.coords.longitude, hemi, true);
 }

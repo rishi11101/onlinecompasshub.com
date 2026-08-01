@@ -17,6 +17,9 @@
  * information only.
  */
 
+// The maths returns a phase INDEX; the English names are looked up here just
+// so failures print something a human can read.
+import { messages } from '../src/i18n/en/messages.ts';
 import { DEG, horizontalParallax, meanObliquity, julianCenturies, toHorizontal, toJulianDay } from '../src/lib/celestial.ts';
 import { moonPhasePath } from '../src/lib/dial.ts';
 import {
@@ -174,7 +177,7 @@ console.log('\n4. Illumination matches the point in the cycle\n');
     check(
       Math.abs(p.illumination - expected) < tol,
       label,
-      `illumination ${(p.illumination * 100).toFixed(2)}% vs ${(expected * 100).toFixed(0)}%, named "${p.name}"`,
+      `illumination ${(p.illumination * 100).toFixed(2)}% vs ${(expected * 100).toFixed(0)}%, named "${messages.moon.phases[p.phaseIndex]}"`,
     );
   }
 

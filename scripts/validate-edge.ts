@@ -14,6 +14,14 @@
  */
 
 import { edgePlaceFrom, whereResponse, type EdgeGeo } from '../worker/where.ts';
+import { messages } from '../src/i18n/en/messages.ts';
+
+/**
+ * Hemisphere letters for the coordinate fallback name. English, because these
+ * checks are about the mapping and not about the language — the point is that
+ * a place without a label still gets a coordinate string rather than nothing.
+ */
+const HEMI = messages.hemisphere;
 
 let failures = 0;
 let checks = 0;
@@ -148,7 +156,7 @@ async function clientChecks(): Promise<void> {
     });
 
   await withFetch(async () => json({ lat: 19.076, lon: 72.877, name: 'Mumbai, IN', timezone: 'Asia/Kolkata' }), async () => {
-    const p = await placeFromEdge();
+    const p = await placeFromEdge(HEMI);
     check(
       p !== null && p.approximate === true && p.name === 'Mumbai, IN' && p.elevation === 0,
       'a good response becomes an approximate place',
@@ -157,33 +165,33 @@ async function clientChecks(): Promise<void> {
   });
 
   await withFetch(async () => json(null, 204), async () => {
-    check((await placeFromEdge()) === null, 'a 204 (edge had no geo) yields null', 'falls through to the prompt');
+    check((await placeFromEdge(HEMI)) === null, 'a 204 (edge had no geo) yields null', 'falls through to the prompt');
   });
 
   await withFetch(async () => new Response('not found', { status: 404 }), async () => {
-    check((await placeFromEdge()) === null, 'a 404 (Worker not deployed) yields null', 'falls through to the prompt');
+    check((await placeFromEdge(HEMI)) === null, 'a 404 (Worker not deployed) yields null', 'falls through to the prompt');
   });
 
   await withFetch(async () => new Response('boom', { status: 500 }), async () => {
-    check((await placeFromEdge()) === null, 'a 500 yields null', 'falls through to the prompt');
+    check((await placeFromEdge(HEMI)) === null, 'a 500 yields null', 'falls through to the prompt');
   });
 
   await withFetch(async () => new Response('<html>nope', { status: 200, headers: { 'content-type': 'application/json' } }), async () => {
-    check((await placeFromEdge()) === null, 'malformed JSON yields null', 'parse error is caught');
+    check((await placeFromEdge(HEMI)) === null, 'malformed JSON yields null', 'parse error is caught');
   });
 
   await withFetch(async () => json({ lat: 999, lon: 0, name: 'X', timezone: 'UTC' }), async () => {
-    check((await placeFromEdge()) === null, 'out-of-range latitude is rejected client-side too', 'never trusts the route blindly');
+    check((await placeFromEdge(HEMI)) === null, 'out-of-range latitude is rejected client-side too', 'never trusts the route blindly');
   });
 
   await withFetch(async () => json({ lat: 10, lon: 10, name: 'X', timezone: 'Not/AZone' }), async () => {
-    check((await placeFromEdge()) === null, 'an unknown IANA zone is rejected', 'validated with Intl, not assumed');
+    check((await placeFromEdge(HEMI)) === null, 'an unknown IANA zone is rejected', 'validated with Intl, not assumed');
   });
 
   await withFetch(async () => {
     throw new TypeError('network down');
   }, async () => {
-    check((await placeFromEdge()) === null, 'a rejected fetch yields null', 'offline is handled');
+    check((await placeFromEdge(HEMI)) === null, 'a rejected fetch yields null', 'offline is handled');
   });
 
   // The one this was added for: a route that accepts and never answers.
@@ -194,7 +202,7 @@ async function clientChecks(): Promise<void> {
       }),
     async () => {
       const began = Date.now();
-      const p = await placeFromEdge();
+      const p = await placeFromEdge(HEMI);
       const waited = Date.now() - began;
       check(
         p === null && waited < 3000,

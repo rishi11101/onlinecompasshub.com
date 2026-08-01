@@ -75,28 +75,25 @@ export interface CardinalPoint {
   y: number;
 }
 
-const CARDINALS = [
-  { label: 'N', deg: 0 },
-  { label: 'NE', deg: 45 },
-  { label: 'E', deg: 90 },
-  { label: 'SE', deg: 135 },
-  { label: 'S', deg: 180 },
-  { label: 'SW', deg: 225 },
-  { label: 'W', deg: 270 },
-  { label: 'NW', deg: 315 },
-] as const;
-
 /**
  * Cardinal glyph positions. r=62 keeps them clear of the pointer at r=74.
  *
- * The compass shows four: it has a large degree readout in the middle, so
- * intercardinals would be clutter. The sun and moon pages show eight, because
- * there the whole task is reading a direction off the ring and NW is the
- * difference between placing 287° instantly and having to estimate it.
+ * The compass passes four labels: it has a large degree readout in the middle,
+ * so intercardinals would be clutter. The sun and moon pages pass eight,
+ * because there the whole task is reading a direction off the ring and NW is
+ * the difference between placing 287° instantly and having to estimate it.
+ *
+ * Bearings are derived from the array's LENGTH and the labels' order — index 0
+ * is north and they run clockwise — rather than stored beside each glyph. That
+ * is what lets a language supply its own alphabet: Indonesian's U/T/S/B and
+ * German's N/O/S/W drop in without anything here knowing what the letters mean.
  */
-export function cardinalPoints(radius = 62, points: 4 | 8 = 4): CardinalPoint[] {
-  const step = points === 4 ? 90 : 45;
-  return CARDINALS.filter((c) => c.deg % step === 0).map((c) => ({ ...c, ...polar(c.deg, radius) }));
+export function cardinalPoints(labels: readonly string[], radius = 62): CardinalPoint[] {
+  const step = 360 / labels.length;
+  return labels.map((label, i) => {
+    const deg = i * step;
+    return { label, deg, ...polar(deg, radius) };
+  });
 }
 
 /* ------------------------------------------------------------ sky marker */

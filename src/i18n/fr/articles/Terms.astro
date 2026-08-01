@@ -1,0 +1,77 @@
+---
+/**
+ * French terms page.
+ *
+ * Like Privacy, translated closely rather than rewritten. The liability and
+ * "do not rely on this" sections are the point of the page, and a smoother
+ * French version that hedged them would defeat it.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Utilisation du site</h2>
+<p>
+  Compass Hub est gratuit, ne demande aucun compte, et vous êtes libre d’utiliser les mesures pour
+  ce que vous voulez, à titre personnel ou commercial. Il n’y a rien à accepter au-delà de ce qui
+  figure sur cette page. Merci de ne pas marteler les outils de requêtes automatisées : le géocodage
+  dont ils dépendent est un service gratuit, et en abuser le gâche pour tout le monde.
+</p>
+
+<h2>La précision, et ses limites</h2>
+<p>
+  Beaucoup d’efforts vont à ce que ces chiffres soient justes, et ils sont vérifiés contre des tables
+  publiées et des identités physiques avant toute mise en ligne. Ce n’est pas la même chose qu’une
+  garantie.
+</p>
+<p>
+  La boussole est limitée par le magnétomètre de votre appareil, un petit capteur qui dérive, qui a
+  besoin d’être calibré, et que du métal, des aimants ou du courant électrique à proximité peuvent
+  écarter nettement. Ce n’est pas le logiciel qui décide de la précision de votre cap. Les heures du
+  soleil et de la lune supposent un horizon plat à votre altitude : collines, bâtiments et arbres
+  décaleront donc ce que vous voyez réellement. Les lieux issus de la recherche ne valent que ce que
+  vaut le géocodage derrière eux, et les coordonnées collées utilisent le fuseau horaire de votre
+  appareil, parce que rien ici ne peut résoudre un point du globe en fuseau horaire. Le lieu qui
+  vous est proposé à l’arrivée, avant que vous en choisissiez un, est une estimation grossière tirée
+  de votre connexion — la bonne ville au mieux, et tout autre chose derrière un VPN. Il porte la
+  mention « Approximative » partout où il apparaît, et choisir un lieu le remplace.
+</p>
+
+<h2>Ne vous y fiez pas seul là où cela compte</h2>
+<p>
+  Ceci est un outil de navigateur tournant sur du matériel grand public. Il n’est pas homologué pour
+  la navigation et n’est pas conçu pour qu’on en dépende. Si vous êtes en mer, en montagne, en vol,
+  au travail, ou partout ailleurs où un mauvais cap ou une mauvaise heure de coucher pourrait mettre
+  quelqu’un en danger, emportez du matériel adapté et ne traitez ce qui est ici que comme un avis
+  approximatif de second ordre. Je ne peux pas être tenu responsable de ce qui arriverait si vous
+  faisiez autrement.
+</p>
+
+<h2>En l’état, et sans responsabilité</h2>
+<p>
+  Le site est fourni en l’état et selon disponibilité, sans garantie d’aucune sorte, expresse ou
+  implicite, y compris toute garantie implicite d’exactitude, d’adéquation à un usage particulier ou
+  de disponibilité ininterrompue. Dans toute la mesure permise par la loi, je ne suis pas
+  responsable des pertes, blessures ou dommages découlant de l’utilisation du site ou de
+  l’impossibilité de l’utiliser.
+</p>
+
+<h2>Ce qui échappe à mon contrôle</h2>
+<p>
+  La recherche de villes et les altitudes viennent d’Open-Meteo, un service tiers avec ses propres
+  conditions. S’il change, ralentit ou disparaît, des parties des pages du soleil et de la lune
+  cesseront de fonctionner, et ce n’est pas quelque chose que je peux promettre.
+</p>
+
+<h2>Modifications</h2>
+<p>
+  Les outils évoluent, et ces conditions aussi de temps à autre — la date en haut indique quand pour
+  la dernière fois. Continuer à utiliser le site après cela vaut acceptation de la version en
+  vigueur. Si quelque chose ici n’est pas clair,{' '}
+  <a href={localePath(lang, 'contact')}>posez la question</a>.
+</p>

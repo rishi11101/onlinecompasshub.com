@@ -1,0 +1,111 @@
+---
+/**
+ * Turkish compass article.
+ *
+ * Turkey's declination is the most quotable of any locale here: substantial
+ * enough to matter and near-identical from one end of the country to the
+ * other, so "about six degrees east" is a rule a reader can genuinely carry.
+ * All figures computed with this site's own WMM data.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Bu online pusula nedir</h2>
+<p>
+  Bu, tarayıcının içinde çalışan gerçek bir pusula. Sayfayı açın, telefonunuz sorduğunda hareket
+  sensörüne erişim izni verin, kadran sizi izlemeye başlasın. Telefonunuzda hazır gelen pusula ve
+  harita uygulamalarını çalıştıran manyetometrenin aynısını okuyor — kurulacak bir şey yok, açılacak
+  hesap yok, ve yön bir yere gönderilmek yerine cihazın kendi içinde hesaplanıyor.
+</p>
+
+<h3>Kadranı okumak</h3>
+<p>
+  Büyük sayı, kuzeyden saat yönünde sayılan derece cinsinden yönünüzdür: 90° doğu, 180° güney, 270°
+  batı. Onun üstünde pusula yönü durur — K, KD, D, GD, G, GB, B, KB ve aralarındaki on altı bölüm —
+  çünkü “Batı-kuzeybatı” hemen harekete geçebileceğiniz bir şeydir, 287° ise yerine oturtmak için bir
+  saniye ister.
+</p>
+<p>
+  Kadranın tepesindeki küçük koyu üçgen hiç kımıldamaz. O, nişan işaretidir ve gösterdiği yer
+  telefonunuzun üst kenarının baktığı yöndür. Bir yönü takip etmek için, istediğiniz sayı onun tam
+  altına gelene kadar olduğunuz yerde dönün.
+</p>
+
+<h3>Türkiye’de manyetik kuzey ile gerçek kuzey arasında yaklaşık altı derece var</h3>
+<p>
+  Kuzeyi bulmak için online pusula açan hemen herkes gerçek kuzeyi, yani haritadaki kuzeyi kastediyor.
+  İbre ise başka bir yeri gösterir: manyetik kutbu. İkisi arasındaki fark manyetik sapmadır ve
+  nerede durduğunuza bağlıdır.
+</p>
+<p>
+  Türkiye bu konuda alışılmadık biçimde tutarlı. İzmir ve Antalya’da yaklaşık 5,5°, İstanbul’da 6,1°,
+  Ankara’da 6,2°, Erzurum’da 6,4°, Trabzon’da 6,7° — hepsi doğu yönünde. Ülkenin bir ucundan diğerine
+  fark bir dereceyi ancak buluyor, dolayısıyla “yaklaşık altı derece doğuya” diye akılda tutulabilecek
+  bir kural burada gerçekten işe yarıyor. Japonya’da bu yayılım dört derece, Fransızca konuşulan
+  coğrafyada on beş.
+</p>
+<p>
+  Altı derece küçük görünebilir. Bir kilometrelik yürüyüşte yaklaşık 105 metrelik bir kayma demektir
+  — bir patika ayrımını veya bir sığınağı ıskalamaya yeter.
+</p>
+<p>
+  Gerçek düğmesine dokunduğunuzda düzeltme anında uygulanır ve çoğu zaman konumunuz sorulmaz: sapma
+  her elli kilometrede yalnızca onda bir derece kadar değişir, bağlantınızın zaten taşıdığı yaklaşık
+  konum gerekenden çok daha hassastır. Kullanılan sapma değeri hemen altta yazar; aradığınız yalnızca
+  o sayıysa bu sayfa manyetik sapma sorgusu olarak da iş görür. Model verileri ancak istediğinizde
+  indirilir, modu hiç değiştirmeyen kimse onları yüklenmez.
+</p>
+
+<h3>Neden tek başına GPS hangi yöne baktığınızı bilmez</h3>
+<p>
+  Bu yeterince sık yanlış anlaşılıyor, o yüzden açıkça söylemek gerek. GPS size bir konum verir ve bir
+  konumun içinde yön diye bir şey yoktur. Harita uygulamaları yönünüzü biliyor gibi görünür, çünkü
+  onu ardışık konumlardan çıkarırlar — bu siz yürürken işler ve durduğunuz anda çöker.
+</p>
+<p>
+  Manyetometre Dünya’nın manyetik alanını doğrudan ölçer; bu yüzden dururken de, kapalı mekânda da,
+  hiç sinyal yokken de size bir yön verir. GPS yönü ile pusula arasındaki asıl fark budur ve bu
+  sayfanın asıl işi için konumunuzu değil hareket sensörünü istemesinin sebebi de budur.
+</p>
+
+<h3>Elde düz tutmak ya da kaldırmak</h3>
+<p>
+  İnternetteki pusulaların çoğu yalnızca telefonun dikey eksen etrafında ne kadar döndüğünü okur.
+  Telefon avuç içinde düz dururken bu sorunsuzdur ve ekranı yüzünüze doğru kaldırdığınız anda sessizce
+  çalışmayı bırakır — oysa uzaktaki bir noktayı nişanlamak için telefon tam da öyle tutulur.
+</p>
+<p>
+  Bu pusula aynı anda iki yönü izler: telefonun üst kenarının gösterdiği yön ve arka kameranın baktığı
+  yön. O an yatayı hangisi daha sağlam tutuyorsa ona yaslanır ve siz eğdikçe ikisi arasında yumuşakça
+  geçiş yapar, böylece tutuşunuzu değiştirdiğinizde ibre sıçramaz. Harita üstünde düz dururken de,
+  uzaktaki bir minareye doğru kaldırılmışken de ölçüm aynı anlama gelir.
+</p>
+
+<h3>Güvenilir bir ölçüm için</h3>
+<p>
+  Manyetometreler kayar ve kolayca yanıltılır. İbre takılıyorsa ya da yön belirgin biçimde yanlışsa,
+  telefonu birkaç kez yavaşça 8 çizerek hareket ettirin. Ekrandaki rehber yeterli açıyı kapsadıkça
+  dolar, böylece tahmin etmek yerine ne zaman yeteceğini görürsünüz.
+</p>
+<p>
+  Sonra çevrenize bakın. Araç torpidoları, dizüstü kapakları, hoparlörler, mıknatıslı kılıf ve
+  tutucular, çelik korkuluklar, radyatörler ve betonarme döşemeler ibreyi çeker. Birkaç metre açıklığa
+  çıkıp ölçümü yineleyin.
+</p>
+
+<h3>Dizüstü veya masaüstü bilgisayarda</h3>
+<p>
+  Masaüstü bilgisayarlarda ve neredeyse tüm dizüstülerde manyetometre yoktur, dolayısıyla pusulanın
+  okuyacağı bir şey de yoktur. Canlıymış gibi görünen ama olmayan bir ibreyi oynatmak yerine,
+  bilgisayardaki kadran demo olarak etiketlenir ve bunu açıkça söyler. Orada Pusulayı etkinleştir
+  düğmesine dokunmak bir QR kod çıkarır; bu, buradan devam edip telefonda gerçek bir pusula açmanın en
+  hızlı yoludur. Masa başında kalmayı yeğliyorsanız,{' '}
+  <a href={localePath(lang, 'sun')}>güneşin konumu</a> yine de size bir yön verir: konumu girin, güneşin
+  nerede olduğunu hesaplasın — açık havada yönünüzü bulmanız için bu yeter.
+</p>

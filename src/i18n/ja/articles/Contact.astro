@@ -1,0 +1,44 @@
+---
+/**
+ * Japanese contact page. No `<style>` block — see the note in `i18n/articles.ts`.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+/** One address, every language. */
+const email = 'contact@onlinecompasshub.com';
+---
+
+<p class="oc-contact-card">
+  <a href={`mailto:${email}`}>{email}</a>
+</p>
+
+<h2>おかしなところがあったら</h2>
+<p>
+  これがいちばん受け取りたい連絡です。この種の道具は数字を信用できてはじめて意味があるので、おかしく見えた表示は褒め言葉より価値があります。やりとりを1往復減らすために、次の内容を添えていただけると大変助かります。
+</p>
+<ul>
+  <li>どのページか（コンパス、太陽、月）。</li>
+  <li>
+    見ていた場所と日付。太陽と月のページはどちらもアドレスバーに入るので、URLを貼っていただければ一度で伝わります。
+  </li>
+  <li>期待していた値と、実際に出た値。</li>
+  <li>コンパスの件であれば、お使いの端末とブラウザ。方角はハードウェアに大きく左右されます。</li>
+</ul>
+<p>
+  これがあれば、ご覧になったとおりの表示をこちらで再現できることがほとんどで、それが作業の大半です。なければ推測になります。
+</p>
+
+<h2>そのほか</h2>
+<p>
+  ご提案、あったらいいのにと思い続けている機能、こちらが考えていなかった使い方、計算方法についての疑問。どれも歓迎です。データについてのご質問なら{' '}
+  <a href={localePath(lang, 'privacy')}>プライバシーのページ</a>でおおむね説明していますが、書かれていなければ遠慮なくお尋ねください。
+</p>
+<p>
+  1人で運営している小さなサイトなので、返信はすぐには届きません。ただ、すべて読んでいます。
+</p>

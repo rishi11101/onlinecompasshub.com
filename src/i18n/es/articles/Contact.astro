@@ -1,0 +1,54 @@
+---
+/**
+ * Spanish contact page. No `<style>` block — see the note in `i18n/articles.ts`.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+/** One address, every language. */
+const email = 'contact@onlinecompasshub.com';
+---
+
+<p class="oc-contact-card">
+  <a href={`mailto:${email}`}>{email}</a>
+</p>
+
+<h2>Si algo parece estar mal</h2>
+<p>
+  Este es el mensaje que más me interesa recibir. Una herramienta como esta solo vale la pena si
+  puedes fiarte de los números, así que una lectura que parezca rara vale más para mí que un
+  cumplido. Para ahorrar un intercambio de correos, ayuda muchísimo que incluyas:
+</p>
+<ul>
+  <li>Qué página: brújula, sol o luna.</li>
+  <li>
+    La ubicación y la fecha que estabas consultando. Las páginas del sol y de la luna ponen ambas
+    en la barra de direcciones, así que pegar la URL lo captura todo de una vez.
+  </li>
+  <li>Qué esperabas y qué obtuviste.</li>
+  <li>
+    Tu dispositivo y tu navegador, si se trata de la brújula: los rumbos dependen muchísimo del
+    hardware.
+  </li>
+</ul>
+<p>
+  Con eso normalmente puedo reproducir la lectura exacta que viste, que es la mayor parte del
+  trabajo. Sin ello voy adivinando.
+</p>
+
+<h2>Cualquier otra cosa</h2>
+<p>
+  Sugerencias, una función que echas de menos, un uso en el que no había pensado o una duda sobre
+  cómo se calcula algo: todo es bienvenido. Si preguntas por los datos, la{' '}
+  <a href={localePath(lang, 'privacy')}>página de privacidad</a> probablemente lo cubra, pero
+  pregunta igualmente si no es así.
+</p>
+<p>
+  Es un sitio pequeño llevado por una sola persona, así que las respuestas no son inmediatas. Todo
+  se lee.
+</p>

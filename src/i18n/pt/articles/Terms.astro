@@ -1,0 +1,76 @@
+---
+/**
+ * Portuguese terms page.
+ *
+ * Like Privacy, translated closely rather than rewritten. The liability and
+ * "do not rely on this" sections are the point of the page, and a warmer
+ * Portuguese version that softened them would defeat it.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Uso do site</h2>
+<p>
+  O Compass Hub é gratuito, não precisa de conta, e você pode usar as leituras para o que quiser,
+  pessoal ou comercial. Não há nada a aceitar além do que está nesta página. Só não castigue as
+  ferramentas com requisições automatizadas: a geocodificação de que elas dependem é um serviço
+  gratuito, e abusar dele estraga para todo mundo.
+</p>
+
+<h2>A precisão e os limites dela</h2>
+<p>
+  Muito esforço é colocado em que estes números estejam certos, e eles são conferidos contra tabelas
+  publicadas e identidades físicas antes de qualquer coisa ir ao ar. Isso não é o mesmo que uma
+  garantia.
+</p>
+<p>
+  A bússola é limitada pelo magnetômetro do seu aparelho, que é um sensor pequeno que se desvia,
+  precisa de calibração e pode ser puxado bem para longe por metal, ímãs ou corrente elétrica por
+  perto. Não é o software que decide a precisão do seu rumo. Os horários do sol e da lua supõem um
+  horizonte plano na sua altitude, então morros, prédios e árvores vão deslocar o que você realmente
+  vê. Os locais que vêm de uma busca são tão bons quanto a geocodificação por trás deles, e
+  coordenadas coladas usam o fuso do seu aparelho porque nada aqui consegue resolver um ponto do
+  globo para um fuso horário. A localização que aparece na chegada, antes de você escolher uma, é
+  uma estimativa aproximada da sua conexão: a cidade certa na melhor das hipóteses, e um lugar
+  completamente diferente atrás de uma VPN. Ela vem rotulada como «Aproximada» onde quer que
+  apareça, e escolher um lugar a substitui.
+</p>
+
+<h2>Não dependa só disto onde importa</h2>
+<p>
+  Isto é uma ferramenta de navegador rodando em hardware de consumo. Não é homologada para navegação
+  e não foi feita para se depender dela. Se você estiver no mar, na montanha, voando, trabalhando ou
+  em qualquer outro lugar em que um rumo errado ou um horário de pôr do sol errado possam colocar
+  alguém em risco, leve equipamento adequado e trate qualquer coisa daqui como uma segunda opinião
+  aproximada, no máximo. Não posso me responsabilizar pelo que acontecer se você fizer diferente.
+</p>
+
+<h2>Como está, e sem responsabilidade</h2>
+<p>
+  O site é oferecido como está e conforme a disponibilidade, sem garantias de nenhum tipo, expressas
+  ou implícitas, incluindo qualquer garantia implícita de exatidão, adequação a uma finalidade
+  específica ou disponibilidade ininterrupta. Na máxima medida permitida pela lei, não sou
+  responsável por qualquer perda, dano ou lesão decorrente do uso do site ou da impossibilidade de
+  usá-lo.
+</p>
+
+<h2>Coisas fora do meu controle</h2>
+<p>
+  A busca de cidades e as consultas de altitude vêm da Open-Meteo, um serviço de terceiros com
+  termos próprios. Se ele mudar, ficar lento ou desaparecer, partes das páginas do sol e da lua
+  deixam de funcionar, e isso não é algo que eu consiga prometer.
+</p>
+
+<h2>Mudanças</h2>
+<p>
+  As ferramentas são atualizadas e, de vez em quando, estes termos também: a data no topo diz quando
+  isso aconteceu pela última vez. Continuar usando o site depois disso é a forma de aceitar a versão
+  vigente. Se alguma coisa aqui não estiver clara,{' '}
+  <a href={localePath(lang, 'contact')}>pergunte</a>.
+</p>

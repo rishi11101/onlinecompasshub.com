@@ -1,0 +1,81 @@
+---
+/**
+ * Spanish about page. The "96 checks" figure is the sun and moon suites
+ * together (58 + 38), which is what "the maths" means here — the edge-location
+ * suite is data mapping, not astronomy.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Por qué la hice</h2>
+<p>
+  Me puse a buscar una brújula que funcionara en el navegador y encontré muchas. Casi todas
+  compartían el mismo fallo. Leen un único número que les pasa el navegador —cuánto se ha girado el
+  teléfono sobre la vertical— y lo convierten en un rumbo. Funciona de maravilla mientras el
+  teléfono descansa plano en la palma de la mano. Deja de funcionar en el momento en que lo levantas
+  para apuntar a algo al otro lado de un campo, que es más o menos la única situación en la que
+  alguien echa mano de una brújula.
+</p>
+<p>
+  Varias llamaban además «norte» al norte magnético. En España eso es una mentira pequeña. En Buenos
+  Aires pasa de diez grados, que sobre un par de cientos de metros te deja en otro sitio.
+</p>
+<p>
+  Las páginas del sol y de la luna nacieron del mismo picor. Las horas de amanecer que hay por la
+  web suelen estar bien. Las de salida de la luna a menudo no, porque la luna está lo bastante cerca
+  —unos sesenta radios terrestres— como para que el punto de la superficie en el que estés desplace
+  su posición aparente hasta un grado. Si omites esa corrección, como hacen muchas
+  implementaciones rápidas, tu salida de la luna se va varios minutos.
+</p>
+
+<h2>Qué es realmente distinto</h2>
+<p>
+  La brújula sigue dos direcciones a la vez: hacia dónde apunta el borde superior del teléfono y
+  hacia dónde apunta la cámara trasera. Se apoya en la que en ese momento tenga mejor agarre sobre
+  la horizontal y funde entre ambas a medida que inclinas, de forma que levantar el teléfono no
+  corrompe la lectura y la aguja no salta cuando cambias de postura. El norte geográfico se corrige
+  con el Modelo Magnético Mundial para tus coordenadas reales, no con un desfase fijo.
+</p>
+<p>
+  Las páginas del sol y de la luna usan las formulaciones de referencia estándar y no las versiones
+  abreviadas. El amanecer se resuelve contra un umbral que ya contiene la refracción de la atmósfera
+  y el propio ancho del sol, que es por lo que las horas cuadran con las tablas publicadas. La luna
+  recibe la corrección topocéntrica de arriba, más un tamaño aparente que cambia a lo largo del mes,
+  porque la salida y la puesta se miden contra el borde superior del disco y no contra su centro.
+  Cada hora pertenece al lugar que estás mirando y no a tu propio reloj.
+</p>
+
+<h2>Cómo lo compruebo</h2>
+<p>
+  Nada de eso vale mucho si nadie lo prueba, así que las matemáticas pasan por una batería de 96
+  comprobaciones antes de que se publique nada. Algunas son identidades que deben cumplirse en
+  cualquier implementación correcta: la altura del sol al cruzar tu meridiano es exactamente 90°
+  menos la diferencia entre tu latitud y su declinación, y si hay un signo mal en cualquier parte
+  eso se rompe de inmediato. Otras son horas de amanecer y atardecer publicadas por el Observatorio
+  Naval de Estados Unidos. Mis favoritas son los eclipses: un eclipse solo ocurre cuando la luna
+  está simultáneamente en fase nueva o llena y cruzando el plano de la órbita terrestre, así que
+  acertar cinco de ellos a la vez es dificilísimo de fingir con una tabla de coeficientes que
+  parezca plausible pero esté mal.
+</p>
+
+<h2>Qué no es</h2>
+<p>
+  Una lectura de brújula nunca es mejor que el magnetómetro de tu teléfono, y ese es un sensor
+  pequeño al que confunden con facilidad la puerta de un coche, la tapa de un portátil o una funda
+  magnética. El amanecer y el atardecer suponen un horizonte plano a tu altitud, así que una colina
+  o una fila de edificios moverá unos minutos lo que realmente ves. Y nada de esto está pensado para
+  situaciones en las que equivocarse sea peligroso: en el mar, en la montaña o en cualquier sitio
+  donde de otro modo llevarías un instrumento de verdad.
+</p>
+<p>
+  Más allá de eso: sin cuentas, sin aplicaciones que instalar y sin nada que pagar. Si algo de aquí
+  te parece incorrecto,{' '}
+  <a href={localePath(lang, 'contact')}>dímelo</a> — una herramienta como esta solo vale la pena si
+  puedes fiarte de los números.
+</p>

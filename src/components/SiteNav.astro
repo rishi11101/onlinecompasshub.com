@@ -6,48 +6,78 @@
  * instrument in the remaining height, and a floating bar would either overlap
  * the dial on a short window or need a matching spacer anyway.
  */
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { type Locale, type PageId, localePath } from '../i18n/config.ts';
+import { getDictionary } from '../i18n/index.ts';
+
 interface Props {
+  lang: Locale;
+  /** Which page this is, for the language links. */
+  page: PageId;
   /** Omitted on the about/legal pages, where none of the three is current. */
-  current?: 'compass' | 'sun' | 'moon';
+  current?: PageId;
 }
 
-const { current } = Astro.props;
+const { lang, page, current } = Astro.props;
+
+const ui = getDictionary(lang).ui.common;
 
 const tools = [
-  { href: '/', label: 'Compass', key: 'compass' },
-  { href: '/sun-position/', label: 'Sun', key: 'sun' },
-  { href: '/moon-position/', label: 'Moon', key: 'moon' },
-] as const;
+  { page: 'home', label: ui.nav.compass },
+  { page: 'sun', label: ui.nav.sun },
+  { page: 'moon', label: ui.nav.moon },
+] as const satisfies readonly { page: PageId; label: string }[];
 ---
 
+{/*
+  Three groups: brand, tools, language.
+
+  `1fr auto 1fr` rather than `grid-cols-3` or `justify-between`. The middle
+  column takes its natural width and the two 1fr columns share what is left, so
+  the tools sit dead centre no matter how much wider the brand is than the
+  language control. Equal thirds would have squeezed the tools at 360px, where
+  they need more room than a third; `justify-between` would have centred them
+  only by accident, and only in English.
+*/}
 <nav
-  class="gutter relative z-20 mx-auto flex h-12 w-full max-w-[640px] shrink-0 items-center justify-between"
-  aria-label="Tools"
+  class="gutter relative z-20 mx-auto grid h-12 w-full max-w-[1180px] shrink-0 grid-cols-[1fr_auto_1fr] items-center"
+  aria-label={ui.toolsNavLabel}
 >
   <a
-    href="/"
-    class="flex items-center gap-2 rounded-[10px] transition-opacity duration-150 hover:opacity-75"
+    href={localePath(lang, 'home')}
+    class="flex items-center gap-2 justify-self-start rounded-[10px] transition-opacity duration-150 hover:opacity-75"
   >
     <span class="logo-ring [--ring:22px]" aria-hidden="true">
       <span class="logo-needle"></span>
     </span>
+    {/* The wordmark is the first thing to go after the language name. Three
+        groups do not fit a phone in any language — the tool row alone is 225px
+        in Vietnamese — and the ring still reads as the brand and still links
+        home. Breakpoints were set by measuring all ten locales at 320, 360,
+        480 and 576px, not by eye: 32rem is where Vietnamese stops fitting with
+        the wordmark shown. */}
     <span
       translate="no"
-      class="font-display text-[14.5px] font-extrabold tracking-[-0.01em] text-ink">Compass Hub</span
+      class="font-display text-[14.5px] font-extrabold tracking-[-0.01em] text-ink max-[32rem]:hidden"
+      >{ui.brand}</span
     >
   </a>
 
-  <div class="flex items-center gap-0.5">
+  <div class="flex items-center gap-0.5 justify-self-center">
     {
       tools.map((tool) => (
         <a
-          href={tool.href}
-          aria-current={tool.key === current ? 'page' : undefined}
-          class="rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-ink-3 transition-colors duration-150 hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:text-ink"
+          href={localePath(lang, tool.page)}
+          aria-current={tool.page === current ? 'page' : undefined}
+          class="whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-ink-3 transition-colors duration-150 hover:text-ink max-[32rem]:px-2 max-[24rem]:px-1.5 max-[24rem]:text-[12px] aria-[current=page]:bg-surface aria-[current=page]:text-ink"
         >
           {tool.label}
         </a>
       ))
     }
+  </div>
+
+  <div class="justify-self-end">
+    <LanguageSwitcher lang={lang} page={page} label={ui.languageLabel} />
   </div>
 </nav>

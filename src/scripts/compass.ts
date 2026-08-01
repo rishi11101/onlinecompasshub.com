@@ -7,6 +7,9 @@ import {
   headingFromEuler,
   norm360,
 } from '../lib/heading.ts';
+import { bundle, num, t } from './i18n-runtime.ts';
+// Type-only, so nothing from the dictionary registry reaches this bundle.
+import type { CompassBundle } from '../i18n/bundle.ts';
 
 type Status = 'preview' | 'need-permission' | 'waiting' | 'live' | 'blocked' | 'unsupported';
 type Mode = 'magnetic' | 'true';
@@ -28,21 +31,6 @@ type PermissionCapable = {
 };
 
 type PermissionCapableDOE = typeof DeviceOrientationEvent & PermissionCapable;
-
-// Deliberately sparse. The strip only speaks when it has something the
-// interface cannot already show: the green CTA covers `need-permission`,
-// and a needle that tracks your movement covers `waiting`.
-// The demo line must stay short enough to hold ONE line at 360px. It appears
-// automatically 3s after load, with no user input, so a wrap would grow the
-// strip and shift the whole (vertically centred) card — a pure CLS penalty.
-// The longer messages below are all reached by tapping something, and
-// user-initiated shifts don't count against it.
-const INFO: Partial<Record<Status, string>> = {
-  preview: 'Demo reading — no compass sensor.',
-  unsupported: 'Demo reading — no compass sensor.',
-  blocked: 'Motion access is blocked. Allow it for this site in your browser settings, then tap Enable Compass.',
-  live: 'Live',
-};
 
 const el = <T extends HTMLElement | SVGElement>(id: string): T =>
   document.getElementById(id) as unknown as T;
@@ -67,7 +55,50 @@ function init(): void {
   const modalLoc = el<HTMLElement>('oc-modal-loc');
   const copyBtn = el<HTMLButtonElement>('oc-copy');
 
+  /**
+   * Bail out BEFORE touching the string bundle. This guard has to stay above
+   * everything that reads it.
+   *
+   * Rollup packs the shared library code into the same chunk as this script,
+   * and `lib/location.ts` pulls that chunk in — so this module is EVALUATED on
+   * the sun and moon pages as well, where none of these elements exist. Those
+   * pages carry a differently shaped bundle with no `msg` key, so reading it
+   * up here throws during module evaluation, and a module that fails to
+   * evaluate takes every importer down with it: the sun page's own script
+   * never runs and the whole page sits on its placeholder dashes.
+   *
+   * The original monolingual version was safe by accident — it had nothing to
+   * read before this line. Now it has, so the ordering is load-bearing.
+   */
   if (!rose || !degEl) return;
+
+  const {
+    locale: L,
+    msg: M,
+    hemisphere: HEMI,
+    cardinals: CARDINALS,
+    shareUrl: SHARE_URL,
+  } = bundle<CompassBundle>();
+
+  /**
+   * Deliberately sparse. The strip only speaks when it has something the
+   * interface cannot already show: the green CTA covers `need-permission`,
+   * and a needle that tracks your movement covers `waiting`.
+   *
+   * The demo line must stay short enough to hold ONE line at 360px. It appears
+   * automatically 3s after load, with no user input, so a wrap would grow the
+   * strip and shift the whole (vertically centred) card — a pure CLS penalty.
+   * That constraint is on the TRANSLATION as much as the English: a language
+   * that needs more words here has to find shorter ones. The longer messages
+   * below are all reached by tapping something, and user-initiated shifts
+   * don't count against it.
+   */
+  const INFO: Partial<Record<Status, string>> = {
+    preview: M.infoPreview,
+    unsupported: M.infoPreview,
+    blocked: M.infoBlocked,
+    live: M.infoLive,
+  };
 
   const smoother = new AngleSmoother(0.25);
   const rotation = new RotationAccumulator();
@@ -118,7 +149,7 @@ function init(): void {
     const accumulated = rotation.push(shown);
     rose.style.transform = `rotate(${-accumulated}deg)`;
     degEl.textContent = `${Math.round(shown) % 360}°`;
-    cardEl.textContent = cardinalOf(shown);
+    cardEl.textContent = cardinalOf(shown, CARDINALS);
 
     if (status === 'live') trackForStuck(accumulated);
 
@@ -127,7 +158,10 @@ function init(): void {
     const now = performance.now();
     if (srEl && now - lastSrUpdate > 3000) {
       lastSrUpdate = now;
-      srEl.textContent = `${Math.round(shown)} degrees, ${cardinalOf(shown)}`;
+      srEl.textContent = t(M.srHeading, {
+        deg: Math.round(shown),
+        cardinal: cardinalOf(shown, CARDINALS),
+      });
     }
   }
 
@@ -182,7 +216,7 @@ function init(): void {
     const offersEnable = next === 'need-permission' || next === 'blocked' || likelyNoSensor;
     // Don't stomp on a loading label that a click is currently showing.
     if (!cta.dataset.busy) {
-      cta.textContent = liveNow ? 'Recalibrate' : offersEnable ? 'Enable Compass' : 'Calibrate';
+      cta.textContent = liveNow ? M.ctaRecalibrate : offersEnable ? M.ctaEnable : M.ctaCalibrate;
     }
     cta.dataset.variant = liveNow ? 'secondary' : offersEnable ? 'primary' : 'secondary';
 
@@ -192,15 +226,13 @@ function init(): void {
     // live blanks it and the notice below the card does the talking instead.
     // A non-breaking space rather than an empty string keeps the readout the
     // same height, so the degrees do not jump when a sensor comes alive.
-    refEl.textContent = liveNow ? (mode === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH') : ' ';
+    refEl.textContent = liveNow ? (mode === 'true' ? M.refTrue : M.refMagnetic) : ' ';
 
     if (!liveNow) setWakeLock(false);
     else void setWakeLock(true);
 
     refreshInfo();
   }
-
-  /* ---------------------------------------------------------- calibration */
 
   /* ---------------------------------------------------------------- modal */
 
@@ -209,8 +241,8 @@ function init(): void {
     // instead of being a pure rejection.
     if (coordsText) {
       modalLoc.textContent = declText
-        ? `You're at ${coordsText}. Magnetic declination here is ${declShort}.`
-        : `You're at ${coordsText}.`;
+        ? t(M.modalPlaceDeclination, { place: coordsText, decl: declShort })
+        : t(M.modalPlace, { place: coordsText });
       modalLoc.hidden = false;
     } else {
       modalLoc.hidden = true;
@@ -223,8 +255,8 @@ function init(): void {
 
   copyBtn.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText('https://onlinecompasshub.com');
-      copyBtn.textContent = 'Copied';
+      await navigator.clipboard.writeText(SHARE_URL);
+      copyBtn.textContent = M.copied;
     } catch {
       // Clipboard access can be refused. Select the URL so the usual
       // keyboard shortcut still works, whatever platform this is.
@@ -236,9 +268,9 @@ function init(): void {
         sel?.removeAllRanges();
         sel?.addRange(range);
       }
-      copyBtn.textContent = 'Selected';
+      copyBtn.textContent = M.selected;
     }
-    setTimeout(() => (copyBtn.textContent = 'Copy'), 2000);
+    setTimeout(() => (copyBtn.textContent = M.copy), 2000);
   });
 
   /* ---------------------------------------------------------- calibration */
@@ -262,16 +294,15 @@ function init(): void {
     if (pct === shownPct) return; // avoid pointless DOM writes at sensor rate
     shownPct = pct;
     calRing.style.strokeDashoffset = String(RING_LEN * (1 - coverage.progress));
-    calHint.textContent =
-      pct >= 100 ? 'Done — that should do it.' : `Keep going… ${pct}%`;
+    calHint.textContent = pct >= 100 ? M.calHintDone : t(M.calHintProgress, { pct });
   }
 
   function hideCalibration(confirm: boolean): void {
     if (!calibrating) return;
     calibrating = false;
     cal.hidden = true;
-    calHint.textContent = 'Keep it clear of magnets and metal.';
-    if (confirm) setInfo('Compass calibrated.', 2500);
+    calHint.textContent = M.calHint;
+    if (confirm) setInfo(M.calibrated, 2500);
   }
 
   calDone.addEventListener('click', () => {
@@ -442,7 +473,7 @@ function init(): void {
    * with a lone "N", which is worse than the crowding this fixes.
    */
   const fmtCoord = (v: number, pos: string, neg: string): string =>
-    `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`;
+    `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`;
 
   async function ensureLocation(): Promise<boolean> {
     if (coords) return true;
@@ -462,7 +493,7 @@ function init(): void {
     // so a space left all four parts reading as one flat run — the comma binds
     // the pair into a single coordinate and lets the middot separate it from
     // the declination beside it.
-    coordsText = `${fmtCoord(coords.latitude, 'N', 'S')}, ${fmtCoord(coords.longitude, 'E', 'W')}`;
+    coordsText = `${fmtCoord(coords.latitude, HEMI.north, HEMI.south)}, ${fmtCoord(coords.longitude, HEMI.east, HEMI.west)}`;
     coordsBtn.setAttribute('aria-pressed', 'true');
     refreshInfo();
     return true;
@@ -491,7 +522,7 @@ function init(): void {
 
     try {
       const { placeFromEdge } = await import('../lib/location.ts');
-      const guess = await placeFromEdge();
+      const guess = await placeFromEdge(HEMI);
       if (guess) return { lat: guess.lat, lon: guess.lon };
     } catch {
       // `location.ts` is not in this page's bundle — it is a lazy chunk pulled
@@ -523,8 +554,8 @@ function init(): void {
     declinationReady = true;
 
     const sign = declination >= 0 ? '+' : '−';
-    declShort = `${sign}${Math.abs(declination).toFixed(1)}°`;
-    declText = `${declShort} declination`;
+    declShort = `${sign}${num(Math.abs(declination), L)}°`;
+    declText = t(M.declination, { v: declShort });
     refreshInfo();
     return true;
   }
@@ -537,10 +568,10 @@ function init(): void {
       // withLoading's `finally` clears the state even if the lazy WMM chunk
       // fails, so the control can't sit greyed out for the rest of the session.
       const ok = btn
-        ? await withLoading(btn, 'Locating…', ensureDeclination)
+        ? await withLoading(btn, M.locating, ensureDeclination)
         : await ensureDeclination();
       if (!ok) {
-        setInfo('Could not work out true north here. Showing magnetic north.', 5000);
+        setInfo(M.trueNorthFailed, 5000);
         return;
       }
     }
@@ -550,7 +581,7 @@ function init(): void {
     // NORTH" would be a claim the needle cannot back up; on a machine without
     // a sensor the declination in the strip is the feedback instead.
     if (status === 'live') {
-      refEl.textContent = next === 'true' ? 'TRUE NORTH' : 'MAGNETIC NORTH';
+      refEl.textContent = next === 'true' ? M.refTrue : M.refMagnetic;
     }
     for (const b of modeGroup.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
       b.setAttribute('aria-pressed', String(b.dataset.mode === next));
@@ -589,7 +620,7 @@ function init(): void {
     if (likelyNoSensor) {
       // Genuinely attempt it, then report the outcome — the button is doing
       // what it says, not opening a dialog that was always going to appear.
-      await withLoading(cta, 'Checking…', async () => {
+      await withLoading(cta, M.ctaChecking, async () => {
         await enable();
         await new Promise((r) => setTimeout(r, 1200));
       });
@@ -606,8 +637,8 @@ function init(): void {
 
   coordsBtn.addEventListener('click', async () => {
     if (coords) return; // already in the strip
-    const ok = await withLoading(coordsBtn, 'Locating…', ensureLocation);
-    if (!ok) setInfo('Location unavailable. Allow location access to see coordinates.', 5000);
+    const ok = await withLoading(coordsBtn, M.locating, ensureLocation);
+    if (!ok) setInfo(M.locationFailed, 5000);
   });
 
   modeGroup.addEventListener('click', (ev) => {

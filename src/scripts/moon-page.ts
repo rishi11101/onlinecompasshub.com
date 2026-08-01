@@ -7,7 +7,7 @@
  */
 
 import { markerPoint, moonPhasePath } from '../lib/dial.ts';
-import { cardinalName } from '../lib/heading.ts';
+import { cardinalOf } from '../lib/heading.ts';
 import type { Place } from '../lib/location.ts';
 import {
   type MoonPhase,
@@ -19,14 +19,26 @@ import {
   nextPhase,
 } from '../lib/moon.ts';
 import { formatDuration, formatTime } from '../lib/time.ts';
+import { bundle, num, t } from './i18n-runtime.ts';
+// Type-only, so nothing from the dictionary registry reaches this bundle.
+import type { MoonBundle } from '../i18n/bundle.ts';
 import { createSkyPage, el, onReady } from './sky-page.ts';
 
+/** Not language: the same em dash stands for "no value" in every locale. */
 const DASH = '—';
 
 /** Matches the unlit disc drawn in SkyDial.astro. */
 const DISC_R = 10;
 
 onReady(() => {
+  const {
+    moon: MOON,
+    sky: SKY,
+    locale: L,
+    duration: DUR,
+    cardinalNames: NAMES,
+  } = bundle<MoonBundle>();
+
   const bodyG = el<SVGGElement>('sky-body');
   const moonG = el<SVGGElement>('sky-moon');
   const phaseEl = el<SVGPathElement>('sky-phase');
@@ -40,6 +52,9 @@ onReady(() => {
   if (!bodyG || !directionEl) return;
 
   const stat = (id: string): HTMLElement => el<HTMLElement>(`stat-${id}`);
+  const span = (ms: number): string => formatDuration(ms, DUR);
+  /** The phase's name in this language, looked up from the maths' index. */
+  const phaseName = (p: MoonPhase): string => MOON.phases[p.phaseIndex] ?? '';
 
   let times: MoonTimes | null = null;
   let phase: MoonPhase | null = null;
@@ -47,14 +62,14 @@ onReady(() => {
   function onPlace(place: Place, refMs: number): void {
     // The viewed instant, not the wall clock: it decides both which local day
     // the rows describe and where nextRise/nextSet are measured from.
-    const t = moonTimes(refMs, place);
-    times = t;
+    const t2 = moonTimes(refMs, place);
+    times = t2;
     const tz = place.timezone;
 
     // The moon is regularly up across midnight, so any of these can land on
     // the following date — same "+1" convention the sun page uses.
     const at = (ms: number | null): string =>
-      ms === null ? DASH : `${formatTime(ms, tz)}${ms >= t.dayEnd ? ' +1' : ''}`;
+      ms === null ? DASH : `${formatTime(ms, tz, L)}${ms >= t2.dayEnd ? SKY.nextDaySuffix : ''}`;
 
     /**
      * Both rows read the same way, and a missing event says so in words.
@@ -66,17 +81,17 @@ onReady(() => {
      * moonrise at all. That is an answer, not a gap, and it should look like one.
      */
     const row = (ms: number | null): string => {
-      if (t.alwaysUp) return 'Up all day';
-      if (t.neverUp) return 'Never up';
-      return ms === null ? 'None today' : at(ms);
+      if (t2.alwaysUp) return MOON.upAllDay;
+      if (t2.neverUp) return MOON.neverUp;
+      return ms === null ? MOON.noneToday : at(ms);
     };
 
-    stat('moonrise').textContent = row(t.moonrise);
-    stat('moonset').textContent = row(t.moonset);
+    stat('moonrise').textContent = row(t2.moonrise);
+    stat('moonset').textContent = row(t2.moonset);
     stat('transit').textContent =
-      t.transit === null || t.transitAltitude === null
-        ? 'None today'
-        : `${at(t.transit)} · ${t.transitAltitude.toFixed(1)}°`;
+      t2.transit === null || t2.transitAltitude === null
+        ? MOON.noneToday
+        : t(MOON.transit, { time: at(t2.transit), alt: num(t2.transitAltitude, L) });
   }
 
   function onTick(place: Place, nowMs: number, live: boolean): void {
@@ -100,15 +115,22 @@ onReady(() => {
     needle.setAttribute('transform', `rotate(${p.azimuth} 100 100)`);
     delete needle.dataset.hidden;
 
-    directionEl.textContent = cardinalName(p.azimuth);
-    azimuthEl.textContent = `${Math.round(p.azimuth) % 360}° from north`;
+    directionEl.textContent = cardinalOf(p.azimuth, NAMES);
+    azimuthEl.textContent = t(SKY.azimuthValue, { deg: Math.round(p.azimuth) % 360 });
 
     stat('altitude').textContent =
-      p.altitude >= 0 ? `${p.altitude.toFixed(1)}°` : `${Math.abs(p.altitude).toFixed(1)}° down`;
+      p.altitude >= 0
+        ? `${num(p.altitude, L)}°`
+        : t(SKY.altitudeBelow, { v: num(Math.abs(p.altitude), L) });
 
-    phaseLine.textContent = `${ph.name} · ${(ph.illumination * 100).toFixed(0)}% lit`;
-    stat('distance').textContent = `${Math.round(p.distance).toLocaleString()} km`;
-    stat('age').textContent = `${ph.ageDays.toFixed(1)} days`;
+    phaseLine.textContent = t(MOON.phaseLine, {
+      name: phaseName(ph),
+      pct: (ph.illumination * 100).toFixed(0),
+    });
+    stat('distance').textContent = t(MOON.distance, {
+      km: Math.round(p.distance).toLocaleString(L),
+    });
+    stat('age').textContent = t(MOON.age, { days: num(ph.ageDays, L) });
 
     renderUpcoming(nowMs, place.timezone);
     noteEl.textContent = times ? noteFor(times, nowMs, up, live) : '';
@@ -127,7 +149,7 @@ onReady(() => {
       const when = nextPhase(nowMs, target);
       stat(id).textContent = Number.isNaN(when)
         ? DASH
-        : `${formatTime(when, tz)}, ${new Intl.DateTimeFormat(undefined, {
+        : `${formatTime(when, tz, L)}, ${new Intl.DateTimeFormat(L, {
             timeZone: tz,
             day: 'numeric',
             month: 'short',
@@ -143,26 +165,32 @@ onReady(() => {
    * Counting down to it gave nothing to say for roughly half the hours the
    * moon was actually visible; counting down to the next one always can.
    */
-  function noteFor(t: MoonTimes, nowMs: number, up: boolean, live: boolean): string {
-    if (t.neverUp) return 'The moon stays below the horizon all day here.';
-    if (t.alwaysUp) return 'The moon is above the horizon all day here.';
+  function noteFor(t2: MoonTimes, nowMs: number, up: boolean, live: boolean): string {
+    if (t2.neverUp) return MOON.noteNeverUp;
+    if (t2.alwaysUp) return MOON.noteAlwaysUp;
 
     // Against a chosen time a countdown would be counting down to nothing.
     if (!live) {
-      if (up) return t.nextSet !== null
-        ? `Above the horizon — sets ${formatDuration(t.nextSet - nowMs)} later.`
-        : 'Above the horizon at this time.';
-      return t.nextRise !== null
-        ? `Below the horizon — rises ${formatDuration(t.nextRise - nowMs)} later.`
-        : 'Below the horizon at this time.';
+      if (up)
+        return t2.nextSet !== null
+          ? t(MOON.pinnedAboveWithSet, { d: span(t2.nextSet - nowMs) })
+          : MOON.pinnedAbove;
+      return t2.nextRise !== null
+        ? t(MOON.pinnedBelowWithRise, { d: span(t2.nextRise - nowMs) })
+        : MOON.pinnedBelow;
     }
 
     if (!up) {
-      if (t.nextRise !== null) return `Below the horizon. Moonrise in ${formatDuration(t.nextRise - nowMs)}.`;
-      return 'Below the horizon — the moon has set.';
+      if (t2.nextRise !== null)
+        return t(MOON.liveBelowWithRise, { d: span(t2.nextRise - nowMs) });
+      return MOON.liveBelowSet;
     }
-    if (t.nextSet !== null) return `Moonset in ${formatDuration(t.nextSet - nowMs)}.`;
-    if (phase) return `${phase.name}, ${(phase.illumination * 100).toFixed(0)}% lit.`;
+    if (t2.nextSet !== null) return t(MOON.liveAboveWithSet, { d: span(t2.nextSet - nowMs) });
+    if (phase)
+      return t(MOON.liveAbovePhase, {
+        name: phaseName(phase),
+        pct: (phase.illumination * 100).toFixed(0),
+      });
     return '';
   }
 

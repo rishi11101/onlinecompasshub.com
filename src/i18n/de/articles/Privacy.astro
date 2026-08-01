@@ -1,0 +1,117 @@
+---
+/**
+ * German privacy page.
+ *
+ * Translated closely rather than rewritten. Every paragraph makes a specific
+ * factual claim about what leaves the browser and where it goes, and German
+ * readers are the most likely of any locale to read a Datenschutz page
+ * carefully — so the storage keys, service names and the scope of each
+ * statement match the English exactly, with nothing softened or added.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Der Kompass</h2>
+<p>
+  Der Kompass liest die Bewegungssensoren deines Handys aus und macht daraus im Browser eine
+  Richtung. An dieser Berechnung ist keinerlei Netzwerkanfrage beteiligt: deine Richtung wird nie
+  irgendwohin gesendet, weil es auf der anderen Seite nichts gibt, das sie haben will.
+</p>
+<p>
+  Geografisch Nord braucht eine Sache, die die Richtung nicht braucht: ungefähr deinen Standort, um
+  die magnetische Deklination nachzuschlagen. Dafür wird dieselbe ungefähre Position verwendet, die
+  unten beschrieben ist, es gibt also keine Berechtigungsabfrage und keinen Aufruf bei Dritten. Das
+  Modell selbst ist eine Datei, die mit der Seite ausgeliefert wird, und keine Abfrage gegen
+  irgendjemandes API – geholt wird nur die Position, und nur wenn du den Modus wechselst.
+</p>
+
+<h2>Die Sonnen- und Mondseiten</h2>
+<p>Die müssen wissen, wo du bist. Zwei Dinge verlassen deinen Browser, wenn du es ihnen sagst:</p>
+<ul>
+  <li>
+    Wenn du nach einer Stadt suchst, wird der eingegebene Text an den Geokodierungsdienst von
+    Open-Meteo gesendet, um daraus Koordinaten, Zeitzone und Geländehöhe zu machen.
+  </li>
+  <li>
+    Wenn du „Standort nutzen“ verwendest oder Koordinaten einfügst, werden diese Koordinaten – auf
+    vier Nachkommastellen gerundet – an Open-Meteo gesendet, um die Höhe nachzuschlagen, die den
+    Sonnenaufgang je hundert Meter um ein paar Minuten verschiebt.
+  </li>
+</ul>
+<p>
+  Open-Meteo ist ein kostenloser Wetter- und Geokodierungsdienst, der ohne API-Schlüssel genutzt
+  wird, die Anfragen tragen also keine Kennung, die sie über die üblichen Netzwerk-Metadaten hinaus
+  mit dir oder mit dieser Seite verbindet. Wie dort mit diesen Anfragen umgegangen wird, ist deren
+  Sache und nicht meine, und lesenswert, falls es dir wichtig ist. Nichts sonst aus deiner Sitzung
+  wird mitgeschickt.
+</p>
+
+<h2>Der ungefähre Standort, mit dem du startest</h2>
+<p>
+  Damit die Werkzeuge bei deiner Ankunft nicht leer sind, ist der zuerst angezeigte Ort eine grobe
+  Schätzung aus deiner eigenen Verbindung. Jede Anfrage, die einen Server erreicht, trägt die
+  Netzwerkadresse mit sich, von der sie kam, und der Server, der diese Seiten ausliefert, löst sie
+  vor dem Senden zu einer Stadt auf – ohne Berechtigungsabfrage, ohne Sensor und ohne Dritte, weil
+  die Information bereits Teil der Anfrage war. Der Kompass nutzt dieselbe Schätzung, wenn du auf
+  geografisch Nord wechselst.
+</p>
+<p>
+  Es ist eine Stadt, keine Straße, und hinter einem VPN ist es dort, wo dieses VPN herauskommt.
+  Deshalb steht neben dem Ort „Ungefähr“, und deshalb sitzt der Ändern-Knopf gleich daneben: wähle
+  eine Stadt oder nutze die Position deines eigenen Geräts, und die Schätzung wird ersetzt. Die
+  Schätzung selbst wird nicht gespeichert, und es wird auch kein Protokoll darüber geführt.
+</p>
+
+<h2>Was auf deinem Gerät gespeichert wird</h2>
+<p>
+  Zwei Einträge im lokalen Speicher deines Browsers, beide in den Entwicklerwerkzeugen einsehbar,
+  falls du sie sehen möchtest:
+</p>
+<ul>
+  <li><strong>och:place</strong> – der zuletzt angesehene Ort, damit die Seite damit öffnet.</li>
+  <li><strong>och:recents</strong> – bis zu fünf zuletzt genutzte Orte, um Tipparbeit zu sparen.</li>
+</ul>
+<p>
+  Sie bleiben in deinem Browser und werden nie hochgeladen. Das Löschen der Seitendaten entfernt
+  sie, und die Werkzeuge funktionieren auch ohne sie weiter – du wirst dann nur wieder nach einem
+  Ort gefragt.
+</p>
+
+<h2>Deine Koordinaten landen in der Adresszeile</h2>
+<p>
+  Das gehört ausgesprochen, weil man es leicht übersieht. Wenn du einen Ort wählst, schreiben die
+  Sonnen- und Mondseiten ihn in die Seiten-URL, damit die Ansicht als Lesezeichen gespeichert oder
+  geteilt werden kann. Das ist eine bewusste Funktion, bedeutet aber, dass ein Link, den du jemandem
+  schickst, den Ort – und womöglich Datum und Uhrzeit – mitträgt, die du dir angesehen hast. Falls
+  das eine Rolle spielt, teile stattdessen die schlichte Adresse.
+</p>
+
+<h2>Analyse und Server-Protokolle</h2>
+<p>
+  Diese Seite nutzt Google Analytics, um ungefähr zu sehen, wie viele Menschen sie verwenden und
+  welches der drei Werkzeuge. Das umfasst die üblichen Analyse-Cookies und die üblichen groben
+  Angaben – ungefähre Region, Gerätetyp, welche Seiten geöffnet wurden, woher der Besuch kam. Es
+  sagt mir, dass die Mondseite genutzt wird, nicht wer sie genutzt hat.
+</p>
+<p>
+  Der Server, der diese Seiten ausliefert, führt die üblichen Zugriffsprotokolle, die IP-Adressen
+  enthalten, so wie es jeder Webserver ganz gewöhnlich tut.
+</p>
+<p>
+  Nichts davon wird verkauft, und nichts davon wird für Werbung oder zum Trainieren von Modellen
+  weitergegeben. Ich schalte hier keine Werbung und habe das auch nicht vor.
+</p>
+
+<h2>Änderungen, und Fragen zu all dem</h2>
+<p>
+  Wenn sich ändert, was die Seite mit Daten macht, ändert sich diese Seite mit, und das Datum oben
+  rückt weiter. Alles, was du fragen oder gelöscht haben möchtest:{' '}
+  <a href={localePath(lang, 'contact')}>schreib mir</a> – es ist eine kleine Seite, und ich werde es
+  sein, der das liest.
+</p>

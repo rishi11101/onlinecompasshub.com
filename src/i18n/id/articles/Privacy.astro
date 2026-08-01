@@ -1,0 +1,114 @@
+---
+/**
+ * Indonesian privacy page.
+ *
+ * Translated closely rather than rewritten. Every paragraph makes a specific
+ * factual claim about what leaves the browser and where it goes; the storage
+ * keys, service names and the scope of each statement match the English
+ * exactly, with nothing softened or added.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Kompasnya</h2>
+<p>
+  Kompas membaca sensor gerak ponsel Anda dan mengubahnya menjadi arah di dalam peramban.
+  Perhitungan itu sama sekali tidak melibatkan permintaan jaringan: arah Anda tidak pernah dikirim ke
+  mana pun, karena tidak ada apa pun di ujung sana yang menginginkannya.
+</p>
+<p>
+  Utara sejati membutuhkan satu hal yang tidak dibutuhkan arah biasa: kira-kira di mana Anda berada,
+  untuk mencari deklinasi magnetiknya. Ia memakai posisi perkiraan yang dijelaskan di bawah, jadi
+  tidak ada permintaan izin dan tidak ada panggilan ke pihak ketiga. Modelnya sendiri adalah berkas
+  yang disajikan bersama halaman, bukan pencarian ke API siapa pun — yang diambil hanya posisinya,
+  dan hanya ketika Anda berganti mode.
+</p>
+
+<h2>Halaman matahari dan bulan</h2>
+<p>Yang ini perlu tahu di mana Anda berada. Dua hal keluar dari peramban Anda saat Anda memberitahunya:</p>
+<ul>
+  <li>
+    Saat Anda mencari sebuah kota, teks yang Anda ketik dikirim ke layanan geocoding Open-Meteo untuk
+    diubah menjadi koordinat, zona waktu, dan ketinggian tanah.
+  </li>
+  <li>
+    Saat Anda memakai “Pakai lokasi saya” atau menempelkan koordinat, koordinat itu — dibulatkan ke
+    empat angka di belakang koma — dikirim ke Open-Meteo untuk mencari ketinggiannya, yang menggeser
+    waktu matahari terbit beberapa menit setiap seratus meter.
+  </li>
+</ul>
+<p>
+  Open-Meteo adalah layanan cuaca dan geocoding gratis yang dipakai tanpa kunci API, jadi
+  permintaannya tidak membawa pengenal apa pun yang mengaitkannya dengan Anda atau dengan situs ini
+  di luar metadata jaringan yang biasa. Bagaimana mereka menangani permintaan itu urusan mereka,
+  bukan urusan saya, dan layak dibaca kalau itu penting bagi Anda. Tidak ada hal lain dari sesi Anda
+  yang disertakan.
+</p>
+
+<h2>Lokasi perkiraan yang muncul di awal</h2>
+<p>
+  Supaya alat-alat ini tidak kosong saat Anda tiba, lokasi pertama yang ditampilkan adalah perkiraan
+  kasar yang diambil dari koneksi Anda sendiri. Setiap permintaan yang sampai ke sebuah server
+  membawa alamat jaringan asalnya, dan server yang menyajikan halaman ini menerjemahkannya menjadi
+  sebuah kota sebelum halamannya dikirim — tanpa permintaan izin, tanpa sensor, dan tanpa pihak
+  ketiga, karena informasinya sudah menjadi bagian dari permintaan itu. Kompas memakai perkiraan yang
+  sama saat Anda beralih ke utara sejati.
+</p>
+<p>
+  Itu sebuah kota, bukan sebuah jalan, dan di balik VPN ia menjadi tempat VPN itu keluar. Karena
+  itulah ia diberi label “Perkiraan” di sebelah lokasinya dan karena itulah tombol Ubah berada tepat
+  di sampingnya: pilih sebuah kota atau pakai posisi perangkat Anda sendiri, dan perkiraan itu
+  digantikan. Perkiraannya sendiri tidak disimpan, dan tidak ada catatan tentangnya yang dipertahankan.
+</p>
+
+<h2>Apa yang disimpan di perangkat Anda</h2>
+<p>
+  Dua entri di penyimpanan lokal peramban Anda, keduanya bisa dibaca di alat pengembang kalau Anda
+  ingin melihatnya:
+</p>
+<ul>
+  <li><strong>och:place</strong> — lokasi terakhir yang Anda lihat, supaya halaman terbuka pada lokasi itu.</li>
+  <li><strong>och:recents</strong> — sampai lima tempat yang baru dipakai, supaya tidak perlu diketik ulang.</li>
+</ul>
+<p>
+  Keduanya tetap di peramban Anda dan tidak pernah diunggah. Menghapus data situs akan menghapusnya,
+  dan alat-alat ini tetap berjalan tanpanya — Anda hanya akan ditanya lokasinya lagi.
+</p>
+
+<h2>Koordinat Anda berakhir di bilah alamat</h2>
+<p>
+  Ini layak dikatakan terang-terangan, karena mudah terlewat. Ketika Anda memilih sebuah lokasi,
+  halaman matahari dan bulan menuliskannya ke URL supaya tampilannya bisa disimpan atau dibagikan.
+  Itu fitur yang disengaja, tetapi artinya tautan yang Anda kirim ke seseorang membawa tempat — dan
+  mungkin tanggal serta jam — yang sedang Anda lihat. Kalau itu penting, bagikan alamat polosnya saja.
+</p>
+
+<h2>Analitik dan log server</h2>
+<p>
+  Situs ini memakai Google Analytics untuk melihat kira-kira berapa banyak orang yang memakainya dan
+  alat mana dari ketiganya. Itu melibatkan cookie analitik yang biasa dan informasi kasar yang biasa
+  — wilayah perkiraan, jenis perangkat, halaman mana yang dibuka, dari mana kunjungannya datang. Itu
+  memberi tahu saya bahwa halaman bulan dipakai, bukan siapa yang memakainya.
+</p>
+<p>
+  Server yang menyajikan halaman ini menyimpan log permintaan standar, yang memuat alamat IP,
+  sebagaimana lazimnya server web mana pun.
+</p>
+<p>
+  Tidak ada satu pun dari itu yang dijual, dan tidak ada yang diteruskan ke siapa pun untuk iklan
+  atau untuk melatih model. Saya tidak memasang iklan di sini dan tidak berencana memasangnya.
+</p>
+
+<h2>Perubahan, dan bertanya tentang semua ini</h2>
+<p>
+  Kalau yang dilakukan situs ini terhadap data berubah, halaman ini ikut berubah dan tanggal di atas
+  bergeser. Apa pun yang ingin Anda tanyakan atau minta dihapus,{' '}
+  <a href={localePath(lang, 'contact')}>hubungi saya</a> — ini situs kecil dan sayalah yang akan
+  membacanya.
+</p>

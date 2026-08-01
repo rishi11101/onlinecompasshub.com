@@ -1,0 +1,175 @@
+---
+/**
+ * Language picker. Lives in the nav, and only in the nav.
+ *
+ * Real `<a>` links inside a native `<details>`, not a `<select>` with an
+ * onchange. Two reasons: it needs no JavaScript, and a crawler follows anchors
+ * — which is how the translated pages get discovered. `<details>` ships its
+ * contents in the HTML whether open or closed, so collapsing them costs
+ * nothing for indexing.
+ *
+ * There is no automatic redirect anywhere on this site. Sending a visitor to
+ * `/de/` because their browser said German breaks crawling, strands anyone who
+ * wanted the English page, and is the most common way a multilingual site
+ * damages its own indexing. This control is the only way languages change, and
+ * the choice is always the reader's.
+ *
+ * Renders nothing while English is the only locale, which is what kept the
+ * original monolingual output unchanged. It lights up on its own once a second
+ * locale joins `LOCALES`.
+ */
+import {
+  IS_MULTILINGUAL,
+  LOCALES,
+  LOCALE_META,
+  type Locale,
+  type PageId,
+  localePath,
+} from '../i18n/config.ts';
+
+interface Props {
+  lang: Locale;
+  /** The page being viewed, so each link lands on its own translation. */
+  page: PageId;
+  /** Localised word for "Language", for the control's accessible name. */
+  label: string;
+}
+
+const { lang, page, label } = Astro.props;
+
+/**
+ * Annotated, not inferred. Since TypeScript 5.5 a boolean arrow passed to
+ * `filter` can infer a type PREDICATE, and with one locale shipped
+ * `(l) => l !== lang` narrows both sides to the same literal and infers
+ * `l is never` — leaving the result `never[]` and every property access on it
+ * an error. The annotation says what the runtime already does.
+ */
+const others: Locale[] = LOCALES.filter((l) => l !== lang);
+---
+
+{
+  IS_MULTILINGUAL && (
+    <details class="oc-lang">
+      <summary aria-label={label}>
+        {/* A globe, not a flag. Flags are countries, and a language is not one
+            — Spanish is not Spain to most of the people who read it. */}
+        <svg viewBox="0 0 24 24" class="size-[15px] shrink-0" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c-2.5 2.3-3.8 5.3-3.8 9s1.3 6.7 3.8 9c2.5-2.3 3.8-5.3 3.8-9s-1.3-6.7-3.8-9ZM3.5 9.5h17m-17 5h17"
+          />
+        </svg>
+        <span class="oc-lang-name">{LOCALE_META[lang].label}</span>
+        {/* Says "this opens". Without it the control reads as a label rather
+            than a menu, which is the whole reason people miss it. Matches the
+            carets on the FAQ and the "more times" panels. */}
+        <span class="oc-lang-caret" aria-hidden="true">
+          ▾
+        </span>
+      </summary>
+      <ul>
+        {others.map((l) => (
+          <li>
+            <a
+              href={localePath(l, page)}
+              hreflang={LOCALE_META[l].hreflang}
+              lang={LOCALE_META[l].htmlLang}
+            >
+              {LOCALE_META[l].label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+<style>
+  .oc-lang {
+    position: relative;
+    flex: none;
+  }
+
+  .oc-lang summary {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-ink-3);
+    /* Stops a double-tap zoom on the control. */
+    touch-action: manipulation;
+    transition: color 150ms ease;
+  }
+
+  .oc-lang summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .oc-lang summary:hover {
+    color: var(--color-ink);
+  }
+
+  .oc-lang-caret {
+    font-size: 9px;
+    line-height: 1;
+    transition: transform 150ms ease;
+  }
+
+  .oc-lang[open] .oc-lang-caret {
+    transform: rotate(180deg);
+  }
+
+  /**
+   * The language name drops before the brand wordmark does, at a wider
+   * breakpoint, because it is the least load-bearing text in the nav: the
+   * globe and caret still say "menu", and the current language is named again
+   * as soon as the menu opens. "Bahasa Indonesia" is 110px on its own, so this
+   * is the single biggest saving available.
+   */
+  @media (max-width: 40rem) {
+    .oc-lang-name {
+      display: none;
+    }
+  }
+
+  .oc-lang ul {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 30;
+    min-width: 10rem;
+    max-height: min(60vh, 22rem);
+    overflow-y: auto;
+    padding: 4px;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: 0 18px 40px -20px rgb(38 37 31 / 0.45);
+  }
+
+  .oc-lang li a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-ink-2);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .oc-lang li a:hover {
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+</style>

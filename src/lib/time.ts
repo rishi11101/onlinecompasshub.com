@@ -108,9 +108,18 @@ export function isValidDateKey(key: string | null): key is string {
 export const MIN_YEAR = 1900;
 export const MAX_YEAR = 2100;
 
+/**
+ * Every formatter below takes the PAGE's locale explicitly.
+ *
+ * They used to pass `undefined`, which resolves to the browser's locale — so a
+ * Spanish page opened in a German browser rendered its dates in German. The
+ * page's language is a property of the page, not of the reader, and passing it
+ * is the only way to say so.
+ */
+
 /** "Fri, 31 Jul 2026" — the date being viewed, in the place's own zone. */
-export function formatDateLabel(ms: number, tz: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+export function formatDateLabel(ms: number, tz: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: tz,
     weekday: 'short',
     day: 'numeric',
@@ -119,9 +128,13 @@ export function formatDateLabel(ms: number, tz: string): string {
   }).format(new Date(ms));
 }
 
-/** Locale-respecting clock time — 12h or 24h follows the user's own setting. */
-export function formatTime(ms: number, tz: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+/**
+ * Clock time. Whether it comes out 12- or 24-hour follows the locale's own
+ * convention, which is the right default in both directions — an English page
+ * says 5:42 PM and a German one 17:42 without either being configured.
+ */
+export function formatTime(ms: number, tz: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: tz,
     hour: 'numeric',
     minute: '2-digit',
@@ -129,18 +142,35 @@ export function formatTime(ms: number, tz: string): string {
 }
 
 /** Short zone label for the place, e.g. "JST" or "GMT+5:30". */
-export function formatZoneLabel(ms: number, tz: string): string {
-  const parts = new Intl.DateTimeFormat('en-US', {
+export function formatZoneLabel(ms: number, tz: string, locale: string): string {
+  const parts = new Intl.DateTimeFormat(locale, {
     timeZone: tz,
     timeZoneName: 'short',
   }).formatToParts(new Date(ms));
   return parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
 }
 
-/** "13h 42m" — day length and similar spans. */
-export function formatDuration(ms: number): string {
+/** The two forms a span can take, from the locale's dictionary. */
+export interface DurationForms {
+  /** Both parts, with `{h}` and `{m}` placeholders. */
+  hoursMinutes: string;
+  /** Under an hour, with `{m}`. */
+  minutes: string;
+}
+
+/**
+ * "13h 42m" — day length and similar spans.
+ *
+ * Built from a template rather than concatenation because the unit is not
+ * always a suffix and not always a letter: German wants "13 Std. 42 Min.",
+ * Japanese "13時間42分". The sub-hour case is separate because "0h 42m" is not
+ * something anyone writes in any language.
+ */
+export function formatDuration(ms: number, forms: DurationForms): string {
   const total = Math.round(ms / 60000);
   const h = Math.floor(total / 60);
   const m = total % 60;
-  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  return h > 0
+    ? forms.hoursMinutes.replace('{h}', String(h)).replace('{m}', String(m))
+    : forms.minutes.replace('{m}', String(m));
 }

@@ -1,0 +1,78 @@
+---
+/**
+ * German terms page.
+ *
+ * Like Privacy, translated closely rather than rewritten. The liability and
+ * "do not rely on this" sections are the point of the page, and a friendlier
+ * German version that softened them would defeat it.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Nutzung der Seite</h2>
+<p>
+  Compass Hub ist kostenlos, braucht kein Konto, und du darfst die Messwerte verwenden, wofür du
+  willst, privat oder gewerblich. Es gibt nichts zuzustimmen außer dem, was auf dieser Seite steht.
+  Bitte belaste die Werkzeuge nicht mit automatisierten Anfragen – die Geokodierung, auf die sie
+  angewiesen sind, ist ein kostenloser Dienst, und ihn zu missbrauchen verdirbt ihn für alle.
+</p>
+
+<h2>Genauigkeit und ihre Grenzen</h2>
+<p>
+  In die Richtigkeit dieser Zahlen fließt viel Arbeit, und sie werden vor jeder Veröffentlichung
+  gegen publizierte Tabellen und physikalische Identitäten geprüft. Das ist nicht dasselbe wie eine
+  Garantie.
+</p>
+<p>
+  Der Kompass ist durch das Magnetometer deines Geräts begrenzt, einen kleinen Sensor, der driftet,
+  kalibriert werden muss und von Metall, Magneten oder Strom in der Nähe deutlich weggezogen werden
+  kann. Nicht die Software entscheidet, wie genau deine Richtung ist. Die Sonnen- und Mondzeiten
+  setzen einen flachen Horizont auf deiner Höhe voraus, Hügel, Gebäude und Bäume verschieben das
+  tatsächlich Gesehene also. Orte aus der Suche sind nur so gut wie die Geokodierung dahinter, und
+  eingefügte Koordinaten verwenden die Zeitzone deines Geräts, weil hier nichts einen Punkt auf dem
+  Globus zu einer Zeitzone auflösen kann. Der Ort, den du bei der Ankunft bekommst, bevor du selbst
+  einen wählst, ist eine grobe Schätzung aus deiner Verbindung – bestenfalls die richtige Stadt, und
+  hinter einem VPN etwas völlig anderes. Er ist überall, wo er erscheint, mit „Ungefähr“
+  gekennzeichnet, und einen Ort zu wählen ersetzt ihn.
+</p>
+
+<h2>Verlass dich darauf nicht allein, wo es darauf ankommt</h2>
+<p>
+  Das hier ist ein Browser-Werkzeug auf Consumer-Hardware. Es ist nicht für die Navigation
+  zugelassen und nicht dafür gebaut, sich darauf zu verlassen. Wenn du auf See bist, im Gebirge, in
+  der Luft, bei der Arbeit oder sonst irgendwo, wo eine falsche Richtung oder eine falsche
+  Untergangszeit jemanden gefährden könnte, nimm richtiges Gerät mit und behandle alles hier
+  höchstens als grobe zweite Meinung. Ich kann nicht dafür einstehen, was passiert, wenn du es
+  anders hältst.
+</p>
+
+<h2>Ohne Gewähr und ohne Haftung</h2>
+<p>
+  Die Seite wird bereitgestellt, wie sie ist und soweit verfügbar, ohne Gewährleistungen
+  irgendwelcher Art, ausdrücklich oder stillschweigend, einschließlich jeder stillschweigenden
+  Gewährleistung der Richtigkeit, der Eignung für einen bestimmten Zweck oder der
+  unterbrechungsfreien Verfügbarkeit. Soweit das Gesetz es zulässt, hafte ich nicht für Verluste,
+  Verletzungen oder Schäden, die aus der Nutzung der Seite oder aus ihrer Nichtverfügbarkeit
+  entstehen.
+</p>
+
+<h2>Dinge außerhalb meiner Kontrolle</h2>
+<p>
+  Die Städtesuche und die Höhenabfragen kommen von Open-Meteo, einem Drittanbieter mit eigenen
+  Bedingungen. Ändert er sich, wird langsam oder verschwindet, hören Teile der Sonnen- und
+  Mondseiten auf zu funktionieren, und das ist nichts, was ich versprechen kann.
+</p>
+
+<h2>Änderungen</h2>
+<p>
+  Die Werkzeuge werden aktualisiert, und gelegentlich diese Bedingungen auch – das Datum oben sagt,
+  wann zuletzt. Die Seite danach weiter zu nutzen ist die Art, der aktuellen Fassung zuzustimmen.
+  Falls hier etwas unklar ist,{' '}
+  <a href={localePath(lang, 'contact')}>frag nach</a>.
+</p>

@@ -1,0 +1,55 @@
+---
+/**
+ * French contact page. No `<style>` block — see the note in `i18n/articles.ts`.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+/** One address, every language. */
+const email = 'contact@onlinecompasshub.com';
+---
+
+<p class="oc-contact-card">
+  <a href={`mailto:${email}`}>{email}</a>
+</p>
+
+<h2>Si quelque chose paraît faux</h2>
+<p>
+  C’est le message que je veux le plus recevoir. Un outil comme celui-ci ne vaut la peine que si
+  l’on peut se fier aux chiffres : une mesure qui semble bizarre vaut donc plus pour moi qu’un
+  compliment. Pour éviter un aller-retour, cela aide énormément d’indiquer :
+</p>
+<ul>
+  <li>Quelle page — boussole, soleil ou lune.</li>
+  <li>
+    Le lieu et la date que vous regardiez. Les pages du soleil et de la lune mettent les deux dans
+    la barre d’adresse : coller l’URL capture donc tout d’un coup.
+  </li>
+  <li>Ce que vous attendiez, et ce que vous avez obtenu.</li>
+  <li>
+    Votre appareil et votre navigateur s’il s’agit de la boussole — les caps dépendent beaucoup du
+    matériel.
+  </li>
+</ul>
+<p>
+  Avec cela je peux généralement reproduire la mesure exacte que vous avez vue, et c’est l’essentiel
+  du travail. Sans cela, je devine.
+</p>
+
+<h2>Autre chose</h2>
+<p>
+  Suggestions, fonction qui vous manque régulièrement, usage auquel je n’avais pas pensé, ou
+  question sur la façon dont quelque chose est calculé — tout est bienvenu. Si votre question porte
+  sur les données, la{' '}
+  <a href={localePath(lang, 'privacy')}>page de confidentialité</a> y répond probablement, mais
+  demandez quand même si ce n’est pas le cas.
+</p>
+<p>
+  C’est un petit site tenu par une seule personne, les réponses ne sont donc pas immédiates. Tout
+  est lu.
+</p>

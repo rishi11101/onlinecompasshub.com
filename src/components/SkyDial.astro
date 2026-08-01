@@ -12,13 +12,18 @@
  */
 import CompassRose from './CompassRose.astro';
 import { MARKER_RADIUS, SKY_VIEWBOX } from '../lib/dial';
+import type { Locale } from '../i18n/config.ts';
+import { getDictionary } from '../i18n/index.ts';
 
 interface Props {
+  lang: Locale;
   body: 'sun' | 'moon';
   title: string;
 }
 
-const { body, title } = Astro.props;
+const { lang, body, title } = Astro.props;
+
+const cardinals = getDictionary(lang).units.cardinals8;
 ---
 
 <div class="sky-dial relative mx-auto aspect-square w-[var(--dial)]">
@@ -62,7 +67,7 @@ const { body, title } = Astro.props;
         stroke-opacity="0.45"
         stroke-width="1"></circle>
 
-      <CompassRose cardinalRadius={62} cardinalPointCount={8} cardinalSize={15} />
+      <CompassRose cardinals={cardinals} cardinalRadius={62} cardinalSize={15} />
 
       <!-- Needle to the body. Drawn pointing up and rotated into place, so
            the client only ever writes one angle. -->

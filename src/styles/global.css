@@ -40,6 +40,32 @@
   --radius-card: 28px;
 }
 
+/**
+ * Locales whose headlines the display face cannot set.
+ *
+ * Schibsted Grotesk ships `latin` only here — Google publishes no Vietnamese
+ * cut of it, and every extra subset would be preloaded bytes on the critical
+ * path for every other language (see astro.config.mjs). So a Vietnamese
+ * headline would render its plain letters in Schibsted and every tone-marked
+ * vowel in the fallback: two typefaces inside one word.
+ *
+ * Hanken Grotesk carries latin-ext and vietnamese and goes to weight 800, so
+ * these two locales set headlines in it instead. They lose the display/text
+ * contrast the other locales have, which is a smaller loss than a headline
+ * that changes face halfway through. Both are grotesques; at heading sizes the
+ * difference is a nuance, not a clash.
+ *
+ * DELIBERATELY UNLAYERED. Astro's Fonts API injects its `:root` font variables
+ * in a plain `<style>` with no `@layer`, and unlayered declarations beat every
+ * layered one no matter how specific — so inside `@layer base` this rule lost
+ * to `:root` and silently did nothing. Out here it wins on specificity:
+ * `html:lang()` is one class more specific than `:root`, on the same element.
+ */
+html:lang(vi),
+html:lang(tr) {
+  --font-display: var(--font-sans);
+}
+
 @layer base {
   html {
     background-color: var(--color-bg);
@@ -295,6 +321,41 @@
 
   .oc-faq-close a:hover {
     color: var(--color-accent-hover);
+  }
+
+  /**
+   * The contact address card.
+   *
+   * Global rather than scoped inside the Contact article, and that is a rule
+   * for every article fragment: `i18n/articles.ts` imports all of them
+   * statically so a locale cannot go missing, which means Astro puts EVERY
+   * fragment's scoped styles on every page that touches that module. This one
+   * block was landing on six pages that have no address on them, and would
+   * have landed ten times over once the languages shipped.
+   */
+  .oc-contact-card {
+    margin-top: 1.75rem;
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    text-align: center;
+  }
+
+  .oc-contact-card a {
+    font-family: var(--font-display);
+    font-size: clamp(17px, 4.6vw, 21px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-accent);
+    text-decoration: none;
+    word-break: break-word;
+  }
+
+  .oc-contact-card a:hover {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* Sign-off, not another paragraph of the same weight. */

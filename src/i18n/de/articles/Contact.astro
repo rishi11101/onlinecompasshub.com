@@ -1,0 +1,52 @@
+---
+/**
+ * German contact page. No `<style>` block — see the note in `i18n/articles.ts`.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+/** One address, every language. */
+const email = 'contact@onlinecompasshub.com';
+---
+
+<p class="oc-contact-card">
+  <a href={`mailto:${email}`}>{email}</a>
+</p>
+
+<h2>Wenn etwas falsch aussieht</h2>
+<p>
+  Das ist die Nachricht, die ich am liebsten bekomme. Ein Werkzeug wie dieses lohnt sich nur, wenn
+  man den Zahlen trauen kann, ein Messwert, der komisch aussieht, ist mir also mehr wert als ein
+  Lob. Um eine Rückfrage zu sparen, hilft es enorm, wenn du Folgendes mitschickst:
+</p>
+<ul>
+  <li>Welche Seite – Kompass, Sonne oder Mond.</li>
+  <li>
+    Den Ort und das Datum, das du dir angesehen hast. Die Sonnen- und Mondseiten schreiben beides in
+    die Adresszeile, das Einfügen der URL erfasst also alles auf einmal.
+  </li>
+  <li>Was du erwartet hast und was herauskam.</li>
+  <li>Gerät und Browser, falls es der Kompass ist – Richtungen hängen stark von der Hardware ab.</li>
+</ul>
+<p>
+  Damit kann ich die genaue Messung, die du gesehen hast, meist nachstellen, und das ist der größte
+  Teil der Arbeit. Ohne das rate ich.
+</p>
+
+<h2>Alles andere</h2>
+<p>
+  Vorschläge, eine Funktion, die dir immer wieder fehlt, ein Anwendungsfall, an den ich nicht gedacht
+  habe, oder eine Frage dazu, wie etwas berechnet wird – alles willkommen. Wenn es um Daten geht,
+  deckt die{' '}
+  <a href={localePath(lang, 'privacy')}>Datenschutzseite</a> das vermutlich ab, aber frag ruhig
+  trotzdem, falls nicht.
+</p>
+<p>
+  Es ist eine kleine Seite, betrieben von einer einzelnen Person, Antworten kommen also nicht sofort.
+  Gelesen wird alles.
+</p>

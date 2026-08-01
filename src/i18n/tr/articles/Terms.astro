@@ -1,0 +1,73 @@
+---
+/**
+ * Turkish terms page.
+ *
+ * Like Privacy, translated closely rather than rewritten. The liability and
+ * "do not rely on this" sections are the point of the page, and a softer
+ * Turkish version that hedged them would defeat it.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Siteyi kullanmak</h2>
+<p>
+  Compass Hub ücretsizdir, hesap gerektirmez ve ölçümleri kişisel ya da ticari, dilediğiniz her şey
+  için kullanabilirsiniz. Bu sayfada yazanların ötesinde kabul edilecek bir şey yok. Yalnızca
+  araçları otomatik isteklerle yormayın: dayandıkları coğrafi kodlama ücretsiz bir hizmettir ve onu
+  kötüye kullanmak herkes için bozar.
+</p>
+
+<h2>Hassasiyet ve sınırları</h2>
+<p>
+  Bu sayıların doğru olması için epeyce emek harcanıyor ve yayına çıkmadan önce yayımlanmış tablolara
+  ve fiziksel özdeşliklere karşı denetleniyorlar. Bu bir garanti ile aynı şey değildir.
+</p>
+<p>
+  Pusula, cihazınızdaki manyetometreyle sınırlıdır; o da kayan, kalibrasyon isteyen ve yakındaki
+  metal, mıknatıs ya da elektrik akımıyla epeyce çekilebilen küçük bir sensördür. Yönünüzün ne kadar
+  doğru olduğuna karar veren yazılım değildir. Güneş ve ay saatleri bulunduğunuz yükseltide düz bir
+  ufuk varsayar, dolayısıyla tepeler, binalar ve ağaçlar gerçekte gördüğünüzü kaydırır. Aramadan
+  gelen konumlar ancak arkalarındaki coğrafi kodlama kadar iyidir ve yapıştırılan koordinatlar
+  cihazınızın saat dilimini kullanır, çünkü burada yeryüzündeki bir noktayı saat dilimine çevirebilecek
+  hiçbir şey yok. Siz kendiniz seçmeden önce karşınıza gelen konum, bağlantınızdan alınan kaba bir
+  tahmindir — en iyi ihtimalle doğru şehir, bir VPN’in ardındaysa bambaşka bir yer. Göründüğü her
+  yerde “Yaklaşık” diye etiketlenir ve bir yer seçmek onun yerini alır.
+</p>
+
+<h2>Önemli olduğu yerde yalnızca buna güvenmeyin</h2>
+<p>
+  Bu, tüketici donanımı üzerinde çalışan bir tarayıcı aracıdır. Seyrüsefer için sertifikalı değildir
+  ve kendisine bel bağlanacak şekilde yapılmamıştır. Denizdeyseniz, dağdaysanız, uçuyorsanız,
+  çalışıyorsanız ya da yanlış bir yönün veya yanlış bir batış saatinin birini tehlikeye atabileceği
+  başka herhangi bir yerdeyseniz, uygun donanım taşıyın ve buradaki her şeyi en fazla kaba bir ikinci
+  görüş olarak değerlendirin. Aksini yaparsanız olacaklardan sorumlu tutulamam.
+</p>
+
+<h2>Olduğu gibi ve sorumluluk kabul edilmeden</h2>
+<p>
+  Site olduğu gibi ve erişilebilir olduğu ölçüde sunulur; doğruluk, belirli bir amaca uygunluk ya da
+  kesintisiz erişilebilirliğe dair zımni garantiler dâhil olmak üzere açık veya zımni hiçbir garanti
+  verilmez. Yasanın izin verdiği azami ölçüde, sitenin kullanımından ya da kullanılamamasından doğan
+  hiçbir kayıp, yaralanma veya zarardan sorumlu değilim.
+</p>
+
+<h2>Denetimim dışındakiler</h2>
+<p>
+  Şehir araması ve yükseklik sorguları, kendi koşulları olan üçüncü taraf bir hizmet olan
+  Open-Meteo’dan geliyor. Değişirse, yavaşlarsa ya da ortadan kalkarsa güneş ve ay sayfalarının bir
+  kısmı çalışmayı bırakır; bu benim söz verebileceğim bir şey değil.
+</p>
+
+<h2>Değişiklikler</h2>
+<p>
+  Araçlar güncelleniyor ve arada bir bu koşullar da güncelleniyor — üstteki tarih en son ne zaman
+  olduğunu söylüyor. Bundan sonra siteyi kullanmayı sürdürmek, yürürlükteki sürümü kabul etmenin
+  yoludur. Burada anlaşılmayan bir şey varsa,{' '}
+  <a href={localePath(lang, 'contact')}>sorun</a>.
+</p>

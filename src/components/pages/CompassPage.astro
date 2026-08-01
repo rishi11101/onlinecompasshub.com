@@ -1,0 +1,106 @@
+---
+/**
+ * The compass page, in one language.
+ *
+ * The routes are thin: `/` renders this with `lang="en"`, `/[lang]/` renders
+ * it with whatever locale the path names. Layout, spacing and the instrument
+ * are therefore shared by construction rather than by discipline — there is no
+ * second copy of this file to drift.
+ */
+import Layout from '../../layouts/Layout.astro';
+import CompassCard from '../CompassCard.astro';
+import SiteNav from '../SiteNav.astro';
+import Faq from '../Faq.astro';
+import { compassArticles } from '../../i18n/articles.ts';
+import type { Locale } from '../../i18n/config.ts';
+import { getDictionary } from '../../i18n/index.ts';
+import { appSchema } from '../../i18n/schema.ts';
+import { faqPageSchema } from '../../lib/faq.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const d = getDictionary(lang);
+const ui = d.ui.compass;
+const meta = d.meta.home;
+const faqs = d.faq.home;
+
+const Article = compassArticles[lang];
+
+/**
+ * No aggregateRating, and no invented download counts — this ships with the
+ * claims the page can actually stand behind.
+ */
+const schema = [appSchema(lang, 'home', Astro.site), faqPageSchema(faqs)];
+---
+
+<Layout
+  lang={lang}
+  page="home"
+  title={meta.title}
+  description={meta.description}
+  ogTitle={meta.ogTitle}
+  ogImage="/og/compass.png"
+  schema={schema}
+>
+  <div class="relative overflow-hidden">
+    <!-- Warm paper texture. Decorative, painted once, never animated. -->
+    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+    <div class="bg-glow pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+
+    <SiteNav lang={lang} page="home" current="home" />
+
+    <main id="main" class="relative z-10">
+      <!-- The instrument still owns exactly one screen. 48px is the nav above
+           it, which is in normal flow, so subtracting it keeps the tool and the
+           nav together at 100dvh and puts the article below the fold rather
+           than pushing the dial up it. `.oc-dial` measures against the same
+           budget, so the two stay in agreement. -->
+      <div
+        class="gutter mx-auto flex min-h-[calc(100dvh-48px)] w-full max-w-[680px] flex-col items-center justify-center py-4"
+      >
+        <!-- No brand mark here. The nav already carries it eight rems up, and on
+             a page whose whole job is to get an instrument above the fold, 46px
+             of vertical space is worth more as dial than as a second logo. -->
+        <div class="flex flex-col items-center text-center">
+          <h1
+            translate="no"
+            class="font-display text-[clamp(28px,7.5vw,40px)] font-extrabold leading-[1.05] tracking-[-0.02em] text-ink"
+          >
+            {ui.h1}
+          </h1>
+
+          <!-- No width cap: the container governs it, so this wraps to two
+               lines on a phone and settles onto one on desktop.
+
+               This is the line the dial's height budget is calibrated against:
+               `.oc-dial` reserves 402px of chrome assuming this wraps to at
+               most TWO lines at 360px. A translation that runs to three pushes
+               the controls below the fold, so it has to be shortened rather
+               than the budget loosened. -->
+          <p class="mt-1.5 text-pretty text-[16px] leading-[1.5] text-ink-2">
+            {ui.subtitle}
+          </p>
+        </div>
+
+        <div class="mt-5 w-full">
+          <CompassCard lang={lang} />
+        </div>
+      </div>
+
+      <!-- Below the fold. Deliberately outside the instrument's screen so it
+           costs the tool nothing, and deliberately not a wall of prose: the
+           headings are the questions people actually arrive with. -->
+      <article class="oc-prose gutter oc-measure pb-20 pt-6">
+        <Article lang={lang} />
+      </article>
+
+      <Faq items={faqs} title={d.ui.common.faqTitle} class="gutter oc-measure pb-20">
+        <p class="oc-faq-close">{ui.faqClose}</p>
+      </Faq>
+    </main>
+  </div>
+</Layout>

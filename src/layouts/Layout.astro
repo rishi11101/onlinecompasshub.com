@@ -1,9 +1,29 @@
 ---
 import { Font } from 'astro:assets';
 import SiteFooter from '../components/SiteFooter.astro';
+import {
+  DEFAULT_LOCALE,
+  IS_MULTILINGUAL,
+  LOCALES,
+  LOCALE_META,
+  type Locale,
+  type PageId,
+  alternatesFor,
+  localePath,
+} from '../i18n/config.ts';
+import { getDictionary } from '../i18n/index.ts';
 import '../styles/global.css';
 
 interface Props {
+  /** Which language this page is in. Drives `lang`, hreflang and og:locale. */
+  lang: Locale;
+  /**
+   * Which page, so the alternates and the switcher can point at this page's
+   * own translation rather than the locale's home. Omitted on the error
+   * pages, which exist only in English — Cloudflare serves one `/404.html`
+   * for every unmatched path, so a per-locale copy would never be reached.
+   */
+  page?: PageId;
   title: string;
   description: string;
   /** Share card under /og/. Each tool has its own so a link previews as itself. */
@@ -21,6 +41,8 @@ interface Props {
 }
 
 const {
+  lang,
+  page,
   title,
   description,
   ogImage = '/og/compass.png',
@@ -35,10 +57,27 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 // previews — resolves them without a document base to lean on.
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL(ogImage, Astro.site);
+
+const localeMeta = LOCALE_META[lang];
+const dict = getDictionary(lang);
+
+/**
+ * Alternates are emitted only once a second language exists, and only for a
+ * page that HAS translations. A lone self-referential hreflang is legal but
+ * says nothing, and while English ships alone it would be the only difference
+ * between this refactor's output and the site it replaced.
+ */
+const alternates = IS_MULTILINGUAL && page ? alternatesFor(page) : [];
+
+/** Annotated for the reason documented in `LanguageSwitcher.astro`. */
+const otherLocales: Locale[] = LOCALES.filter((l) => l !== lang);
 ---
 
 <!doctype html>
-<html lang="en">
+{/* `dir` only when it is not the default. Emitting dir="ltr" everywhere would
+    be harmless and correct, and would also be the one byte of difference
+    between this refactor and the site it replaced. */}
+<html lang={localeMeta.htmlLang} dir={localeMeta.dir === 'rtl' ? 'rtl' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -48,6 +87,25 @@ const ogImageUrl = new URL(ogImage, Astro.site);
         so declaring one is meaningless, and pairing it with noindex is a
         contradictory pair of signals. */}
     {!noindex && <link rel="canonical" href={canonical} />}
+
+    {/* Every language this page exists in, each pointing at the others AND at
+        itself — Google discards a set where the return links are incomplete.
+        `x-default` names the version for a searcher whose language is none of
+        them, which is English at the site root. */}
+    {
+      alternates.map((a) => (
+        <link rel="alternate" hreflang={a.hreflang} href={new URL(a.path, Astro.site)} />
+      ))
+    }
+    {
+      alternates.length > 0 && page && (
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={new URL(localePath(DEFAULT_LOCALE, page), Astro.site)}
+        />
+      )
+    }
 
     <meta name="theme-color" content="#F1EADD" />
     <meta name="color-scheme" content="light" />
@@ -69,7 +127,14 @@ const ogImageUrl = new URL(ogImage, Astro.site);
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Compass Hub" />
-    <meta property="og:locale" content="en" />
+    <meta property="og:locale" content={localeMeta.ogLocale} />
+    {
+      IS_MULTILINGUAL &&
+        page &&
+        otherLocales.map((l) => (
+          <meta property="og:locale:alternate" content={LOCALE_META[l].ogLocale} />
+        ))
+    }
     <meta property="og:title" content={ogTitle ?? title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -119,9 +184,9 @@ const ogImageUrl = new URL(ogImage, Astro.site);
       href="#main"
       class="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-control focus-visible:bg-accent focus-visible:px-4 focus-visible:py-2 focus-visible:text-surface"
     >
-      Skip to main content
+      {dict.ui.common.skipToContent}
     </a>
     <slot />
-    <SiteFooter />
+    <SiteFooter lang={lang} page={page ?? 'home'} />
   </body>
 </html>

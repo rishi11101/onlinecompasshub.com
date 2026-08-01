@@ -1,0 +1,248 @@
+---
+/**
+ * The sun page, in one language. See `CompassPage.astro` for why the routes
+ * are thin wrappers around this.
+ */
+import Layout from '../../layouts/Layout.astro';
+import SiteNav from '../SiteNav.astro';
+import SkyDial from '../SkyDial.astro';
+import LocationBar from '../LocationBar.astro';
+import DateBar from '../DateBar.astro';
+import FacingToggle from '../FacingToggle.astro';
+import Faq from '../Faq.astro';
+import { BUNDLE_ID, serializeBundle, sunBundle } from '../../i18n/bundle.ts';
+import { sunArticles } from '../../i18n/articles.ts';
+import { type Locale, LOCALE_META, localePath } from '../../i18n/config.ts';
+import { getDictionary } from '../../i18n/index.ts';
+import { appSchema } from '../../i18n/schema.ts';
+import { faqPageSchema } from '../../lib/faq.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const d = getDictionary(lang);
+const ui = d.ui.sun;
+const meta = d.meta.sun;
+const faqs = d.faq.sun;
+
+const Article = sunArticles[lang];
+
+/**
+ * The stat cells are set in caps, and casing is language-dependent.
+ *
+ * Turkish has two i's: dotted i/İ and dotless ı/I. `toUpperCase()` applies the
+ * invariant mapping and turns "Yükseklik" into "YÜKSEKLIK", which to a Turkish
+ * reader is a misspelling — it should be "YÜKSEKLİK". `toLocaleUpperCase` with
+ * the page's own tag gets it right, and is a no-op everywhere else.
+ */
+const caps = (s: string): string => s.toLocaleUpperCase(LOCALE_META[lang].htmlLang);
+
+const schema = [appSchema(lang, 'sun', Astro.site), faqPageSchema(faqs)];
+
+/** Three, deliberately. Everything else lives behind "More sun times". */
+const primaryStats = ['altitude', 'sunrise', 'sunset'] as const;
+
+/**
+ * Nautical and astronomical twilight were already being solved for on every
+ * location change and then thrown away. They cost nothing extra to show, and
+ * they are the rows anyone photographing a night sky actually came for.
+ */
+const moreStats = [
+  'noon',
+  'peak',
+  'daylength',
+  'astro-dawn',
+  'nautical-dawn',
+  'dawn',
+  'golden-end',
+  'golden-start',
+  'dusk',
+  'nautical-dusk',
+  'astro-dusk',
+] as const;
+---
+
+<Layout
+  lang={lang}
+  page="sun"
+  title={meta.title}
+  description={meta.description}
+  ogTitle={meta.ogTitle}
+  ogImage="/og/sun.png"
+  schema={schema}
+>
+  <div class="relative min-h-[100dvh] overflow-hidden">
+    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+    <div class="bg-glow pointer-events-none absolute inset-x-0 top-0 z-0" aria-hidden="true"></div>
+
+    <div class="relative z-10 flex min-h-[100dvh] flex-col">
+      <SiteNav lang={lang} page="sun" current="sun" />
+
+      <!-- main is no longer width-capped. The instrument keeps its 560px column
+           below; the article and FAQ use the site-wide reading measure, which is
+           wider. They shared one container before, and the copy inherited a width
+           chosen for the dial. -->
+      <main id="main" class="gutter mx-auto w-full pb-14 pt-1">
+        <div class="mx-auto w-full max-w-[680px]">
+          <header class="text-center">
+            <h1
+              class="font-display text-[clamp(26px,6.5vw,34px)] font-extrabold leading-[1.05] tracking-[-0.02em] text-ink"
+            >
+              {ui.h1}
+            </h1>
+            <p class="mt-1 text-[14.5px] leading-[1.45] text-ink-2">{ui.subtitle}</p>
+          </header>
+
+          <div class="mt-3">
+            <LocationBar lang={lang} />
+            <DateBar lang={lang} body="sun" />
+          </div>
+
+          <section
+            class="mt-2.5 rounded-card border border-hairline bg-surface p-[clamp(16px,4vw,22px)] shadow-[0_1px_0_rgb(255_255_255/0.8)_inset,0_40px_80px_-46px_rgb(38_37_31/0.5)]"
+            aria-labelledby="sky-card-title"
+          >
+            <h2 id="sky-card-title" class="sr-only">{ui.cardTitle}</h2>
+
+            <SkyDial lang={lang} body="sun" title={ui.dialTitle} />
+
+            <FacingToggle lang={lang} />
+
+            <!-- The answer, in words first. The bearing is for people who
+                 already think in bearings; everyone else reads the line above. -->
+            <div class="mt-3 text-center">
+              <p class="text-[11px] font-semibold tracking-[0.14em] text-ink-4">
+                {ui.directionOverline}
+              </p>
+              <p
+                id="sun-direction"
+                class="mt-1 font-display text-[clamp(24px,6.5vw,31px)] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink"
+              >
+                —
+              </p>
+              <!-- "Azimuth" sits in the static markup rather than being written
+                   by the script, so the term is in the crawled HTML even though
+                   the number itself only exists once a location resolves. Muted,
+                   because the degrees are the reading and this is just the name
+                   for them — "from north" stays for anyone who doesn't know it. -->
+              <p class="tnum mt-1 text-[13px] font-semibold text-ink-3">
+                <span class="mr-1.5 font-normal text-ink-4">{d.ui.sky.azimuthLabel}</span>
+                <span id="sun-azimuth">&nbsp;</span>
+              </p>
+            </div>
+
+            <p
+              id="sun-note"
+              aria-live="polite"
+              class="mt-2 min-h-[18px] px-2 text-center text-[12.5px] leading-[1.35] text-ink-3"
+            >
+            </p>
+          </section>
+
+          <section class="mt-2.5 grid grid-cols-3 gap-2" aria-label={ui.statsLabel}>
+            {
+              primaryStats.map((id) => (
+                <div class="rounded-control border border-hairline bg-surface px-2.5 py-3 text-center">
+                  <p class="text-[10.5px] font-semibold tracking-[0.12em] text-ink-4">
+                    {caps(ui.stats[id])}
+                  </p>
+                  <p
+                    id={`stat-${id}`}
+                    class="mt-1 font-display text-[clamp(15px,4.2vw,18px)] font-extrabold tracking-[-0.01em] text-ink"
+                  >
+                    —
+                  </p>
+                </div>
+              ))
+            }
+          </section>
+
+          <!-- Native <details>: the depth stays available and indexable without
+               costing the default view a single pixel of clutter. -->
+          <details class="oc-more mt-2 rounded-control border border-hairline bg-surface">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between px-3.5 py-3 text-[13.5px] font-semibold text-ink-2 [touch-action:manipulation] hover:text-ink"
+            >
+              {ui.moreLabel}
+              <span class="oc-chevron text-[11px] text-ink-4" aria-hidden="true">▼</span>
+            </summary>
+            <div class="border-t border-hairline">
+              {
+                moreStats.map((id, i) => (
+                  <div
+                    class:list={[
+                      'flex items-baseline justify-between gap-3 px-3.5 py-2.5',
+                      i > 0 && 'border-t border-hairline',
+                    ]}
+                  >
+                    <span class="text-[13px] text-ink-2">{ui.stats[id]}</span>
+                    <span id={`stat-${id}`} class="shrink-0 text-[13.5px] font-semibold text-ink">
+                      —
+                    </span>
+                  </div>
+                ))
+              }
+            </div>
+
+            <!-- Why a row can read "None" rather than a time. Inside the
+                 details, next to the rows it explains. -->
+            <p
+              id="sun-twilight-note"
+              hidden
+              class="border-t border-hairline px-3.5 py-2.5 text-[12px] leading-[1.4] text-ink-3"
+            >
+            </p>
+          </details>
+
+          <p class="mt-2.5 px-2 text-center text-[11.5px] leading-[1.45] text-ink-4">
+            {ui.disclaimer}
+          </p>
+        </div>
+
+        <article class="oc-prose oc-measure pt-8">
+          <Article />
+        </article>
+
+        <Faq items={faqs} title={d.ui.common.faqTitle} class="oc-measure">
+          <!-- `{' '}` because Astro drops the whitespace at a line break that
+               sits directly against an element, which welded "the" to the link. -->
+          <p class="oc-faq-close">
+            {ui.faqClose.before}<a href={localePath(lang, 'home')}>{ui.faqClose.link}</a>{
+              ui.faqClose.after
+            }
+          </p>
+        </Faq>
+      </main>
+    </div>
+  </div>
+</Layout>
+
+{/* This locale's strings for `scripts/sun-page.ts` and the shared controller. */}
+<script
+  type="application/json"
+  id={BUNDLE_ID}
+  is:inline
+  set:html={serializeBundle(sunBundle(lang))}
+/>
+
+<style>
+  .oc-more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .oc-more[open] .oc-chevron {
+    transform: rotate(180deg);
+  }
+
+  .oc-chevron {
+    display: inline-block;
+    transition: transform 150ms ease;
+  }
+</style>
+
+<script>
+  import '../../scripts/sun-page';
+</script>

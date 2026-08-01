@@ -42,6 +42,9 @@ import {
   startOfLocalDate,
   startOfLocalDay,
 } from '../lib/time.ts';
+import { bundle } from './i18n-runtime.ts';
+// Type-only, so nothing from the dictionary registry reaches this bundle.
+import type { SunBundle } from '../i18n/bundle.ts';
 
 export const el = <T extends Element>(id: string): T => document.getElementById(id) as unknown as T;
 
@@ -65,6 +68,18 @@ export interface SkyPageHooks {
 }
 
 export function createSkyPage(hooks: SkyPageHooks): void {
+  /**
+   * Only the shared half of the bundle is read here. `SunBundle` is named
+   * purely because it and `MoonBundle` have an identical base and TypeScript
+   * needs one of them; nothing below touches the body-specific slice.
+   */
+  const {
+    sky: SKY,
+    locale: L,
+    searchLanguage: SEARCH_LANG,
+    hemisphere: HEMI,
+  } = bundle<SunBundle>();
+
   const nameEl = el<HTMLElement>('loc-name');
   const subEl = el<HTMLElement>('loc-sub');
   const changeBtn = el<HTMLButtonElement>('loc-change');
@@ -170,8 +185,8 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     // "Approximate" leads the sub-line rather than getting its own banner: the
     // sub-line already reserves its height, so saying it here costs no layout
     // shift, and it sits directly beside the Change button that fixes it.
-    const bits = next.approximate ? ['Approximate'] : [];
-    bits.push(formatCoords(next.lat, next.lon), formatZoneLabel(now(), next.timezone));
+    const bits = next.approximate ? [SKY.approximate] : [];
+    bits.push(formatCoords(next.lat, next.lon, HEMI), formatZoneLabel(now(), next.timezone, L));
     if (next.elevation) bits.push(`${Math.round(next.elevation)} m`);
     subEl.textContent = bits.join(' · ');
 
@@ -195,12 +210,12 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     if (!place) return;
     const today = viewingToday();
 
-    dateLabel.textContent = today ? 'Today' : formatDateLabel(dayStart, place.timezone);
+    dateLabel.textContent = today ? SKY.todayLabel : formatDateLabel(dayStart, place.timezone, L);
     dateInput.value = dayKey;
     dateToday.hidden = today && live;
 
     const shown = viewMs();
-    timeLabel.textContent = formatTime(shown, place.timezone);
+    timeLabel.textContent = formatTime(shown, place.timezone, L);
     // Don't fight the user's finger mid-drag.
     if (document.activeElement !== timeRange) {
       timeRange.value = String(Math.round((shown - dayStart) / 60000));
@@ -287,10 +302,10 @@ export function createSkyPage(hooks: SkyPageHooks): void {
   locateBtn.addEventListener('click', async () => {
     msgEl.textContent = '';
     try {
-      setPlace(await withBusy(locateBtn, 'Locating…', locateDevice));
+      setPlace(await withBusy(locateBtn, SKY.locating, () => locateDevice(HEMI)));
       setPanel(false);
     } catch {
-      msgEl.textContent = 'Could not get your location. Allow location access, or search for a city.';
+      msgEl.textContent = SKY.locateFailed;
     }
   });
 
@@ -310,7 +325,7 @@ export function createSkyPage(hooks: SkyPageHooks): void {
 
       const meta = document.createElement('span');
       meta.className = 'shrink-0 text-[11.5px] text-ink-4';
-      meta.textContent = formatZoneLabel(now(), p.timezone);
+      meta.textContent = formatZoneLabel(now(), p.timezone, L);
 
       btn.append(label, meta);
       btn.addEventListener('click', () => {
@@ -328,7 +343,7 @@ export function createSkyPage(hooks: SkyPageHooks): void {
 
   function renderRecents(): void {
     const recents = loadRecents();
-    msgEl.textContent = recents.length ? 'Recent' : '';
+    msgEl.textContent = recents.length ? SKY.recent : '';
     renderOptions(recents);
   }
 
@@ -353,7 +368,7 @@ export function createSkyPage(hooks: SkyPageHooks): void {
       const lat = Number(coords[1]);
       const lon = Number(coords[2]);
       if (Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-        msgEl.textContent = 'Latitude must be within ±90 and longitude within ±180.';
+        msgEl.textContent = SKY.coordsOutOfRange;
         resultsEl.textContent = '';
         return;
       }
@@ -361,7 +376,7 @@ export function createSkyPage(hooks: SkyPageHooks): void {
       // in it is unreadable. setPlace raises the persistent banner instead.
       msgEl.textContent = '';
       resultsEl.textContent = '';
-      setPlace(await placeFromCoords(lat, lon));
+      setPlace(await placeFromCoords(lat, lon, HEMI));
       setPanel(false);
       searchInput.value = '';
       return;
@@ -373,15 +388,15 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     inflight?.abort();
     inflight = new AbortController();
 
-    msgEl.textContent = 'Searching…';
+    msgEl.textContent = SKY.searching;
     try {
-      const hits = await searchPlaces(query, inflight.signal);
+      const hits = await searchPlaces(query, SEARCH_LANG, inflight.signal);
       if (token !== searchToken) return;
-      msgEl.textContent = hits.length ? '' : 'No matching place found.';
+      msgEl.textContent = hits.length ? '' : SKY.noResults;
       renderOptions(hits);
     } catch (err) {
       if ((err as Error).name === 'AbortError' || token !== searchToken) return;
-      msgEl.textContent = 'Search is unavailable. Try again, or paste coordinates.';
+      msgEl.textContent = SKY.searchFailed;
       resultsEl.textContent = '';
     }
   }
@@ -451,21 +466,18 @@ export function createSkyPage(hooks: SkyPageHooks): void {
       if (btn.getAttribute('aria-pressed') === 'true') return;
 
       btn.dataset.busy = 'true';
-      facingHint.textContent = 'Starting compass…';
+      facingHint.textContent = SKY.facingStarting;
       // Must be inside the click: iOS only grants motion access from a gesture.
       const state = await feed.start();
       delete btn.dataset.busy;
 
       if (state === 'live') {
         setFacing(true);
-        facingHint.textContent = 'Turn until the marker reaches the top.';
+        facingHint.textContent = SKY.facingLive;
         return;
       }
       setFacing(false);
-      facingHint.textContent =
-        state === 'blocked'
-          ? 'Motion access is blocked. Allow it for this site, then tap Facing again.'
-          : 'This device has no compass sensor.';
+      facingHint.textContent = state === 'blocked' ? SKY.facingBlocked : SKY.facingUnsupported;
     });
   }
 
@@ -499,7 +511,7 @@ export function createSkyPage(hooks: SkyPageHooks): void {
       }
     }
 
-    const fromUrl = placeFromUrl();
+    const fromUrl = placeFromUrl(HEMI);
     if (fromUrl) {
       // A shared link shouldn't quietly overwrite the recipient's own place.
       setPlace(fromUrl, false, sharedDate);
@@ -516,7 +528,7 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     // page load is how sites train people to reflexively hit Block.
     if (await geolocationAlreadyGranted()) {
       try {
-        setPlace(await locateDevice());
+        setPlace(await locateDevice(HEMI));
         return;
       } catch {
         /* fall through */
@@ -528,14 +540,14 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     // sensor and no third party, and turns a blank instrument into a working
     // one. It is labelled as approximate and not remembered, so it never
     // hardens into a place the user appears to have chosen.
-    const guess = await placeFromEdge();
+    const guess = await placeFromEdge(HEMI);
     if (guess) {
       setPlace(guess, false, sharedDate);
       return;
     }
 
     setPanel(true);
-    msgEl.textContent = 'Search a city, or use your current location.';
+    msgEl.textContent = SKY.startPrompt;
   }
 
   void start();

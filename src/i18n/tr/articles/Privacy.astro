@@ -1,0 +1,111 @@
+---
+/**
+ * Turkish privacy page.
+ *
+ * Translated closely rather than rewritten. Every paragraph makes a specific
+ * factual claim about what leaves the browser and where it goes; the storage
+ * keys, service names and the scope of each statement match the English
+ * exactly, with nothing softened or added.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Pusula</h2>
+<p>
+  Pusula, telefonunuzun hareket sensörlerini okur ve bunları tarayıcının içinde bir yöne çevirir. Bu
+  hesapta hiçbir ağ isteği yer almaz: yönünüz hiçbir yere gönderilmez, çünkü diğer uçta onu isteyen
+  bir şey yoktur.
+</p>
+<p>
+  Gerçek kuzeyin, yönün ihtiyaç duymadığı tek bir şeye ihtiyacı var: manyetik sapmayı sorgulamak için
+  kabaca nerede olduğunuz. Bunun için aşağıda anlatılan yaklaşık konumu kullanır, dolayısıyla izin
+  penceresi çıkmaz ve üçüncü taraflara çağrı yapılmaz. Modelin kendisi sayfayla birlikte sunulan bir
+  dosyadır, birinin API’sine yapılan bir sorgu değil — yalnızca konum alınır, o da sadece mod
+  değiştirdiğinizde.
+</p>
+
+<h2>Güneş ve ay sayfaları</h2>
+<p>Bunların nerede olduğunuzu bilmesi gerekir. Siz söylediğinizde tarayıcınızdan iki şey çıkar:</p>
+<ul>
+  <li>
+    Bir şehir aradığınızda yazdığınız metin, koordinata, saat dilimine ve arazi yüksekliğine
+    dönüştürülmek üzere Open-Meteo’nun coğrafi kodlama hizmetine gönderilir.
+  </li>
+  <li>
+    “Konumumu kullan” seçeneğini kullandığınızda ya da koordinat yapıştırdığınızda, bu koordinatlar —
+    dört ondalık basamağa yuvarlanmış hâlde — yüksekliği sorgulamak için Open-Meteo’ya gönderilir;
+    yükseklik gün doğumunu her yüz metrede birkaç dakika kaydırır.
+  </li>
+</ul>
+<p>
+  Open-Meteo, API anahtarı olmadan kullanılan ücretsiz bir hava durumu ve coğrafi kodlama hizmetidir;
+  dolayısıyla istekler, olağan ağ üstverisinin ötesinde sizi ya da bu siteyi bağlayan hiçbir tanımlayıcı
+  taşımaz. O istekleri nasıl işledikleri benim değil onların meselesidir ve sizin için önemliyse
+  okumaya değer. Oturumunuza dair başka hiçbir şey eklenmez.
+</p>
+
+<h2>Başlangıçta gördüğünüz yaklaşık konum</h2>
+<p>
+  Siz geldiğinizde araçlar boş kalmasın diye, gösterilen ilk konum kendi bağlantınızdan alınan kaba
+  bir tahmindir. Bir sunucuya ulaşan her istek, geldiği ağ adresini taşır; bu sayfaları sunan sunucu
+  da sayfayı göndermeden önce bunu bir şehre çevirir — izin penceresi yok, sensör yok, araya giren
+  üçüncü taraf yok, çünkü bilgi zaten isteğin bir parçasıydı. Gerçek kuzeye geçtiğinizde pusula da
+  aynı tahmini kullanır.
+</p>
+<p>
+  Bu bir şehirdir, bir sokak değil; bir VPN’in ardındaysanız da o VPN’in çıktığı yerdir. Konumun
+  yanında “Yaklaşık” yazmasının ve hemen yanında Değiştir düğmesinin durmasının sebebi budur: bir
+  şehir seçin ya da cihazınızın kendi konumunu kullanın, tahmin yerini ona bırakır. Tahminin kendisi
+  saklanmaz ve ona dair hiçbir kayıt tutulmaz.
+</p>
+
+<h2>Cihazınızda ne saklanıyor</h2>
+<p>
+  Tarayıcınızın yerel deposunda iki kayıt; görmek isterseniz ikisi de geliştirici araçlarından
+  okunabilir:
+</p>
+<ul>
+  <li><strong>och:place</strong> — en son baktığınız konum, sayfa onunla açılsın diye.</li>
+  <li><strong>och:recents</strong> — yeniden yazmak zorunda kalmayın diye en fazla beş yakın zamanlı yer.</li>
+</ul>
+<p>
+  İkisi de tarayıcınızda kalır ve hiçbir zaman yüklenmez. Site verilerini temizlemek bunları siler ve
+  araçlar onlarsız da çalışmayı sürdürür — yalnızca sizden yeniden bir konum istenir.
+</p>
+
+<h2>Koordinatlarınız adres çubuğunda kalıyor</h2>
+<p>
+  Bunu açıkça söylemekte fayda var, çünkü gözden kaçması kolay. Bir konum seçtiğinizde güneş ve ay
+  sayfaları onu sayfa adresine yazar, böylece görünüm yer imine eklenebilir ya da paylaşılabilir. Bu
+  bilinçli bir özellik, ama şu anlama da geliyor: birine gönderdiğiniz bağlantı, baktığınız yeri — ve
+  belki tarihi ile saati — birlikte taşır. Bu sizin için önemliyse sade adresi paylaşın.
+</p>
+
+<h2>Analitik ve sunucu kayıtları</h2>
+<p>
+  Bu site, kaç kişinin kullandığını ve üç araçtan hangisini kullandığını kabaca görmek için Google
+  Analytics kullanıyor. Bu, olağan analitik çerezlerini ve olağan kaba bilgileri içeriyor — yaklaşık
+  bölge, cihaz türü, hangi sayfaların açıldığı, ziyaretin nereden geldiği. Bana ay sayfasının
+  kullanıldığını söylüyor, kimin kullandığını değil.
+</p>
+<p>
+  Bu sayfaları sunan sunucu, her web sunucusunun olağan biçimde yaptığı gibi, IP adreslerini de içeren
+  standart istek kayıtlarını tutuyor.
+</p>
+<p>
+  Bunların hiçbiri satılmıyor ve hiçbiri reklam ya da model eğitimi için kimseye aktarılmıyor. Burada
+  reklam yayınlamıyorum ve yayınlamayı da düşünmüyorum.
+</p>
+
+<h2>Değişiklikler ve bunlarla ilgili sorular</h2>
+<p>
+  Sitenin verilerle yaptığı şey değişirse bu sayfa da onunla birlikte değişir ve üstteki tarih ilerler.
+  Sormak ya da silinmesini istemek istediğiniz her şey için{' '}
+  <a href={localePath(lang, 'contact')}>bana yazın</a> — küçük bir site ve okuyan ben olacağım.
+</p>

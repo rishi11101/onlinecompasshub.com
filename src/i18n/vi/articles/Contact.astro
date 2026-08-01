@@ -1,0 +1,51 @@
+---
+/**
+ * Vietnamese contact page. No `<style>` block — see the note in `i18n/articles.ts`.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+/** One address, every language. */
+const email = 'contact@onlinecompasshub.com';
+---
+
+<p class="oc-contact-card">
+  <a href={`mailto:${email}`}>{email}</a>
+</p>
+
+<h2>Nếu có gì đó trông sai</h2>
+<p>
+  Đây là loại tin nhắn tôi mong nhận nhất. Một công cụ như thế này chỉ đáng dùng khi các con số đáng
+  tin, nên một số đo trông lạ có giá trị với tôi hơn một lời khen. Để đỡ phải hỏi đi hỏi lại, sẽ rất
+  hữu ích nếu bạn kèm theo:
+</p>
+<ul>
+  <li>Trang nào — la bàn, mặt trời hay mặt trăng.</li>
+  <li>
+    Địa điểm và ngày bạn đang xem. Trang mặt trời và mặt trăng đều đưa cả hai vào thanh địa chỉ, nên
+    dán URL vào là đủ hết trong một lần.
+  </li>
+  <li>Bạn mong đợi con số nào, và thực tế hiện ra con số nào.</li>
+  <li>Thiết bị và trình duyệt của bạn, nếu là chuyện của la bàn — phương hướng phụ thuộc rất nhiều vào phần cứng.</li>
+</ul>
+<p>
+  Với chừng đó tôi thường tái hiện được đúng số đo bạn đã thấy, và đó là phần lớn công việc. Không có
+  thì tôi chỉ đoán.
+</p>
+
+<h2>Mọi chuyện khác</h2>
+<p>
+  Góp ý, một tính năng bạn cứ mong có, một cách dùng tôi chưa nghĩ tới, hay thắc mắc về cách tính
+  một thứ gì đó — tất cả đều được hoan nghênh. Nếu bạn hỏi về dữ liệu thì{' '}
+  <a href={localePath(lang, 'privacy')}>trang quyền riêng tư</a> có lẽ đã trả lời, nhưng nếu chưa
+  thì cứ hỏi.
+</p>
+<p>
+  Đây là một trang nhỏ do một người vận hành, nên trả lời sẽ không tức thì. Nhưng mọi thư đều được
+  đọc.
+</p>

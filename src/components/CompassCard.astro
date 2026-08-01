@@ -5,23 +5,39 @@
  */
 import QRCode from 'qrcode';
 import CompassRose from './CompassRose.astro';
+import { BUNDLE_ID, compassBundle, serializeBundle, shareTarget } from '../i18n/bundle.ts';
+import { type Locale, localePath } from '../i18n/config.ts';
+import { getDictionary } from '../i18n/index.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const d = getDictionary(lang);
+const ui = d.ui.compass;
+const msg = d.messages.compass;
+
+// The QR points at THIS locale's compass, so scanning it on a phone continues
+// in the language the visitor was already reading.
+const share = shareTarget(lang, Astro.site);
 
 // Rendered at build time; `qrcode` is a devDependency and never reaches the
 // browser. ~1.5 kB of inline SVG, no runtime cost.
-const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
+const qrSvg = await QRCode.toString(share.url, {
   type: 'svg',
   margin: 0,
   errorCorrectionLevel: 'M',
   color: { dark: '#26251F', light: '#FFFDF8' },
 });
-
 ---
 
 <section
   class="relative w-full rounded-card border border-hairline bg-surface p-[clamp(16px,4vw,24px)] shadow-[0_1px_0_rgb(255_255_255/0.8)_inset,0_40px_80px_-46px_rgb(38_37_31/0.5)]"
   aria-labelledby="oc-card-title"
 >
-  <h2 id="oc-card-title" class="sr-only">Live Compass</h2>
+  <h2 id="oc-card-title" class="sr-only">{ui.cardTitle}</h2>
 
   <!-- mt-4 clears the bearing marker, which hangs 13px above this box. -->
   <div class="oc-dial relative mx-auto mt-4 aspect-square">
@@ -33,7 +49,7 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
     </div>
 
     <svg viewBox="0 0 200 200" class="absolute inset-0 size-full" role="img" aria-labelledby="oc-svg-title">
-      <title id="oc-svg-title">Compass dial showing the current heading</title>
+      <title id="oc-svg-title">{ui.dialTitle}</title>
       <defs>
         <radialGradient id="oc-face" cx="50%" cy="36%" r="70%">
           <stop offset="0%" stop-color="#FFFDF8"></stop>
@@ -45,7 +61,7 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
       <circle cx="100" cy="100" r="99.5" fill="none" stroke="rgb(38 37 31 / 0.06)" stroke-width="1"></circle>
       <circle cx="100" cy="100" r="92" fill="none" stroke="#A97F3D" stroke-opacity="0.45" stroke-width="1"></circle>
 
-      <CompassRose id="oc-rose" class="rose-pivot" />
+      <CompassRose id="oc-rose" class="rose-pivot" cardinals={d.units.cardinals4} />
     </svg>
 
     <!-- Readout sits above the rose and does not rotate. -->
@@ -53,7 +69,11 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
       class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
       aria-hidden="true"
     >
-      <span id="oc-cardinal" class="font-bold tracking-[0.16em] text-accent">N</span>
+      {/* North in this language, so the resting dial is never labelled in
+          another one before the first reading lands. */}
+      <span id="oc-cardinal" class="font-bold tracking-[0.16em] text-accent"
+        >{d.units.cardinals16[0]}</span
+      >
       <span
         id="oc-deg"
         class="tnum mt-0.5 font-display font-extrabold leading-none tracking-[-0.02em] text-ink"
@@ -100,15 +120,15 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
           stroke-linecap="round"></path>
         <circle id="oc-cal-dot" cx="18" cy="31" r="4.5" fill="#1A6B4A"></circle>
       </svg>
-      <p class="mt-1 text-[13.5px] font-bold leading-tight text-ink">Move Your Phone in a Figure-8</p>
+      <p class="mt-1 text-[13.5px] font-bold leading-tight text-ink">{ui.calHeading}</p>
       <p id="oc-cal-hint" class="text-[12px] leading-[1.35] text-ink-3">
-        Keep it clear of magnets and metal.
+        {msg.calHint}
       </p>
       <button
         id="oc-cal-done"
         type="button"
         class="mt-2 rounded-full bg-bg px-4 py-1.5 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
-        >Done</button
+        >{ui.calDone}</button
       >
     </div>
   </div>
@@ -124,14 +144,14 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
       type="button"
       data-variant="primary"
       class="flex-[2] rounded-control px-4 py-3.5 text-[15.5px] font-bold transition-colors duration-150 [touch-action:manipulation] data-[variant=primary]:bg-accent data-[variant=primary]:text-surface data-[variant=primary]:hover:bg-accent-hover data-[variant=secondary]:bg-bg data-[variant=secondary]:text-ink data-[variant=secondary]:hover:bg-hairline"
-      >Enable Compass</button
+      >{msg.ctaEnable}</button
     >
     <button
       id="oc-coords"
       type="button"
       aria-pressed="false"
       class="flex-1 rounded-control bg-bg px-3 py-3.5 text-[14px] font-semibold text-ink-2 transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline hover:text-ink aria-pressed:text-ink data-[busy]:opacity-60"
-      >Coordinates</button
+      >{ui.coords}</button
     >
   </div>
 
@@ -139,21 +159,21 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
     id="oc-mode"
     class="mt-2.5 flex gap-1 rounded-control bg-bg p-1"
     role="group"
-    aria-label="North Reference"
+    aria-label={ui.modeLabel}
   >
     <button
       type="button"
       data-mode="magnetic"
       aria-pressed="true"
       class="flex-1 rounded-[10px] px-3 py-2.5 text-[13.5px] font-semibold text-ink-2 transition-[background-color,color,box-shadow] duration-150 [touch-action:manipulation] hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(38_37_31/0.12)]"
-      >Magnetic</button
+      >{ui.modeMagnetic}</button
     >
     <button
       type="button"
       data-mode="true"
       aria-pressed="false"
       class="flex-1 rounded-[10px] px-3 py-2.5 text-[13.5px] font-semibold text-ink-2 transition-[background-color,color,box-shadow] duration-150 [touch-action:manipulation] hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(38_37_31/0.12)] data-[busy]:opacity-60"
-      >True North</button
+      >{ui.modeTrue}</button
     >
   </div>
 
@@ -184,24 +204,21 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
     aria-labelledby="oc-modal-title"
   >
     <h2 id="oc-modal-title" class="font-display text-[21px] font-extrabold tracking-[-0.01em]">
-      No Compass Sensor Here
+      {ui.modalTitle}
     </h2>
     <p class="mt-2 text-balance text-[13.5px] leading-[1.5] text-ink-2">
-      Magnetometers are phone hardware — laptops and desktops don't have one, so the dial above is
-      a demo. Scan to open the live compass on your phone.
+      {ui.modalBody}
     </p>
 
     <!-- A dead end here is a wasted click. Sun Position needs only a location
          and a clock, so it runs fully on the machine that just failed this. -->
     <a
-      href="/sun-position/"
+      href={localePath(lang, 'sun')}
       class="mt-3 flex items-center justify-between gap-3 rounded-control bg-bg px-3.5 py-3 text-left transition-colors duration-150 hover:bg-hairline"
     >
       <span class="min-w-0">
-        <span class="block text-[13.5px] font-bold text-ink">Try Sun Position instead</span>
-        <span class="block text-[12px] leading-[1.35] text-ink-3"
-          >Sun direction and sunrise times work on this device.</span
-        >
+        <span class="block text-[13.5px] font-bold text-ink">{ui.modalSunTitle}</span>
+        <span class="block text-[12px] leading-[1.35] text-ink-3">{ui.modalSunNote}</span>
       </span>
       <span aria-hidden="true" class="shrink-0 text-[15px] font-bold text-accent">→</span>
     </a>
@@ -212,13 +229,13 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
       <code
         translate="no"
         class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap px-2 text-left text-[12.5px] text-ink-2"
-        >onlinecompasshub.com</code
+        >{share.label}</code
       >
       <button
         id="oc-copy"
         type="button"
         class="shrink-0 rounded-[10px] bg-surface px-3 py-2 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
-        >Copy</button
+        >{msg.copy}</button
       >
     </div>
 
@@ -230,10 +247,19 @@ const qrSvg = await QRCode.toString('https://onlinecompasshub.com', {
       id="oc-modal-close"
       type="button"
       class="mt-4 w-full rounded-control bg-accent px-4 py-3 text-[15px] font-bold text-surface transition-colors duration-150 [touch-action:manipulation] hover:bg-accent-hover"
-      >Got It</button
+      >{ui.modalClose}</button
     >
   </dialog>
 </section>
+
+{/* The page's strings, read once on boot by `scripts/compass.ts`. Only this
+    locale's slice ships, so adding languages costs the browser nothing. */}
+<script
+  type="application/json"
+  id={BUNDLE_ID}
+  is:inline
+  set:html={serializeBundle(compassBundle(lang, share.url))}
+/>
 
 <style>
   /* One source of truth for the instrument's size. On phones the width wins;

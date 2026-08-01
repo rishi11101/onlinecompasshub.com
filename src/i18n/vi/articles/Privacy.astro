@@ -1,0 +1,111 @@
+---
+/**
+ * Vietnamese privacy page.
+ *
+ * Translated closely rather than rewritten. Every paragraph makes a specific
+ * factual claim about what leaves the browser and where it goes; the storage
+ * keys, service names and the scope of each statement match the English
+ * exactly, with nothing softened or added.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Về la bàn</h2>
+<p>
+  La bàn đọc cảm biến chuyển động trên điện thoại của bạn và chuyển thành phương hướng ngay trong
+  trình duyệt. Phép tính đó hoàn toàn không có yêu cầu mạng nào: phương hướng của bạn không bao giờ
+  được gửi đi đâu cả, vì ở đầu bên kia chẳng có gì cần tới nó.
+</p>
+<p>
+  Bắc thực cần một thứ mà phương hướng không cần: đại khái bạn đang ở đâu, để tra độ từ thiên. Nó
+  dùng đúng vị trí ước chừng mô tả bên dưới, nên không có hộp thoại xin quyền và không có cuộc gọi
+  nào tới bên thứ ba. Bản thân mô hình là một tệp được gửi kèm trang chứ không phải một truy vấn tới
+  API của ai đó — chỉ có vị trí được lấy về, và chỉ khi bạn đổi chế độ.
+</p>
+
+<h2>Về trang mặt trời và mặt trăng</h2>
+<p>Hai trang này cần biết bạn ở đâu. Có hai thứ rời khỏi trình duyệt khi bạn cho biết:</p>
+<ul>
+  <li>
+    Khi bạn tìm một thành phố, đoạn chữ bạn gõ được gửi tới dịch vụ geocoding của Open-Meteo để đổi
+    thành tọa độ, múi giờ và độ cao địa hình.
+  </li>
+  <li>
+    Khi bạn dùng “Dùng vị trí của tôi” hoặc dán tọa độ, các tọa độ đó — làm tròn tới bốn chữ số thập
+    phân — được gửi tới Open-Meteo để tra độ cao, thứ làm giờ mặt trời mọc lệch vài phút cho mỗi trăm
+    mét.
+  </li>
+</ul>
+<p>
+  Open-Meteo là dịch vụ thời tiết và geocoding miễn phí, dùng không cần khóa API, nên các yêu cầu
+  không mang theo định danh nào gắn chúng với bạn hay với trang này ngoài siêu dữ liệu mạng thông
+  thường. Họ xử lý các yêu cầu đó ra sao là việc của họ chứ không phải của tôi, và đáng đọc nếu điều
+  đó quan trọng với bạn. Không có gì khác trong phiên làm việc của bạn được gửi kèm.
+</p>
+
+<h2>Vị trí ước chừng lúc bạn mới vào</h2>
+<p>
+  Để các công cụ không trống trơn khi bạn vừa mở, địa điểm hiển thị đầu tiên là một ước lượng thô lấy
+  từ chính kết nối của bạn. Mọi yêu cầu tới máy chủ đều mang theo địa chỉ mạng nơi nó xuất phát, và
+  máy chủ phục vụ các trang này quy đổi địa chỉ đó thành một thành phố trước khi gửi trang đi — không
+  hộp thoại xin quyền, không cảm biến, không bên thứ ba, vì thông tin ấy vốn đã là một phần của yêu
+  cầu. La bàn dùng đúng ước lượng đó khi bạn chuyển sang bắc thực.
+</p>
+<p>
+  Đó là một thành phố chứ không phải một con phố, và sau một VPN thì đó là nơi VPN ấy đi ra. Chính vì
+  vậy nó được ghi “Ước chừng” bên cạnh địa điểm và nút Thay đổi nằm ngay cạnh: chọn một thành phố
+  hoặc dùng vị trí của chính thiết bị, và ước lượng đó sẽ được thay thế. Bản thân ước lượng không
+  được lưu, và cũng không có bản ghi nào về nó được giữ lại.
+</p>
+
+<h2>Những gì được lưu trên máy bạn</h2>
+<p>
+  Hai mục trong bộ nhớ cục bộ của trình duyệt, cả hai đều xem được trong công cụ dành cho nhà phát
+  triển nếu bạn muốn kiểm tra:
+</p>
+<ul>
+  <li><strong>och:place</strong> — địa điểm bạn xem gần nhất, để lần sau trang mở sẵn ở đó.</li>
+  <li><strong>och:recents</strong> — tối đa năm địa điểm dùng gần đây, để khỏi phải gõ lại.</li>
+</ul>
+<p>
+  Cả hai ở lại trong trình duyệt của bạn và không bao giờ được tải lên. Xóa dữ liệu trang web sẽ xóa
+  chúng, và các công cụ vẫn chạy bình thường khi không có — chỉ là bạn sẽ được hỏi địa điểm lần nữa.
+</p>
+
+<h2>Tọa độ của bạn nằm trên thanh địa chỉ</h2>
+<p>
+  Điều này đáng nói thẳng vì rất dễ bỏ qua. Khi bạn chọn một địa điểm, trang mặt trời và mặt trăng
+  ghi nó vào URL để khung hình có thể lưu lại hoặc chia sẻ. Đó là tính năng cố ý, nhưng cũng có
+  nghĩa là một liên kết bạn gửi cho ai đó sẽ mang theo địa điểm — và có thể cả ngày giờ — mà bạn
+  đang xem. Nếu điều đó quan trọng, hãy chia sẻ địa chỉ trơn.
+</p>
+
+<h2>Phân tích truy cập và nhật ký máy chủ</h2>
+<p>
+  Trang này dùng Google Analytics để biết đại khái có bao nhiêu người dùng và họ dùng công cụ nào
+  trong ba công cụ. Việc đó kéo theo các cookie phân tích thông thường và những thông tin thô thông
+  thường — khu vực ước chừng, loại thiết bị, những trang nào được mở, lượt truy cập đến từ đâu. Nó
+  cho tôi biết trang mặt trăng có người dùng, chứ không phải ai đã dùng.
+</p>
+<p>
+  Máy chủ phục vụ các trang này giữ nhật ký yêu cầu tiêu chuẩn, trong đó có địa chỉ IP, theo cách
+  thông thường mà mọi máy chủ web đều làm.
+</p>
+<p>
+  Không thứ nào trong số đó được bán, và không thứ nào được chuyển cho ai để quảng cáo hay để huấn
+  luyện mô hình. Tôi không chạy quảng cáo ở đây và cũng không có ý định làm vậy.
+</p>
+
+<h2>Thay đổi, và hỏi về bất cứ điều gì ở trên</h2>
+<p>
+  Nếu những gì trang này làm với dữ liệu thay đổi, trang này sẽ thay đổi theo và ngày ở đầu trang sẽ
+  dịch tới. Bất cứ điều gì bạn muốn hỏi hoặc muốn được xóa,{' '}
+  <a href={localePath(lang, 'contact')}>hãy liên hệ với tôi</a> — đây là một trang nhỏ và người đọc
+  sẽ là tôi.
+</p>

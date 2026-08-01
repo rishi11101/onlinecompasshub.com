@@ -1,0 +1,53 @@
+---
+/**
+ * The four pages that are only words — about, contact, privacy, terms.
+ *
+ * One component for all four because they differ solely in which article
+ * fragment they render and which strings they title themselves with. Four
+ * near-identical page files were the alternative, and they would have become
+ * forty.
+ */
+import TextLayout from '../../layouts/TextLayout.astro';
+import {
+  aboutArticles,
+  contactArticles,
+  privacyArticles,
+  termsArticles,
+} from '../../i18n/articles.ts';
+import type { Locale } from '../../i18n/config.ts';
+import { getDictionary } from '../../i18n/index.ts';
+
+type TextPageId = 'about' | 'contact' | 'privacy' | 'terms';
+
+interface Props {
+  lang: Locale;
+  page: TextPageId;
+}
+
+const { lang, page } = Astro.props;
+
+const d = getDictionary(lang);
+const meta = d.meta[page];
+const text = d.ui.text[page];
+
+const ARTICLES = {
+  about: aboutArticles,
+  contact: contactArticles,
+  privacy: privacyArticles,
+  terms: termsArticles,
+} satisfies Record<TextPageId, Record<Locale, unknown>>;
+
+const Article = ARTICLES[page][lang];
+---
+
+<TextLayout
+  lang={lang}
+  page={page}
+  title={meta.title}
+  description={meta.description}
+  heading={text.heading}
+  intro={text.intro}
+  updated={text.updated}
+>
+  <Article lang={lang} />
+</TextLayout>

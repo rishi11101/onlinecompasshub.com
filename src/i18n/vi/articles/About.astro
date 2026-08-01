@@ -1,0 +1,76 @@
+---
+/**
+ * Vietnamese about page. The "96 checks" figure is the sun and moon suites
+ * together — what "the maths" means here.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Vì sao tôi làm nó</h2>
+<p>
+  Tôi đi tìm một chiếc la bàn chạy được trong trình duyệt và tìm thấy khá nhiều. Gần như tất cả đều
+  mắc chung một lỗi. Chúng đọc một con số duy nhất mà trình duyệt đưa cho — điện thoại đã xoay bao
+  nhiêu quanh trục thẳng đứng — rồi biến nó thành phương hướng. Cách đó chạy rất tốt khi điện thoại
+  nằm ngang trong lòng bàn tay. Và nó ngừng chạy đúng vào lúc bạn giơ máy lên để ngắm một vật ở bên
+  kia cánh đồng, tức gần như là tình huống duy nhất khiến người ta cần tới la bàn.
+</p>
+<p>
+  Nhiều cái còn gọi thẳng bắc từ là “hướng bắc”. Ở Việt Nam đó là một lời nói dối nhỏ, vì chênh lệch
+  chưa tới hai độ. Ở Brazil thì đó là lời nói dối lớn: hơn hai mươi độ, đủ để đưa bạn tới một chỗ
+  hoàn toàn khác sau vài trăm mét.
+</p>
+<p>
+  Hai trang mặt trời và mặt trăng ra đời từ cùng một nỗi bực. Giờ mặt trời mọc trên mạng thường
+  đúng. Giờ trăng mọc thì thường không, vì mặt trăng đủ gần — chừng sáu mươi lần bán kính Trái Đất —
+  để chỗ bạn đứng trên bề mặt làm dịch vị trí biểu kiến của nó tới một độ. Bỏ hiệu chỉnh đó đi, như
+  nhiều bản làm nhanh vẫn làm, và giờ trăng mọc của bạn sai mất vài phút.
+</p>
+
+<h2>Khác biệt thật sự nằm ở đâu</h2>
+<p>
+  La bàn theo dõi hai hướng cùng lúc: hướng cạnh trên điện thoại chỉ tới, và hướng camera sau đang
+  nhìn. Nó dựa vào bên nào bám mặt phẳng ngang tốt hơn ở thời điểm đó và chuyển mượt giữa hai bên
+  khi bạn nghiêng máy, nên giơ điện thoại lên không làm hỏng số đo và kim không nhảy khi bạn đổi
+  cách cầm. Bắc thực được hiệu chỉnh bằng World Magnetic Model cho đúng tọa độ của bạn, không phải
+  bằng một độ lệch cố định.
+</p>
+<p>
+  Hai trang mặt trời và mặt trăng dùng các công thức tham chiếu chuẩn chứ không phải bản rút gọn.
+  Giờ mặt trời mọc được giải theo một ngưỡng đã bao gồm khúc xạ khí quyển và bề rộng của chính mặt
+  trời, và đó là lý do các giờ này khớp với bảng công bố. Mặt trăng được hiệu chỉnh địa tâm như nói
+  ở trên, cộng thêm kích thước biểu kiến thay đổi theo tháng, vì giờ mọc và lặn được đo theo mép
+  trên của đĩa chứ không phải tâm. Mọi giờ đều thuộc về địa điểm bạn đang xem, không phải đồng hồ
+  của bạn.
+</p>
+
+<h2>Tôi kiểm tra thế nào</h2>
+<p>
+  Tất cả những thứ đó chẳng có mấy giá trị nếu không ai thử, nên phần tính toán phải chạy qua 96 phép
+  kiểm tra trước khi bất cứ thứ gì được đưa lên. Một số là các đẳng thức bắt buộc đúng với mọi bản
+  cài đặt chính xác: độ cao của mặt trời khi nó qua kinh tuyến của bạn đúng bằng 90° trừ đi khoảng
+  chênh giữa vĩ độ của bạn và xích vĩ của nó, và chỉ cần sai một dấu ở đâu đó là hỏng ngay. Một số
+  khác là giờ mọc lặn do Đài thiên văn Hải quân Hoa Kỳ công bố. Tôi thích nhất là các lần nhật thực
+  và nguyệt thực: thực chỉ xảy ra khi mặt trăng vừa ở pha mới hoặc pha tròn vừa cắt qua mặt phẳng
+  quỹ đạo Trái Đất, nên đoán trúng năm lần một lúc là điều rất khó giả mạo bằng một bảng hệ số trông
+  hợp lý nhưng sai.
+</p>
+
+<h2>Nó không phải là gì</h2>
+<p>
+  Số đo la bàn không bao giờ tốt hơn từ kế trong điện thoại của bạn, mà đó là một cảm biến nhỏ rất
+  dễ bị cửa xe, nắp laptop hay ốp lưng nam châm làm rối. Giờ mặt trời mọc và lặn giả định đường chân
+  trời phẳng ở độ cao của bạn, nên một quả đồi hay một dãy nhà sẽ làm lệch vài phút so với thực tế
+  bạn nhìn thấy. Và không thứ gì ở đây được làm cho những tình huống mà sai là nguy hiểm — ngoài
+  biển, trên núi, hay bất cứ nơi nào mà lẽ ra bạn phải mang theo thiết bị thật.
+</p>
+<p>
+  Ngoài ra: không tài khoản, không ứng dụng phải cài, không phải trả gì. Nếu có gì ở đây trông sai,{' '}
+  <a href={localePath(lang, 'contact')}>hãy báo cho tôi</a> — một công cụ như thế này chỉ đáng dùng
+  khi các con số đáng tin.
+</p>

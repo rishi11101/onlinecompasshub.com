@@ -1,0 +1,115 @@
+---
+/**
+ * Portuguese compass article.
+ *
+ * The declination section carries more weight here than in any other locale
+ * and is written accordingly: at 22° in São Paulo, magnetic north is not a
+ * technicality for a Brazilian reader, it is the difference between a bearing
+ * that works and one that does not. Every figure was computed with this site's
+ * own WMM data.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>O que é esta bússola online</h2>
+<p>
+  É uma bússola de verdade rodando dentro do navegador. Abra a página, permita o acesso ao movimento
+  quando o celular pedir, e o mostrador começa a acompanhar você. Ele lê o mesmo magnetômetro que
+  move a bússola dos aplicativos que já vêm no aparelho: não há nada para instalar, nenhuma conta
+  para criar, e o rumo é calculado no próprio aparelho em vez de ser enviado para algum lugar.
+</p>
+
+<h3>Como ler o mostrador</h3>
+<p>
+  O número grande é o seu rumo em graus, contados no sentido horário a partir do norte, então 90° é
+  leste, 180° é sul e 270° é oeste. Acima dele fica o rumo da rosa dos ventos — N, NE, L, SE, S, SO,
+  O, NO e as dezesseis divisões entre eles — porque «oés-noroeste» é algo com que dá para agir na
+  hora, enquanto 287° leva um segundo a mais para situar.
+</p>
+<p>
+  O triangulinho escuro no topo do mostrador nunca se move. Ele é o marcador de rumo, e aquilo para
+  onde aponta é a direção para a qual a borda superior do celular está virada. Para seguir um rumo,
+  gire no lugar até o número que você quer ficar logo abaixo dele.
+</p>
+
+<h3>No Brasil, norte magnético e norte geográfico são bem diferentes</h3>
+<p>
+  Quase todo mundo que abre uma bússola online para achar o norte está falando do norte geográfico:
+  o dos mapas e das cartas. Uma agulha aponta para outro lugar, o polo magnético. A diferença entre
+  os dois se chama declinação magnética, e no Brasil ela é grande de um jeito que surpreende quem
+  está acostumado com textos escritos na Europa. Em São Paulo são cerca de 22°, no Rio de Janeiro
+  chega a 23°, em Manaus fica em torno de 17°. Em Portugal, para comparar, é menos de um grau.
+</p>
+<p>
+  Vinte e dois graus não é um detalhe. Numa caminhada de um quilômetro seguindo o que a agulha chama
+  de norte, você termina quase quatrocentos metros a oeste de onde o mapa dizia. É por isso que a
+  correção importa mais aqui do que na maior parte do mundo.
+</p>
+<p>
+  Toque em Geográfico e a correção é aplicada na hora, normalmente sem pedir sua localização: a
+  declinação muda só cerca de um décimo de grau a cada cinquenta quilômetros, então a posição
+  aproximada que já vem com a sua conexão é muito mais precisão do que o necessário. Se não estiver
+  disponível, aí sim ela pede a localização. A declinação usada fica impressa logo abaixo, então se
+  esse número era tudo o que você queria, isto também serve de consulta de declinação magnética. Os
+  dados do modelo só são baixados quando você pede, então quem nunca troca de modo não carrega com
+  eles.
+</p>
+
+<h3>Por que o GPS sozinho não sabe para onde você está virado</h3>
+<p>
+  Essa confunde gente suficiente para valer a pena dizer com todas as letras. O GPS te dá uma
+  posição, e uma posição não traz direção nenhuma junto. Os aplicativos de mapa parecem saber o seu
+  rumo porque o deduzem de uma sequência de posições consecutivas, o que funciona enquanto você
+  caminha e desmorona no instante em que você para.
+</p>
+<p>
+  Um magnetômetro mede o campo magnético da Terra diretamente, então te dá uma direção parado,
+  dentro de casa e sem sinal nenhum. Essa é a diferença real entre um rumo de GPS e uma bússola, e é
+  por isso que esta página pede acesso ao movimento e não à sua localização para fazer o trabalho
+  principal dela.
+</p>
+
+<h3>Deitado na mão ou erguido</h3>
+<p>
+  A maioria das bússolas que existem na web lê apenas o quanto o celular girou em torno do eixo
+  vertical. Isso funciona bem enquanto ele está deitado na palma da mão, e para de funcionar sem
+  avisar assim que você levanta a tela na direção do rosto — que é exatamente como qualquer um
+  segura o celular para mirar um ponto distante.
+</p>
+<p>
+  Esta acompanha duas direções ao mesmo tempo: para onde aponta a borda superior do celular e para
+  onde aponta a câmera traseira. Ela se apoia na que tiver melhor domínio da horizontal naquele
+  momento e faz a transição entre as duas conforme você inclina, de modo que a agulha não pula
+  quando você muda a pegada. Deitado sobre um mapa ou erguido em direção a uma torre distante, a
+  leitura significa a mesma coisa.
+</p>
+
+<h3>Como conseguir uma leitura confiável</h3>
+<p>
+  Magnetômetros se desviam e se enganam com facilidade. Se a agulha travar, ou se a direção estiver
+  claramente errada, mova o celular devagar desenhando um 8 algumas vezes. O guia que aparece na
+  tela vai se preenchendo conforme você cobre ângulos suficientes, então dá para ver quando já
+  chegou em vez de sacudir no escuro.
+</p>
+<p>
+  Depois, preste atenção no que está por perto. Painéis de carro, tampas de notebook, caixas de som,
+  capinhas e suportes magnéticos, corrimãos de aço, grades e lajes de concreto armado puxam a agulha
+  para longe. Afaste-se um par de metros para um lugar limpo e tire a leitura de novo.
+</p>
+
+<h3>No computador ou no notebook</h3>
+<p>
+  Computadores de mesa e quase todos os notebooks não têm magnetômetro, então não há nada para uma
+  bússola ler. Em vez de animar uma agulha que parece real e não é, no computador o mostrador vem
+  rotulado como demonstração e diz isso sem rodeios. Tocar em Ativar bússola ali abre um código QR,
+  que é o jeito mais rápido de continuar com isto como bússola de verdade no celular. Se você
+  preferir ficar na mesa,{' '}
+  <a href={localePath(lang, 'sun')}>a posição do sol</a> também te dá uma direção: informe sua
+  localização e ela calcula onde o sol está, o que já basta para se orientar ao ar livre.
+</p>

@@ -1,0 +1,76 @@
+---
+/**
+ * Indonesian terms page.
+ *
+ * Like Privacy, translated closely rather than rewritten. The liability and
+ * "do not rely on this" sections are the point of the page, and a friendlier
+ * Indonesian version that softened them would defeat it.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Memakai situs ini</h2>
+<p>
+  Compass Hub gratis, tidak perlu akun, dan Anda boleh memakai hasil pembacaannya untuk apa saja,
+  pribadi maupun komersial. Tidak ada yang perlu disetujui selain apa yang tertulis di halaman ini.
+  Mohon jangan membebani alat-alat ini dengan permintaan otomatis — layanan geocoding yang
+  diandalkannya gratis, dan menyalahgunakannya merusaknya untuk semua orang.
+</p>
+
+<h2>Ketelitian dan batasnya</h2>
+<p>
+  Banyak usaha dicurahkan agar angka-angka ini benar, dan semuanya diperiksa terhadap tabel yang
+  diterbitkan serta identitas fisika sebelum apa pun dirilis. Itu tidak sama dengan jaminan.
+</p>
+<p>
+  Kompas dibatasi oleh magnetometer di perangkat Anda, sebuah sensor kecil yang melenceng, perlu
+  dikalibrasi, dan bisa tertarik jauh oleh logam, magnet, atau arus listrik di dekatnya. Bukan
+  perangkat lunak yang menentukan seberapa akurat arah Anda. Jam matahari dan bulan mengandaikan ufuk
+  datar pada ketinggian Anda, jadi bukit, gedung, dan pepohonan akan menggeser apa yang benar-benar
+  terlihat. Lokasi yang berasal dari pencarian hanya sebaik geocoding di belakangnya, dan koordinat
+  yang ditempel memakai zona waktu perangkat Anda karena tidak ada apa pun di sini yang bisa
+  menerjemahkan sebuah titik di bumi menjadi zona waktu. Lokasi yang Anda terima saat tiba, sebelum
+  Anda memilih sendiri, adalah perkiraan kasar dari koneksi Anda — paling bagus kotanya benar, dan di
+  balik VPN tempatnya sama sekali lain. Ia diberi label “Perkiraan” di mana pun ditampilkan, dan
+  memilih sebuah tempat akan menggantikannya.
+</p>
+
+<h2>Jangan bergantung pada ini saja di tempat yang penting</h2>
+<p>
+  Ini alat peramban yang berjalan di perangkat konsumen. Ia tidak tersertifikasi untuk navigasi dan
+  tidak dibuat untuk diandalkan. Kalau Anda berada di laut, di gunung, sedang terbang, sedang
+  bekerja, atau di tempat lain yang arah keliru atau jam terbenam yang keliru bisa membahayakan
+  seseorang, bawalah peralatan yang semestinya dan perlakukan apa pun di sini paling jauh sebagai
+  pendapat kedua yang kasar. Saya tidak bisa bertanggung jawab atas apa yang terjadi kalau Anda
+  melakukan sebaliknya.
+</p>
+
+<h2>Apa adanya, tanpa tanggung jawab</h2>
+<p>
+  Situs ini disediakan apa adanya dan sebagaimana tersedia, tanpa jaminan dalam bentuk apa pun, baik
+  tersurat maupun tersirat, termasuk jaminan tersirat atas ketepatan, kesesuaian untuk tujuan
+  tertentu, atau ketersediaan tanpa gangguan. Sejauh diizinkan hukum, saya tidak bertanggung jawab
+  atas kerugian, cedera, atau kerusakan apa pun yang timbul dari penggunaan situs ini atau dari
+  ketidakmampuan memakainya.
+</p>
+
+<h2>Hal-hal di luar kendali saya</h2>
+<p>
+  Pencarian kota dan pencarian ketinggian berasal dari Open-Meteo, layanan pihak ketiga dengan
+  ketentuannya sendiri. Kalau layanan itu berubah, melambat, atau menghilang, sebagian halaman
+  matahari dan bulan akan berhenti berfungsi, dan itu bukan sesuatu yang bisa saya janjikan.
+</p>
+
+<h2>Perubahan</h2>
+<p>
+  Alat-alat ini diperbarui, dan sesekali ketentuan ini juga — tanggal di atas menunjukkan kapan
+  terakhir kali. Terus memakai situs ini setelah itu adalah cara Anda menyetujui versi yang berlaku.
+  Kalau ada yang belum jelas di sini,{' '}
+  <a href={localePath(lang, 'contact')}>tanyakan saja</a>.
+</p>

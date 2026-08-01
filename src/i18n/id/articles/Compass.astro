@@ -1,0 +1,112 @@
+---
+/**
+ * Indonesian compass article.
+ *
+ * The declination section says the opposite of every other locale's, and that
+ * is correct: across Indonesia the correction is under a degree, smaller than
+ * the phone sensor's own error. Telling readers a feature barely matters for
+ * them is more useful than repeating the English emphasis, and it is the kind
+ * of honesty the rest of this site is built on.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Apa itu kompas online ini</h2>
+<p>
+  Ini kompas sungguhan yang berjalan di dalam peramban. Buka halamannya, izinkan akses gerak saat
+  ponsel Anda meminta, dan piringannya mulai mengikuti. Ia membaca magnetometer yang sama yang
+  menggerakkan kompas di aplikasi bawaan ponsel Anda — tidak ada yang perlu dipasang, tidak ada akun
+  yang perlu dibuat, dan arahnya dihitung di perangkat alih-alih dikirim ke mana pun.
+</p>
+
+<h3>Cara membaca piringannya</h3>
+<p>
+  Angka besar adalah arah Anda dalam derajat, dihitung searah jarum jam dari utara, jadi 90° itu
+  timur, 180° selatan, dan 270° barat. Di atasnya ada mata angin — U, TL, T, TG, S, BD, B, BL dan
+  enam belas pembagian di antaranya — karena “barat barat laut” bisa langsung Anda pakai, sementara
+  287° perlu sedetik untuk dicerna.
+</p>
+<p>
+  Segitiga gelap kecil di puncak piringan tidak pernah bergerak. Itu penanda arah, dan apa pun yang
+  ditunjuknya adalah arah yang dihadapi sisi atas ponsel Anda. Untuk mengikuti suatu arah, berputarlah
+  di tempat sampai angka yang Anda tuju berada tepat di bawahnya.
+</p>
+
+<h3>Di Indonesia, utara magnetis hampir sama dengan utara sejati</h3>
+<p>
+  Kebanyakan orang yang membuka kompas online untuk mencari utara sebenarnya memaksudkan utara
+  sejati: utara yang ada di peta. Jarum kompas menunjuk ke tempat lain, yaitu kutub magnet. Selisih
+  antara keduanya disebut deklinasi magnetik, dan besarnya bergantung pada tempat Anda berdiri.
+</p>
+<p>
+  Di banyak negara ini persoalan serius — di Brasil selisihnya lebih dari dua puluh derajat. Di
+  Indonesia justru sebaliknya, dan ini kabar baik: sekitar 0,6° di Jakarta, 0,8° di Surabaya, dan
+  −0,2° di Medan. Angka-angka itu lebih kecil daripada ketelitian magnetometer ponsel itu sendiri,
+  jadi di sebagian besar wilayah Nusantara utara magnetis dan utara sejati praktis sama. Baru di
+  timur nilainya naik: sekitar 2,8° di Jayapura, yang masih kecil tetapi mulai terlihat.
+</p>
+<p>
+  Tombol Sejati tetap tersedia, dan menekannya menerapkan koreksi seketika, biasanya tanpa meminta
+  lokasi Anda. Nilai deklinasi yang dipakai dicetak di bawahnya, jadi kalau angka itu yang Anda cari,
+  halaman ini sekaligus berfungsi sebagai pemeriksa deklinasi magnetik. Tetapi kalau Anda berada di
+  Jawa atau Sumatra, jangan berharap melihat perbedaannya pada piringan — yang jauh lebih menentukan
+  ketelitian Anda adalah kalibrasi dan menjauh dari logam.
+</p>
+
+<h3>Kenapa GPS saja tidak tahu Anda menghadap ke mana</h3>
+<p>
+  Yang satu ini cukup sering menyesatkan sehingga perlu dikatakan terang-terangan. GPS memberi Anda
+  posisi, dan sebuah posisi tidak membawa arah apa pun. Aplikasi peta tampak tahu arah hadap Anda
+  karena menyimpulkannya dari serangkaian posisi berurutan — cara yang berhasil selama Anda berjalan
+  dan runtuh begitu Anda berhenti.
+</p>
+<p>
+  Magnetometer mengukur medan magnet Bumi secara langsung, jadi ia memberi arah saat Anda diam, di
+  dalam ruangan, dan tanpa sinyal sama sekali. Itulah beda sesungguhnya antara arah dari GPS dan
+  sebuah kompas, dan itulah alasan halaman ini meminta akses gerak, bukan lokasi Anda, untuk tugas
+  utamanya.
+</p>
+
+<h3>Datar di telapak tangan atau diangkat</h3>
+<p>
+  Kebanyakan kompas di web hanya membaca seberapa jauh ponsel diputar pada sumbu tegak. Itu tidak
+  masalah selama ponsel tergeletak datar di telapak tangan, dan diam-diam berhenti bekerja begitu
+  Anda mengangkat layar ke arah wajah — padahal begitulah persis orang memegang ponsel untuk
+  membidik sesuatu di kejauhan.
+</p>
+<p>
+  Yang ini mengikuti dua arah sekaligus: ke mana sisi atas ponsel menunjuk, dan ke mana kamera
+  belakang menghadap. Ia bersandar pada yang saat itu punya pegangan lebih kuat pada bidang datar dan
+  memadukan keduanya saat Anda memiringkan ponsel, sehingga jarumnya tidak melompat ketika Anda
+  mengubah cara memegang. Datar di atas peta atau diangkat ke arah menara di kejauhan, pembacaannya
+  berarti sama.
+</p>
+
+<h3>Mendapatkan pembacaan yang bisa dipercaya</h3>
+<p>
+  Magnetometer bisa melenceng dan mudah dikelabui. Kalau jarumnya macet, atau arahnya jelas keliru,
+  gerakkan ponsel perlahan membentuk angka 8 beberapa kali. Panduan di layar terisi saat Anda
+  mencakup cukup banyak sudut, jadi Anda tahu kapan sudah cukup alih-alih menebak.
+</p>
+<p>
+  Setelah itu, perhatikan apa yang ada di dekat Anda. Dasbor mobil, tutup laptop, pengeras suara,
+  casing dan dudukan magnetik, pagar besi, dan lantai beton bertulang semuanya menarik jarum
+  menjauh. Bergeserlah beberapa meter ke tempat terbuka dan ambil pembacaan ulang.
+</p>
+
+<h3>Di laptop atau komputer</h3>
+<p>
+  Komputer desktop dan hampir semua laptop tidak punya magnetometer, jadi tidak ada yang bisa dibaca
+  sebuah kompas. Alih-alih menganimasikan jarum yang tampak hidup padahal bukan, piringan di komputer
+  ditandai sebagai demo dan menyatakannya terang-terangan. Menekan Aktifkan kompas di sana
+  memunculkan kode QR, cara tercepat untuk melanjutkan ini sebagai kompas sungguhan di ponsel. Kalau
+  Anda lebih suka tetap di meja,{' '}
+  <a href={localePath(lang, 'sun')}>posisi matahari</a> tetap memberi Anda arah: masukkan lokasi, dan
+  ia menghitung di mana matahari berada — itu sudah cukup untuk berorientasi di luar ruangan.
+</p>

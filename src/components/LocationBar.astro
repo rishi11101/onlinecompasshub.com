@@ -7,6 +7,16 @@
  * two fail. The search also supplies the IANA timezone and ground elevation,
  * which is why a looked-up city gives better answers than typed coordinates.
  */
+import type { Locale } from '../i18n/config.ts';
+import { getDictionary } from '../i18n/index.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const ui = getDictionary(lang).ui.sky;
 ---
 
 <div class="w-full">
@@ -24,7 +34,7 @@
       <span
         id="loc-name"
         class="block truncate text-[14px] font-semibold leading-tight text-ink"
-        >Choose a location</span
+        >{ui.locationPlaceholder}</span
       >
       <!-- min-h so filling this in after a location resolves cannot push the
            dial down. It was the one line in the header with no reserved
@@ -40,7 +50,7 @@
       aria-expanded="false"
       aria-controls="loc-panel"
       class="shrink-0 rounded-[10px] bg-bg px-3 py-1.5 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
-      >Change</button
+      >{ui.change}</button
     >
   </div>
 
@@ -54,10 +64,7 @@
     class="mt-1.5 flex items-start gap-1.5 rounded-control bg-bg px-3 py-2 text-[11.5px] leading-[1.35] text-ink-3"
   >
     <span aria-hidden="true" class="shrink-0 font-bold text-accent">!</span>
-    <span
-      >Times below use your device's time zone, not this location's. Search for the city instead
-      to get local times.</span
-    >
+    <span>{ui.zoneWarning}</span>
   </p>
 
   <div
@@ -73,15 +80,15 @@
         type="search"
         autocomplete="off"
         enterkeyhint="search"
-        placeholder="Search a city, or paste 35.68, 139.65"
-        aria-label="Search for a city or enter coordinates"
+        placeholder={ui.searchPlaceholder}
+        aria-label={ui.searchLabel}
         class="min-w-0 flex-1 rounded-[10px] bg-bg px-3 py-2.5 text-[14px] text-ink placeholder:text-ink-4"
       />
       <button
         id="loc-locate"
         type="button"
         class="shrink-0 rounded-[10px] bg-accent px-3 py-2.5 text-[13px] font-bold text-surface transition-colors duration-150 [touch-action:manipulation] hover:bg-accent-hover data-[busy]:opacity-60"
-        >Locate me</button
+        >{ui.locate}</button
       >
     </div>
 

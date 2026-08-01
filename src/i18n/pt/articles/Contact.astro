@@ -1,0 +1,50 @@
+---
+/**
+ * Portuguese contact page. No `<style>` block — see the note in `i18n/articles.ts`.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+/** One address, every language. */
+const email = 'contact@onlinecompasshub.com';
+---
+
+<p class="oc-contact-card">
+  <a href={`mailto:${email}`}>{email}</a>
+</p>
+
+<h2>Se alguma coisa parecer errada</h2>
+<p>
+  Esta é a mensagem que eu mais quero receber. Uma ferramenta como esta só vale a pena se dá para
+  confiar nos números, então uma leitura que pareceu estranha vale mais para mim do que um elogio.
+  Para poupar uma troca de e-mails, ajuda muito se você incluir:
+</p>
+<ul>
+  <li>Qual página: bússola, sol ou lua.</li>
+  <li>
+    O local e a data que você estava consultando. As páginas do sol e da lua colocam os dois na
+    barra de endereços, então colar a URL captura tudo de uma vez.
+  </li>
+  <li>O que você esperava e o que apareceu.</li>
+  <li>Seu aparelho e seu navegador, se for a bússola — os rumos dependem muito do hardware.</li>
+</ul>
+<p>
+  Com isso eu normalmente consigo reproduzir exatamente a leitura que você viu, que é a maior parte
+  do trabalho. Sem isso, fico adivinhando.
+</p>
+
+<h2>Qualquer outra coisa</h2>
+<p>
+  Sugestões, uma função que você sente falta, um uso em que eu não pensei, ou uma dúvida sobre como
+  alguma coisa é calculada: tudo é bem-vindo. Se a pergunta for sobre dados, a{' '}
+  <a href={localePath(lang, 'privacy')}>página de privacidade</a> provavelmente cobre, mas pergunte
+  mesmo assim se não cobrir.
+</p>
+<p>
+  É um site pequeno tocado por uma pessoa só, então as respostas não são imediatas. Tudo é lido.
+</p>

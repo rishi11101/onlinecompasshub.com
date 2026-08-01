@@ -1,0 +1,76 @@
+---
+/**
+ * Turkish about page. The "96 checks" figure is the sun and moon suites
+ * together — what "the maths" means here.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Neden yaptım</h2>
+<p>
+  Tarayıcıda çalışan bir pusula aradım ve epeyce buldum. Hemen hepsi aynı kusuru taşıyordu.
+  Tarayıcının verdiği tek bir sayıyı okuyorlar — telefonun dikey eksen etrafında ne kadar döndüğünü —
+  ve onu yöne çeviriyorlar. Telefon avuç içinde düz dururken bu kusursuz çalışır. Bir tarlanın öte
+  yanındaki bir şeyi nişanlamak için telefonu kaldırdığınız anda çalışmayı bırakır — ki insanın
+  pusulaya sarıldığı aşağı yukarı tek an odur.
+</p>
+<p>
+  Birçoğu ayrıca manyetik kuzeye düpedüz “kuzey” diyordu. Türkiye’de bu küçük bir yalan değil:
+  yaklaşık altı derece, yani bir kilometrede yüz metreyi aşan bir kayma.
+</p>
+<p>
+  Güneş ve ay sayfaları da aynı sıkıntıdan doğdu. İnternetteki gün doğumu saatleri genellikle doğru.
+  Ay doğuşu saatleri çoğu zaman değil, çünkü ay yeterince yakın — yaklaşık altmış Dünya yarıçapı —
+  ki yeryüzünde nerede durduğunuz görünen konumunu bir dereceye kadar kaydırsın. Hızlı yazılmış birçok
+  uygulamanın yaptığı gibi bu düzeltmeyi atlarsanız, ay doğuşunuz birkaç dakika şaşar.
+</p>
+
+<h2>Gerçekten farklı olan ne</h2>
+<p>
+  Pusula aynı anda iki yönü izler: telefonun üst kenarının gösterdiği yön ve arka kameranın baktığı
+  yön. O an yatayı hangisi daha iyi tutuyorsa ona yaslanır ve siz eğdikçe ikisi arasında yumuşak geçiş
+  yapar; böylece telefonu kaldırmak ölçümü bozmaz ve tutuşunuzu değiştirdiğinizde ibre sıçramaz.
+  Gerçek kuzey, sabit bir kaydırma değeriyle değil, gerçek koordinatlarınız için World Magnetic
+  Model’le düzeltilir.
+</p>
+<p>
+  Güneş ve ay sayfaları kısayol sürümleri yerine standart referans formülasyonlarını kullanır. Gün
+  doğumu, atmosferin kırılmasını ve güneşin kendi genişliğini zaten içeren bir eşiğe göre çözülür;
+  saatlerin yayımlanmış tablolarla örtüşmesinin sebebi budur. Ay yukarıda anlatılan toposentrik
+  düzeltmeyi alır, ayrıca ay boyunca değişen görünen büyüklüğü de hesaba katılır, çünkü doğuş ve batış
+  diskin merkezine değil üst kenarına göre ölçülür. Gösterilen her saat sizin saatinize değil,
+  baktığınız yere aittir.
+</p>
+
+<h2>Nasıl denetliyorum</h2>
+<p>
+  Kimse sınamazsa bunların pek bir değeri olmaz, o yüzden hesap kısmı yayına çıkmadan önce 96
+  denetimden geçiyor. Bir kısmı, doğru olan her uygulamada tutması gereken özdeşlikler: güneş
+  meridyeninizden geçerken yüksekliği, enleminizle güneşin sapıklığı arasındaki farkın 90 dereceden
+  çıkarılmış hâline tam olarak eşittir; bir yerde bir işaret yanlışsa bu hemen kırılır. Bir kısmı ABD
+  Deniz Gözlemevi’nin yayımladığı doğuş ve batış saatleri. En sevdiklerim tutulmalar: tutulma yalnızca
+  ay aynı anda hem yeni ya da dolunay evresindeyken hem de Dünya’nın yörünge düzlemini keserken olur,
+  dolayısıyla beşini birden tutturmak, makul görünen ama yanlış bir katsayı tablosuyla taklit etmesi
+  çok zor bir şeydir.
+</p>
+
+<h2>Bu ne değildir</h2>
+<p>
+  Bir pusula ölçümü hiçbir zaman telefonunuzdaki manyetometreden iyi olamaz; o da bir araba kapısının,
+  dizüstü kapağının ya da mıknatıslı bir kılıfın kolayca şaşırttığı küçük bir sensördür. Gün doğumu ve
+  batımı bulunduğunuz yükseltide düz bir ufuk varsayar, bu yüzden bir tepe ya da bir bina sırası
+  gerçekte gördüğünüzü birkaç dakika kaydırır. Ve bunların hiçbiri yanılmanın tehlikeli olduğu
+  durumlar için yapılmadı — denizde, dağda ya da normalde gerçek bir alet taşıyacağınız hiçbir yerde.
+</p>
+<p>
+  Bunun dışında: hesap yok, kurulacak uygulama yok, ödenecek bir şey yok. Burada bir şey yanlış
+  görünüyorsa,{' '}
+  <a href={localePath(lang, 'contact')}>bana yazın</a> — böyle bir araç ancak sayılarına
+  güvenilebiliyorsa değerlidir.
+</p>

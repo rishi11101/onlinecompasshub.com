@@ -11,25 +11,39 @@
  * owns the first screen, and a footer that intruded on that would be trading a
  * working tool for a set of links nobody opened the site to read.
  */
+import { type Locale, type PageId, localePath } from '../i18n/config.ts';
+import { getDictionary } from '../i18n/index.ts';
+import { t } from '../i18n/t.ts';
+
+interface Props {
+  lang: Locale;
+  /** The current page, so the language links stay on it. */
+  page: PageId;
+}
+
+const { lang, page } = Astro.props;
+
+const ui = getDictionary(lang).ui.common;
+
 const columns = [
   {
-    heading: 'Tools',
+    heading: ui.footer.toolsHeading,
     links: [
-      { href: '/', label: 'Compass' },
-      { href: '/sun-position/', label: 'Sun Position' },
-      { href: '/moon-position/', label: 'Moon Position' },
+      { page: 'home', label: ui.footer.links.compass },
+      { page: 'sun', label: ui.footer.links.sun },
+      { page: 'moon', label: ui.footer.links.moon },
     ],
   },
   {
-    heading: 'Company',
+    heading: ui.footer.companyHeading,
     links: [
-      { href: '/about/', label: 'About' },
-      { href: '/contact/', label: 'Contact' },
-      { href: '/privacy/', label: 'Privacy Policy' },
-      { href: '/terms/', label: 'Terms & Conditions' },
+      { page: 'about', label: ui.footer.links.about },
+      { page: 'contact', label: ui.footer.links.contact },
+      { page: 'privacy', label: ui.footer.links.privacy },
+      { page: 'terms', label: ui.footer.links.terms },
     ],
   },
-];
+] as const satisfies readonly { heading: string; links: readonly { page: PageId; label: string }[] }[];
 
 // Build-time, so it stops being 2026 the moment the site is rebuilt in 2027.
 const year = new Date().getFullYear();
@@ -39,23 +53,24 @@ const year = new Date().getFullYear();
   <!-- Wider than the 720px reading measure the pages use. Copy wants a narrow
        column; a footer with three blocks in it wants room, and squeezing them
        into the article width had the two link lists reading as one crowded
-       block with empty margins either side of the whole thing. -->
-  <div class="gutter mx-auto w-full max-w-[1000px] py-14">
+       block with empty margins either side of the whole thing.
+       1180px is the root width the design system names, and the nav now uses
+       it too — the two pieces of chrome bracket the page on the same edges. -->
+  <div class="gutter mx-auto w-full max-w-[1180px] py-14">
     <div class="flex flex-col gap-12 sm:flex-row sm:justify-between sm:gap-10">
       <div class="max-w-[21rem]">
-        <a href="/" class="inline-flex items-center gap-2.5">
+        <a href={localePath(lang, 'home')} class="inline-flex items-center gap-2.5">
           <span class="logo-ring [--ring:28px]" aria-hidden="true">
             <span class="logo-needle"></span>
           </span>
           <span
             translate="no"
             class="font-display text-[17px] font-extrabold tracking-[-0.01em] text-ink"
-            >Compass Hub</span
+            >{ui.brand}</span
           >
         </a>
         <p class="mt-3.5 text-[13.5px] leading-[1.6] text-ink-4">
-          A compass, and two pages that work out where the sun and the moon are. No app, no
-          sign-up.
+          {ui.footer.tagline}
         </p>
       </div>
 
@@ -71,7 +86,7 @@ const year = new Date().getFullYear();
               <ul class="mt-4 flex flex-col gap-2.5">
                 {col.links.map((l) => (
                   <li>
-                    <a href={l.href}>{l.label}</a>
+                    <a href={localePath(lang, l.page)}>{l.label}</a>
                   </li>
                 ))}
               </ul>
@@ -81,11 +96,17 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
+    <!-- No language list down here. The nav control is the one place languages
+         change, and a second copy in the footer was a duplicate set of ten
+         links on every page for a job already done. Nothing is lost for
+         crawling: the nav's `<details>` ships its links in the HTML whether it
+         is open or not. -->
+
     <!-- Left-aligned rather than centred: it sits directly under the brand
          block, and sharing that edge keeps the footer on one grid. -->
     <div class="mt-14 border-t border-hairline pt-6">
       <p class="text-[13px] leading-[1.5] text-ink-4">
-        © {year} Compass Hub. Free to use, no sign-up required.
+        {t(ui.footer.copyright, { year })}
       </p>
     </div>
   </div>

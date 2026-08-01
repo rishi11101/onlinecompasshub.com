@@ -1,0 +1,83 @@
+---
+/**
+ * French about page. The "96 checks" figure is the sun and moon suites
+ * together — what "the maths" means here.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Pourquoi je l’ai fait</h2>
+<p>
+  Je cherchais une boussole qui fonctionne dans un navigateur, et j’en ai trouvé beaucoup. Presque
+  toutes partageaient le même défaut. Elles lisent un seul chiffre que leur donne le navigateur — de
+  combien le téléphone a tourné autour de la verticale — et en font un cap. Cela marche à merveille
+  tant que le téléphone repose à plat dans la paume. Cela cesse de marcher à l’instant où vous le
+  relevez pour viser quelque chose de l’autre côté d’un champ, c’est-à-dire à peu près la seule
+  occasion où quelqu’un attrape une boussole.
+</p>
+<p>
+  Plusieurs appelaient aussi le nord magnétique « le nord » tout court. En France c’est un petit
+  mensonge : deux degrés. Au Québec c’en est un gros : près de quinze, et dans l’autre sens, ce qui
+  sur un kilomètre vous déporte de plus de deux cent cinquante mètres.
+</p>
+<p>
+  Les pages du soleil et de la lune sont nées de la même irritation. Les heures de lever du soleil
+  sur le web sont généralement justes. Celles du lever de lune souvent non, parce que la lune est
+  assez proche — une soixantaine de rayons terrestres — pour que l’endroit où vous vous tenez à la
+  surface décale sa position apparente jusqu’à un degré. Omettez cette correction, comme le font
+  beaucoup d’implémentations rapides, et votre lever de lune est faux de plusieurs minutes.
+</p>
+
+<h2>Ce qui est réellement différent</h2>
+<p>
+  La boussole suit deux directions à la fois : celle vers laquelle pointe le bord supérieur du
+  téléphone, et celle que vise l’appareil photo arrière. Elle s’appuie sur celle qui tient le mieux
+  l’horizontale à cet instant et fond de l’une à l’autre quand vous inclinez, si bien que relever le
+  téléphone n’abîme pas la mesure et que l’aiguille ne saute pas quand vous changez de prise. Le
+  nord géographique est corrigé avec le World Magnetic Model pour vos coordonnées réelles, pas avec
+  un décalage fixe.
+</p>
+<p>
+  Les pages du soleil et de la lune utilisent les formulations de référence habituelles plutôt que
+  les versions abrégées. Le lever du soleil est résolu contre un seuil qui contient déjà la
+  réfraction atmosphérique et la largeur propre du soleil, et c’est pour cela que les heures
+  coïncident avec les tables publiées. La lune reçoit la correction topocentrique évoquée plus haut,
+  ainsi qu’une taille apparente qui varie au fil du mois, puisque lever et coucher se mesurent au
+  bord supérieur du disque et non à son centre. Chaque heure appartient au lieu que vous regardez,
+  pas à votre montre.
+</p>
+
+<h2>Comment je le vérifie</h2>
+<p>
+  Rien de tout cela ne vaut grand-chose si personne ne le teste, alors les calculs passent une
+  batterie de 96 vérifications avant toute mise en ligne. Certaines sont des identités qui doivent
+  tenir dans n’importe quelle implémentation correcte : la hauteur du soleil au passage du méridien
+  vaut exactement 90° moins l’écart entre votre latitude et sa déclinaison, et un signe faux quelque
+  part casse cela immédiatement. D’autres sont des heures de lever et de coucher publiées par
+  l’observatoire naval des États-Unis. Mes préférées sont les éclipses : une éclipse ne se produit
+  que lorsque la lune est simultanément en phase nouvelle ou pleine et qu’elle traverse le plan de
+  l’orbite terrestre, si bien qu’en réussir cinq d’un coup est très difficile à simuler avec une
+  table de coefficients plausible mais fausse.
+</p>
+
+<h2>Ce que ce n’est pas</h2>
+<p>
+  Une mesure de boussole ne vaut jamais mieux que le magnétomètre de votre téléphone, et c’est un
+  petit capteur que perturbent facilement une portière, un capot d’ordinateur portable ou une coque
+  magnétique. Lever et coucher du soleil supposent un horizon plat à votre altitude, une colline ou
+  une rangée d’immeubles décale donc de quelques minutes ce que vous voyez réellement. Et rien de
+  tout ceci n’est conçu pour les situations où se tromper est dangereux — en mer, en montagne, ou
+  partout où vous emporteriez autrement un vrai instrument.
+</p>
+<p>
+  Au-delà de ça : pas de compte, pas d’application à installer, rien à payer. Si quelque chose ici
+  vous paraît faux,{' '}
+  <a href={localePath(lang, 'contact')}>dites-le-moi</a> — un outil comme celui-ci ne vaut la peine
+  que si l’on peut se fier aux chiffres.
+</p>

@@ -1,0 +1,113 @@
+---
+/**
+ * German compass article.
+ *
+ * The declination figures are for the German-speaking area and were computed
+ * with this site's own WMM data: 3–5° EAST, which is several times the UK
+ * value the English article quotes and worth stating precisely.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Was dieser Online-Kompass ist</h2>
+<p>
+  Das hier ist ein funktionierender Kompass, der im Browser läuft. Öffne die Seite, erlaube den
+  Bewegungszugriff, wenn dein Handy danach fragt, und die Rose beginnt zu folgen. Sie liest dasselbe
+  Magnetometer aus, das auch den Kompass in den vorinstallierten Apps antreibt – es gibt nichts zu
+  installieren, kein Konto anzulegen, und die Richtung wird auf dem Gerät berechnet statt irgendwohin
+  geschickt.
+</p>
+
+<h3>Die Rose lesen</h3>
+<p>
+  Die große Zahl ist deine Richtung in Grad, im Uhrzeigersinn von Norden gezählt: 90° ist Ost, 180°
+  Süd und 270° West. Darüber steht der Kompassstrich – N, NO, O, SO, S, SW, W, NW und die sechzehn
+  Unterteilungen dazwischen – denn mit „Westnordwest“ kann man sofort etwas anfangen, während 287°
+  einen Moment zum Einordnen braucht.
+</p>
+<p>
+  Das kleine dunkle Dreieck oben an der Rose bewegt sich nie. Es ist die Peilmarke, und worauf sie
+  zeigt, ist die Richtung, in die die Oberkante deines Handys weist. Um einer Richtung zu folgen,
+  dreh dich auf der Stelle, bis die gewünschte Zahl darunter steht.
+</p>
+
+<h3>Magnetisch Nord ist nicht geografisch Nord</h3>
+<p>
+  Wer einen Online-Kompass öffnet, um Norden zu finden, meint fast immer geografisch Nord – das
+  Norden auf Karten. Eine Nadel zeigt woandershin: zum magnetischen Pol. Der Winkel dazwischen heißt
+  Deklination, in der Seefahrt Missweisung, und er hängt vom Standort ab. Im deutschsprachigen Raum
+  liegt er derzeit bei etwa 3 bis 5 Grad nach Osten: rund 5,2° in Berlin, 5,3° in Wien, 4,3° in
+  Hamburg und München, 3,6° in Zürich.
+</p>
+<p>
+  Das klingt nach wenig und ist es auf kurzer Strecke auch. Über einen Kilometer sind fünf Grad
+  jedoch schon knapp neunzig Meter Versatz – genug, um an einer Wegkreuzung oder einer Hütte
+  vorbeizulaufen, und genug, um eine Karte und eine Nadel sichtbar uneins zu machen.
+</p>
+<p>
+  Tippe auf Geografisch, und die Korrektur wird sofort angewandt, meist ohne Standortabfrage: die
+  Deklination ändert sich nur um etwa ein Zehntel Grad je fünfzig Kilometer, die ungefähre Position
+  aus deiner Verbindung ist also weit genauer als nötig. Ist sie nicht verfügbar, fragt die Seite
+  doch nach dem Standort. Der verwendete Wert steht darunter – wenn also genau diese Zahl das war,
+  was du gesucht hast, dient das hier gleich als Deklinationsrechner. Die Modelldaten werden erst
+  geladen, wenn du sie anforderst, wer nie umschaltet, lädt sie also auch nie.
+</p>
+
+<h3>Warum GPS allein nicht weiß, wohin du blickst</h3>
+<p>
+  Das führt oft genug in die Irre, um es klar zu sagen. GPS gibt dir eine Position, und an einer
+  Position hängt keine Richtung. Kartenapps scheinen deine Blickrichtung zu kennen, weil sie sie aus
+  einer Folge aufeinanderfolgender Positionen ableiten – das funktioniert, solange du gehst, und
+  bricht in dem Moment zusammen, in dem du stehen bleibst.
+</p>
+<p>
+  Ein Magnetometer misst das Erdmagnetfeld direkt und liefert dir deshalb eine Richtung im Stehen,
+  in Gebäuden und ganz ohne Empfang. Das ist der eigentliche Unterschied zwischen einer
+  GPS-Richtung und einem Kompass, und der Grund, warum diese Seite für ihre Hauptaufgabe den
+  Bewegungszugriff verlangt und nicht deinen Standort.
+</p>
+
+<h3>Flach in der Hand oder hochgehalten</h3>
+<p>
+  Die meisten Kompasse im Netz lesen nur aus, wie weit das Handy um die Hochachse gedreht wurde. Das
+  ist in Ordnung, solange es flach in der Handfläche liegt, und hört still auf zu funktionieren,
+  sobald du das Display Richtung Gesicht anhebst – also genau dann, wenn jemand ein Handy hochhält,
+  um etwas anzupeilen.
+</p>
+<p>
+  Dieser hier verfolgt zwei Richtungen gleichzeitig: wohin die Oberkante des Handys zeigt und wohin
+  die Rückkamera blickt. Er stützt sich auf die, die gerade den festeren Griff auf die Waagerechte
+  hat, und blendet beim Kippen zwischen beiden über, sodass die Nadel nicht springt, wenn du die
+  Haltung änderst. Flach über einer Karte oder hochgehalten zur Kirchturmspitze – die Messung
+  bedeutet dasselbe.
+</p>
+
+<h3>Eine Messung, der du trauen kannst</h3>
+<p>
+  Magnetometer driften und lassen sich leicht täuschen. Bleibt die Nadel hängen oder ist die
+  Richtung offensichtlich falsch, bewege das Handy ein paar Mal langsam in einer liegenden Acht. Die
+  Anleitung auf dem Bildschirm füllt sich, während du genügend Winkel abdeckst, du siehst also,
+  wann es reicht, statt zu raten.
+</p>
+<p>
+  Achte danach auf die Umgebung. Armaturenbretter, Laptopdeckel, Lautsprecher, Magnethüllen und
+  Ringhalterungen, Stahlgeländer, Heizkörper und Stahlbetonböden ziehen die Nadel allesamt weg. Geh
+  ein paar Meter ins Freie und miss noch einmal.
+</p>
+
+<h3>Am Laptop oder Desktop-Rechner</h3>
+<p>
+  Desktop-Rechner und fast alle Laptops haben kein Magnetometer, es gibt für einen Kompass also
+  nichts auszulesen. Statt eine Nadel zu animieren, die echt aussieht und es nicht ist, ist die Rose
+  am Rechner als Demo beschriftet und sagt das auch deutlich. Ein Tippen auf Kompass aktivieren
+  zeigt dort einen QR-Code – der schnellste Weg, das hier als echten Kompass auf dem Handy
+  weiterzuführen. Wenn du lieber am Schreibtisch bleibst, gibt dir{' '}
+  <a href={localePath(lang, 'sun')}>der Sonnenstand</a> ebenfalls eine Richtung: Ort eingeben, und
+  er rechnet aus, wo die Sonne steht – das genügt, um sich draußen zu orientieren.
+</p>

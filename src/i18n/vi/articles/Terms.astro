@@ -1,0 +1,76 @@
+---
+/**
+ * Vietnamese terms page.
+ *
+ * Like Privacy, translated closely rather than rewritten. The liability and
+ * "do not rely on this" sections are the point of the page, and a gentler
+ * Vietnamese version that hedged them would defeat it.
+ */
+import { type Locale, localePath } from '../../config.ts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<h2>Sử dụng trang này</h2>
+<p>
+  Compass Hub miễn phí, không cần tài khoản, và bạn được tự do dùng các số đo cho bất cứ việc gì, cá
+  nhân hay thương mại. Không có gì phải đồng ý ngoài những điều ghi trên trang này. Chỉ mong bạn đừng
+  dội các công cụ bằng yêu cầu tự động — dịch vụ geocoding mà chúng dựa vào là dịch vụ miễn phí, và
+  lạm dụng nó sẽ làm hỏng cho tất cả mọi người.
+</p>
+
+<h2>Độ chính xác và giới hạn của nó</h2>
+<p>
+  Rất nhiều công sức được đổ vào việc làm cho các con số này đúng, và chúng được đối chiếu với các
+  bảng đã công bố cùng các đẳng thức vật lý trước khi bất cứ thứ gì được đưa lên. Điều đó không đồng
+  nghĩa với một lời bảo đảm.
+</p>
+<p>
+  La bàn bị giới hạn bởi từ kế trong thiết bị của bạn, một cảm biến nhỏ hay bị trôi, cần hiệu chuẩn,
+  và có thể bị kim loại, nam châm hoặc dòng điện ở gần kéo lệch khá nhiều. Không phải phần mềm quyết
+  định phương hướng của bạn chính xác đến đâu. Giờ mặt trời và mặt trăng giả định đường chân trời
+  phẳng ở độ cao của bạn, nên đồi núi, nhà cửa và cây cối sẽ làm lệch những gì bạn thật sự nhìn thấy.
+  Địa điểm lấy từ tìm kiếm chỉ tốt ngang với dịch vụ geocoding phía sau nó, còn tọa độ dán vào thì
+  dùng múi giờ của thiết bị bạn, vì ở đây không có gì quy đổi được một điểm trên địa cầu thành múi
+  giờ. Địa điểm bạn nhận được khi vừa vào, trước khi tự chọn, là một ước lượng thô từ kết nối của
+  bạn — khá nhất thì đúng thành phố, còn sau một VPN thì là một nơi hoàn toàn khác. Nó được ghi “Ước
+  chừng” ở mọi chỗ xuất hiện, và chọn một địa điểm sẽ thay thế nó.
+</p>
+
+<h2>Đừng chỉ dựa vào cái này ở nơi hệ trọng</h2>
+<p>
+  Đây là một công cụ chạy trong trình duyệt trên thiết bị tiêu dùng. Nó không được chứng nhận cho
+  hàng hải hay hàng không và không được làm ra để người ta phụ thuộc vào. Nếu bạn đang ở ngoài biển,
+  trên núi, đang bay, đang làm việc, hoặc ở bất cứ đâu mà một hướng sai hay một giờ lặn sai có thể
+  khiến ai đó gặp nguy hiểm, hãy mang theo thiết bị phù hợp và chỉ coi mọi thứ ở đây là ý kiến tham
+  khảo thô, nhiều nhất là vậy. Tôi không thể chịu trách nhiệm cho những gì xảy ra nếu bạn làm khác
+  đi.
+</p>
+
+<h2>Nguyên trạng, và không chịu trách nhiệm</h2>
+<p>
+  Trang web được cung cấp nguyên trạng và theo mức sẵn có, không kèm bảo đảm dưới bất kỳ hình thức
+  nào, dù minh thị hay ngụ ý, bao gồm mọi bảo đảm ngụ ý về tính chính xác, tính phù hợp cho một mục
+  đích cụ thể, hay khả năng truy cập không gián đoạn. Trong phạm vi pháp luật cho phép, tôi không
+  chịu trách nhiệm với bất kỳ tổn thất, thương tích hay thiệt hại nào phát sinh từ việc sử dụng trang
+  web hoặc từ việc không sử dụng được nó.
+</p>
+
+<h2>Những thứ ngoài tầm kiểm soát của tôi</h2>
+<p>
+  Việc tìm thành phố và tra độ cao đến từ Open-Meteo, một dịch vụ của bên thứ ba với điều khoản
+  riêng. Nếu dịch vụ đó thay đổi, chậm đi hoặc biến mất, một phần của trang mặt trời và mặt trăng sẽ
+  ngừng hoạt động, và đó không phải điều tôi có thể hứa trước.
+</p>
+
+<h2>Thay đổi</h2>
+<p>
+  Các công cụ được cập nhật, và thỉnh thoảng những điều khoản này cũng vậy — ngày ở đầu trang cho
+  biết lần gần nhất. Tiếp tục sử dụng trang sau đó là cách bạn chấp nhận phiên bản hiện hành. Nếu có
+  điều gì chưa rõ ở đây,{' '}
+  <a href={localePath(lang, 'contact')}>cứ hỏi</a>.
+</p>

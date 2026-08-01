@@ -1,0 +1,30 @@
+---
+/**
+ * A translated compass, at its locale root — `/es/`, `/de/`.
+ *
+ * `getStaticPaths` is bounded to `PREFIXED_LOCALES`, so this route can only
+ * ever emit the languages that have actually shipped. Nothing else can fall
+ * into `[lang]`: an unknown prefix simply has no page built for it and lands
+ * on the 404, which is the correct answer.
+ *
+ * While English is the only locale the list is empty and this route builds
+ * nothing at all.
+ */
+import type { GetStaticPaths } from 'astro';
+import CompassPage from '../../components/pages/CompassPage.astro';
+import { type Locale, PREFIXED_LOCALES } from '../../i18n/config.ts';
+
+export const getStaticPaths = (() =>
+  PREFIXED_LOCALES.map((lang) => ({
+    params: { lang },
+    props: { lang },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<CompassPage lang={lang} />
