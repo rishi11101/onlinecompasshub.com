@@ -1,7 +1,9 @@
 ---
 /**
- * The instrument. Ticks are generated at build time, so the whole dial ships
- * as static markup — the client script only ever writes a single transform.
+ * The instrument. Ticks and glyph positions are generated at build time, so
+ * the whole dial ships as static markup and the client only ever writes
+ * transforms: one to turn the card, and one per cardinal glyph to keep it
+ * upright as the card turns beneath it.
  */
 import QRCode from 'qrcode';
 import CompassRose from './CompassRose.astro';
@@ -61,7 +63,17 @@ const qrSvg = await QRCode.toString(share.url, {
       <circle cx="100" cy="100" r="99.5" fill="none" stroke="rgb(38 37 31 / 0.06)" stroke-width="1"></circle>
       <circle cx="100" cy="100" r="92" fill="none" stroke="#A97F3D" stroke-opacity="0.45" stroke-width="1"></circle>
 
-      <CompassRose id="oc-rose" class="rose-pivot" cardinals={d.units.cardinals4} />
+      {/* Eight points, with the diagonals a tier down. They sit at r=62 on the
+          four emptiest parts of the face — the readout below is a vertical
+          stack, so it is widest across the horizontal and never reaches them —
+          and they say at a glance where between the cardinals the needle is
+          pointing, which four letters on their own leave you to estimate. */}
+      <CompassRose
+        id="oc-rose"
+        class="rose-pivot"
+        cardinals={d.units.cardinals8}
+        subdueIntercardinals
+      />
     </svg>
 
     <!-- Readout sits above the rose and does not rotate. -->
@@ -298,6 +310,18 @@ const qrSvg = await QRCode.toString(share.url, {
 
   #oc-ref {
     font-size: calc(var(--dial) * 0.0385);
+  }
+
+  /* The glyphs counter-rotate to stay upright, so they have to ease on exactly
+     the curve `.rose-pivot` uses — 100ms, same bezier. Left to snap they would
+     tilt ahead of the card on a low-rate sensor, which is the very case that
+     transition exists to smooth. `:global` because they come from CompassRose.
+
+     No `will-change` here on purpose: `.rose-pivot` carries it for the whole
+     card, and promoting eight text nodes to their own compositing layers would
+     cost more than the hint is worth. */
+  .oc-dial :global(.oc-upright) {
+    transition: transform 100ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .oc-modal {

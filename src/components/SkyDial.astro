@@ -169,6 +169,16 @@ const cardinals = getDictionary(lang).units.cardinals8;
     will-change: transform;
   }
 
+  /* The cardinal glyphs counter-rotate so they never end up upside down, which
+     means they have to ease on the same 120ms curve as the group above — left
+     to snap they would tilt ahead of the card between headings. Scoped to
+     [data-tracking] for the same reason the group's transition is: switching
+     back to north-up should land level immediately rather than unwind through
+     the last heading. `:global` because they come from CompassRose. */
+  .sky-pivot[data-tracking] :global(.oc-upright) {
+    transition: transform 120ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
   /* A 30-second tick would otherwise jump; in Facing mode the rose carries
      the movement instead and this can settle quickly. */
   #sky-body,

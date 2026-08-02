@@ -7,6 +7,7 @@ import {
   headingFromEuler,
   norm360,
 } from '../lib/heading.ts';
+import { uprightLabels } from '../lib/upright-labels.ts';
 import { bundle, num, t } from './i18n-runtime.ts';
 // Type-only, so nothing from the dictionary registry reaches this bundle.
 import type { CompassBundle } from '../i18n/bundle.ts';
@@ -102,6 +103,8 @@ function init(): void {
 
   const smoother = new AngleSmoother(0.25);
   const rotation = new RotationAccumulator();
+  /** Read once — the glyphs are fixed markup, only their tilt changes. */
+  const labels = uprightLabels(rose);
 
   let status: Status = 'preview';
   let mode: Mode = 'magnetic';
@@ -148,6 +151,10 @@ function init(): void {
     const shown = norm360(magnetic + (mode === 'true' ? declination : 0));
     const accumulated = rotation.push(shown);
     rose.style.transform = `rotate(${-accumulated}deg)`;
+    // The card turns; the letters printed on it do not. Same angle back the
+    // other way, so each glyph stays upright while still travelling round the
+    // ring — see `lib/upright-labels.ts`.
+    labels.set(accumulated);
     degEl.textContent = `${Math.round(shown) % 360}°`;
     cardEl.textContent = cardinalOf(shown, CARDINALS);
 

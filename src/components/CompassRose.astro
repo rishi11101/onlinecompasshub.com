@@ -6,8 +6,10 @@
  * instrument rather than three drawings that happen to be circular. Emits a
  * bare <g>, so the caller owns the face, the readout and any rotation.
  *
- * Everything is generated at build time; nothing here costs the client
- * anything beyond the markup.
+ * Geometry is all generated at build time. The one thing the client touches is
+ * the cardinal glyphs: they carry `.oc-upright` so `lib/upright-labels.ts` can
+ * cancel the card's rotation on each of them and stop the letters going upside
+ * down. Everything else here is inert markup.
  */
 import { cardinalPoints, dialTicks } from '../lib/dial';
 
@@ -15,23 +17,67 @@ interface Props {
   id?: string;
   class?: string;
   /**
-   * Cardinal glyphs, clockwise from north. Four for the compass, eight for the
-   * sky dials. Supplied by the caller's dictionary rather than fixed here —
-   * see `cardinalPoints` for why the letters cannot be assumed.
+   * Cardinal glyphs, clockwise from north. Eight on every dial here. Supplied
+   * by the caller's dictionary rather than fixed here — see `cardinalPoints`
+   * for why the letters cannot be assumed.
    */
   cardinals: readonly string[];
   /** Where the cardinal glyphs sit, measured from the centre. */
   cardinalRadius?: number;
   /** Font size for north; the others render slightly smaller. */
   cardinalSize?: number;
+  /**
+   * Render the intercardinals — NE, SE, SW, NW — a tier below the four
+   * cardinals rather than level with them.
+   *
+   * Opt-in, and off by default, because the sky dials read all eight points at
+   * one weight: there the whole task is reading a bearing off the ring, so no
+   * point is subordinate to another. The compass has a large degree readout in
+   * the middle doing that job, which leaves its diagonals as orientation cues
+   * rather than values to read — they are sized to say so.
+   */
+  subdueIntercardinals?: boolean;
 }
 
-const { id, class: className, cardinals: labels, cardinalRadius = 62, cardinalSize = 17 } =
-  Astro.props;
+const {
+  id,
+  class: className,
+  cardinals: labels,
+  cardinalRadius = 62,
+  cardinalSize = 17,
+  subdueIntercardinals = false,
+} = Astro.props;
 
 // 0° is left empty — the brass north pointer occupies that slot.
 const ticks = dialTicks({ skipNorth: true });
-const cardinals = cardinalPoints(labels, cardinalRadius);
+
+/**
+ * Guarded on a length of eight, where the odd indices are exactly the
+ * intercardinals. With four labels those indices are east and west, and
+ * quietly shrinking half the cardinals would be nonsense rather than a
+ * no-op — so the flag is ignored unless the set it describes was passed.
+ */
+const subdued = subdueIntercardinals && labels.length === 8;
+
+/**
+ * Three tiers, all derived from the one `cardinalSize` the caller gives, so
+ * the hierarchy holds at any dial size: north, then the remaining cardinals,
+ * then the diagonals. Colour is deliberately NOT a third step — anything
+ * lighter than ink-4 is marked non-text-only in `global.css` for failing AA,
+ * and size plus the existing weight gap already reads as subordinate.
+ *
+ * Every tier is selected by INDEX, never by matching a letter. The glyph is
+ * not N in every language — Indonesian writes U, Japanese 北 — and worse,
+ * German writes N for north but O for east where Spanish writes O for west,
+ * so any letter test is wrong somewhere. Index 0 is north and the odd indices
+ * are the diagonals, by the contract `cardinalPoints` documents.
+ */
+const cardinals = cardinalPoints(labels, cardinalRadius).map((c, i) => ({
+  ...c,
+  size: i === 0 ? cardinalSize : subdued && i % 2 === 1 ? cardinalSize - 5.5 : cardinalSize - 2,
+  weight: i === 0 ? 800 : 600,
+  fill: i === 0 ? '#8A6631' : '#777267',
+}));
 ---
 
 <g id={id} class={className}>
@@ -53,21 +99,17 @@ const cardinals = cardinalPoints(labels, cardinalRadius);
   <path d="M100 12 L105.5 26 L94.5 26 Z" fill="#A97F3D"></path>
 
   {
-    /* North is emphasised by INDEX, not by matching the letter "N". The glyph
-       is not N in every language — Indonesian writes U, Japanese 北 — and
-       worse, German writes N for north but O for east where Spanish writes O
-       for west, so any letter test is wrong somewhere. Index 0 is north by the
-       contract `cardinalPoints` documents. */
-    cardinals.map((c, i) => (
+    cardinals.map((c) => (
       <text
+        class="oc-upright"
         x={c.x}
         y={c.y}
         text-anchor="middle"
         dominant-baseline="central"
         font-family="var(--font-display)"
-        font-size={i === 0 ? cardinalSize : cardinalSize - 2}
-        font-weight={i === 0 ? 800 : 600}
-        fill={i === 0 ? '#8A6631' : '#777267'}
+        font-size={c.size}
+        font-weight={c.weight}
+        fill={c.fill}
       >
         {c.label}
       </text>

@@ -78,10 +78,17 @@ export interface CardinalPoint {
 /**
  * Cardinal glyph positions. r=62 keeps them clear of the pointer at r=74.
  *
- * The compass passes four labels: it has a large degree readout in the middle,
- * so intercardinals would be clutter. The sun and moon pages pass eight,
- * because there the whole task is reading a direction off the ring and NW is
- * the difference between placing 287° instantly and having to estimate it.
+ * Every dial passes eight labels, and the two weight them differently. On the
+ * sun and moon pages all eight are equals: the whole task there is reading a
+ * bearing off the ring, and NW is the difference between placing 287° instantly
+ * and having to estimate it. The compass renders its four diagonals a tier
+ * smaller — `subdueIntercardinals` in CompassRose — because the degree readout
+ * in the middle already names the direction, which leaves the diagonals the
+ * lighter job of showing where between the cardinals the needle sits.
+ *
+ * The compass carried four labels and no diagonals at all for a while, on the
+ * argument that the readout made them clutter. It read as sparse rather than
+ * uncluttered, and the four diagonal slots were the emptiest space on the face.
  *
  * Bearings are derived from the array's LENGTH and the labels' order — index 0
  * is north and they run clockwise — rather than stored beside each glyph. That

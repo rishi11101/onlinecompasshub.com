@@ -30,6 +30,7 @@ import {
   searchPlaces,
 } from '../lib/location.ts';
 import { canOfferFacing, createHeadingFeed } from '../lib/orientation.ts';
+import { uprightLabels } from '../lib/upright-labels.ts';
 import {
   MAX_YEAR,
   MIN_YEAR,
@@ -415,6 +416,8 @@ export function createSkyPage(hooks: SkyPageHooks): void {
   const facingHint = el<HTMLElement>('oc-facing-hint');
 
   const rotation = new RotationAccumulator();
+  /** Read once — the glyphs are fixed markup, only their tilt changes. */
+  const labels = uprightLabels(rotateG);
 
   const feed = createHeadingFeed((deg) => {
     /**
@@ -430,7 +433,11 @@ export function createSkyPage(hooks: SkyPageHooks): void {
      * over. The compass page has always accumulated for exactly this reason;
      * the sky pages were the ones feeding it raw.
      */
-    rotateG.setAttribute('transform', `rotate(${-rotation.push(deg)} ${C} ${C})`);
+    const accumulated = rotation.push(deg);
+    rotateG.setAttribute('transform', `rotate(${-accumulated} ${C} ${C})`);
+    // Same angle back the other way, so the cardinal letters stay upright as
+    // the card turns under them — see `lib/upright-labels.ts`.
+    labels.set(accumulated);
   });
 
   function setFacing(on: boolean): void {
@@ -448,9 +455,11 @@ export function createSkyPage(hooks: SkyPageHooks): void {
       facingMark.dataset.hidden = '';
       // Order matters: dropping the transition before clearing the rotation
       // means north-up snaps back rather than unwinding through the last
-      // heading.
+      // heading. The glyphs are cleared inside the same window, so they land
+      // level in the same frame the card lands north-up.
       delete rotateG.dataset.tracking;
       rotateG.removeAttribute('transform');
+      labels.clear();
       rotation.reset();
       facingHint.textContent = '';
     }
