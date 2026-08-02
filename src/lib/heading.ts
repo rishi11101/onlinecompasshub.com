@@ -170,21 +170,57 @@ export class AngleSmoother {
 export class OrientationCoverage {
   private readonly seen = new Set<string>();
   private readonly target: number;
+  private readonly sweeps: number;
+
+  /** Bin the previous sample fell in, for counting crossings between them. */
+  private lastBin = '';
+  /** How many times the device has passed from one bin into another. */
+  private crossings = 0;
 
   /**
-   * `target` distinct bins counts as complete. 18 exist, but the reachable
-   * number is far smaller than that suggests: a figure-8 performed with the
-   * screen facing generally upward — which is how everyone does it — only
-   * ever visits the `up` cap and the z≥0 half, and measured across amplitudes
-   * from 40° to 85° it tops out at 7. A target of 8 therefore could not be
-   * reached at all, and the ring sat at "Keep going… 88%" indefinitely.
+   * Two gates, and BOTH have to be cleared. They do different jobs: `target`
+   * says the gesture had the right SHAPE, `sweeps` says it lasted.
    *
-   * 6 keeps the separation that matters: motionless or spun flat on a table
-   * still scores 1, tilting side to side 3, and a real figure-8 clears it
-   * about two thirds of the way through.
+   * Breadth alone was the bug. Six bins is about two thirds of ONE lap, so the
+   * overlay declared itself finished roughly a second after it opened —
+   * before the user had really done anything, and long before sensor fusion
+   * could re-solve anything. It looked like the guide was refusing to stay up.
+   *
+   * `sweeps` fixes that: crossings BETWEEN bins, which only a device actually
+   * being moved accumulates. Counted rather than timed on purpose — a clock
+   * runs down just as happily with the phone face-up on a desk, which is the
+   * one thing that definitely does not calibrate it.
+   *
+   * `target` then had to come DOWN, which is the counter-intuitive half. 18
+   * bins exist but a figure-8 reaches far fewer, because it is performed in
+   * one general attitude: simulated at 60 Hz across lap times of 1.5–3 s and
+   * yaw amplitudes of 30–85°, the variants land between 5 and 10 distinct
+   * bins. At 6 the small tilted figure-8 tops out at 5 and could NEVER
+   * finish — the same unreachable-target trap that once left the ring stuck
+   * at "Keep going… 88%". 4 sits a full bin below the worst real gesture.
+   *
+   * It still excludes everything it needs to, because the degenerate motions
+   * are nowhere near: motionless, a phone spun flat on a table and rolling it
+   * side to side all score 1 bin, and nodding it back and forth — the one
+   * that racks up crossings without being a figure-8 — reaches only 3.
+   *
+   * Measured completion, both gates in force: 2.2 s for a big vigorous
+   * figure-8, 3.0–3.8 s for an ordinary one, 7.5 s for a timid slow one. The
+   * crossings gate is what binds in every case, which is the intent — the
+   * duration should scale with how little the gesture is giving the sensor.
    */
-  constructor(target = 6) {
+  constructor(target = 4, sweeps = 20) {
     this.target = target;
+    this.sweeps = sweeps;
+  }
+
+  /** Record a bin, and any crossing into it from the last one. */
+  private mark(bin: string): void {
+    this.seen.add(bin);
+    if (bin === this.lastBin) return;
+    // The first sample establishes a starting bin; it is not a crossing.
+    if (this.lastBin !== '') this.crossings++;
+    this.lastBin = bin;
   }
 
   add(alpha: number, beta: number, gamma: number): void {
@@ -202,28 +238,36 @@ export class OrientationCoverage {
 
     // Near the poles azimuth is meaningless, so collapse it to one cap.
     if (z > 0.85) {
-      this.seen.add('up');
+      this.mark('up');
       return;
     }
     if (z < -0.85) {
-      this.seen.add('down');
+      this.mark('down');
       return;
     }
     const sector = Math.floor(((Math.atan2(y, x) + Math.PI) / (2 * Math.PI)) * 8) % 8;
-    this.seen.add(`${sector}:${z >= 0 ? 1 : 0}`);
+    this.mark(`${sector}:${z >= 0 ? 1 : 0}`);
   }
 
-  /** 0–1. */
+  /**
+   * 0–1, reported against whichever gate is furthest from being met.
+   *
+   * The ring therefore tracks the thing still holding the gesture up, and
+   * cannot sit at 100% while the other gate is unmet — which is the only
+   * honest way to draw a two-gate condition on one dial.
+   */
   get progress(): number {
-    return Math.min(1, this.seen.size / this.target);
+    return Math.min(1, this.seen.size / this.target, this.crossings / this.sweeps);
   }
 
   get complete(): boolean {
-    return this.seen.size >= this.target;
+    return this.seen.size >= this.target && this.crossings >= this.sweeps;
   }
 
   reset(): void {
     this.seen.clear();
+    this.lastBin = '';
+    this.crossings = 0;
   }
 }
 

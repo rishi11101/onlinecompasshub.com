@@ -148,6 +148,26 @@ function init(): void {
 
   let calibrating = false;
   let calDismissed = false;
+  /**
+   * The visitor ASKED for this guide, rather than the page offering it.
+   *
+   * The distinction decides who is allowed to close it. A guide the page put
+   * up because the reading looked wrong should withdraw itself the moment the
+   * reading looks right — nothing is being asked of anyone. A guide the
+   * visitor opened by tapping Recalibrate is a task they chose to start, and
+   * the page has no business cancelling it because the sensor currently
+   * claims to be fine. That is exactly what it used to do: see the accuracy
+   * branch in `onOrient`.
+   */
+  let calManual = false;
+  /**
+   * Most recent `webkitCompassAccuracy`, in degrees, or null on every platform
+   * that does not report one — which is all of them except iOS.
+   *
+   * Kept because it is the ONLY evidence available that a calibration
+   * actually worked, and the difference between saying so and guessing.
+   */
+  let compassAccuracy: number | null = null;
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -383,11 +403,30 @@ function init(): void {
   function showCalibration(manual = false): void {
     if (calibrating) return;
     calibrating = true;
+    calManual = manual;
     if (manual) calDismissed = false;
     coverage.reset();
     shownPct = -1;
     paintCoverage();
     cal.hidden = false;
+  }
+
+  /**
+   * iOS is the only platform that can tell us the fix is genuinely good, so it
+   * is the only one where "Compass calibrated" is a statement rather than a
+   * hope. Everywhere else the honest claim is that the gesture was completed.
+   */
+  const accuracyConfirmed = (): boolean =>
+    compassAccuracy !== null && compassAccuracy >= 0 && compassAccuracy <= 15;
+
+  /**
+   * Take down a guide the page OFFERED, because whatever prompted it cleared.
+   *
+   * Silent on a guide the visitor asked for — that one ends when they finish
+   * the figure-8 or tap Done, and nothing else may end it early.
+   */
+  function withdrawCalibration(): void {
+    if (calibrating && !calManual) hideCalibration(true);
   }
 
   function paintCoverage(): void {
@@ -401,9 +440,23 @@ function init(): void {
   function hideCalibration(confirm: boolean): void {
     if (!calibrating) return;
     calibrating = false;
+    calManual = false;
     cal.hidden = true;
     calHint.textContent = M.calHint;
-    if (confirm) setInfo(M.calibrated, 2500);
+    /**
+     * Two different claims, because we are two different amounts of sure.
+     *
+     * With an accuracy value backing it, "Compass calibrated" is something the
+     * device just told us. Without one — Android, always — completing the
+     * figure-8 proves the GESTURE happened and nothing about its result, since
+     * no browser exposes whether the OS re-solved its offsets. So it borrows
+     * the ring's own already-hedged line rather than asserting a fix.
+     *
+     * `calHintDone` is reused rather than given a key of its own: it is the
+     * same sentence in the same sense — the gesture is done, this should have
+     * helped — and it is already written idiomatically in all ten locales.
+     */
+    if (confirm) setInfo(accuracyConfirmed() ? M.calibrated : M.calHintDone, 2500);
   }
 
   calDone.addEventListener('click', () => {
@@ -437,8 +490,11 @@ function init(): void {
       if (!calDismissed) showCalibration();
     } else if (verdict === 'ok') {
       // Reading again — clear the guide and let it re-arm for next time.
+      // Withdrawn rather than hidden, for the same reason as the accuracy
+      // branch: the heading recovering is grounds for taking back an offer,
+      // not for cancelling a figure-8 the visitor is in the middle of.
       calDismissed = false;
-      hideCalibration(calibrating);
+      withdrawCalibration();
     }
   }
 
@@ -495,9 +551,15 @@ function init(): void {
       h = e.webkitCompassHeading;
       const acc = e.webkitCompassAccuracy;
       if (typeof acc === 'number') {
+        compassAccuracy = acc;
         // Negative means uncalibrated; large means a poor fix.
         if ((acc < 0 || acc > 20) && !calDismissed) showCalibration();
-        else if (acc >= 0 && acc <= 15) hideCalibration(calibrating);
+        // Withdraw, not hide. This used to call hideCalibration outright, and
+        // it is what made Recalibrate look broken on iPhone: the branch runs on
+        // EVERY sensor event, so on a phone whose fix was already good the
+        // guide the user had just asked for was torn down by the next event
+        // ~16 ms later. They saw a flash and were told it was calibrated.
+        else if (acc >= 0 && acc <= 15) withdrawCalibration();
       }
     } else if (e.absolute && e.alpha !== null && e.beta !== null && e.gamma !== null) {
       h = headingFromEuler(e.alpha, e.beta, e.gamma);
