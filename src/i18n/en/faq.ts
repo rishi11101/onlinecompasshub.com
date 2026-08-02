@@ -31,7 +31,7 @@ export const faq = {
     },
     {
       q: 'How do I calibrate an online compass?',
-      a: 'Move the phone in a slow figure-8, turning your wrist as you go so the device passes through as many different orientations as possible. That is what lets the operating system re-solve the magnetometer offsets. This page shows a guide with a ring that fills as you cover new angles, so you can see when you have done enough instead of waving hopefully. Stay clear of metal and magnets while you do it.',
+      a: 'Move the phone in a slow figure-8, turning your wrist as you go so the device passes through as many different orientations as possible. That is what lets the operating system re-solve the magnetometer offsets. Stay clear of metal and magnets while you do it.',
     },
     {
       q: "How do I enable my browser's compass?",

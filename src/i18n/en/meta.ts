@@ -38,7 +38,6 @@ export const meta = {
       'Live magnetic heading in degrees and 16-point cardinal directions',
       'True north with magnetic declination from the World Magnetic Model',
       'Tilt-compensated readings whether the phone is held flat or upright',
-      'Guided figure-8 calibration with on-screen coverage',
       'Works offline once loaded; heading is computed on the device',
     ],
   } satisfies AppMeta,

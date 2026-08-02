@@ -54,9 +54,15 @@ export const ui = {
     subtitle: 'Point your phone to see your live heading. Your heading never leaves your device.',
     cardTitle: 'Live Compass',
     dialTitle: 'Compass dial showing the current heading',
-    calHeading: 'Move Your Phone in a Figure-8',
-    calDone: 'Done',
-    coords: 'Coordinates',
+    /**
+     * Shown under the card, always. Replaced a figure-8 overlay whose progress
+     * ring pretended to measure a calibration no browser reports.
+     *
+     * Must hold TWO lines at 360px — the dial's height budget in
+     * CompassCard.astro reserves exactly that. A longer line pushes the
+     * instrument below the fold, so shorten the wording rather than the budget.
+     */
+    tip: 'Reading seems off? Move your phone in a figure-8.',
     modeLabel: 'North Reference',
     modeMagnetic: 'Magnetic',
     modeTrue: 'True North',

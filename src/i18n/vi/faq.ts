@@ -33,7 +33,7 @@ export const faq = {
     },
     {
       q: 'Hiệu chuẩn la bàn trên điện thoại thế nào?',
-      a: 'Di chuyển điện thoại chậm rãi theo hình số 8, vừa đi vừa xoay cổ tay để máy đi qua càng nhiều tư thế khác nhau càng tốt. Chính điều đó cho phép hệ điều hành tính lại độ lệch của từ kế. Trang này hiển thị một vòng tròn đầy dần khi bạn phủ được các góc mới, nên bạn nhìn thấy lúc nào là đủ thay vì vung tay lấy may. Trong lúc làm, hãy tránh xa kim loại và nam châm.',
+      a: 'Di chuyển điện thoại chậm rãi theo hình số 8, vừa đi vừa xoay cổ tay để máy đi qua càng nhiều tư thế khác nhau càng tốt. Chính điều đó cho phép hệ điều hành tính lại độ lệch của từ kế. Trong lúc làm, hãy tránh xa kim loại và nam châm.',
     },
     {
       q: 'Bật la bàn trong trình duyệt bằng cách nào?',

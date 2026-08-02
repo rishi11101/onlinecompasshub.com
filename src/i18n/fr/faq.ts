@@ -30,7 +30,7 @@ export const faq = {
     },
     {
       q: 'Comment calibrer la boussole de mon téléphone ?',
-      a: "Déplacez le téléphone lentement en dessinant un 8, en tournant le poignet au passage pour que l'appareil traverse le plus d'orientations possible. C'est ce qui permet au système d'exploitation de recalculer les écarts du magnétomètre. Cette page affiche un guide avec un anneau qui se remplit à mesure que vous couvrez de nouveaux angles, vous voyez donc quand c'est suffisant au lieu d'agiter au hasard. Restez à l'écart du métal et des aimants pendant l'opération.",
+      a: "Déplacez le téléphone lentement en dessinant un 8, en tournant le poignet au passage pour que l'appareil traverse le plus d'orientations possible. C'est ce qui permet au système d'exploitation de recalculer les écarts du magnétomètre. Restez à l'écart du métal et des aimants pendant l'opération.",
     },
     {
       q: 'Comment activer la boussole dans le navigateur ?',

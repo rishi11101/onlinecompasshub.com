@@ -22,21 +22,14 @@ export const messages = {
     infoLive: 'Đang chạy',
 
     ctaEnable: 'Bật la bàn',
-    ctaRecalibrate: 'Hiệu chuẩn lại',
-    ctaCalibrate: 'Hiệu chuẩn',
     ctaChecking: 'Đang kiểm tra…',
     locating: 'Đang định vị…',
 
     refTrue: 'BẮC THỰC',
     refMagnetic: 'BẮC TỪ',
 
-    calHint: 'Giữ xa nam châm và kim loại.',
-    calHintDone: 'Xong — như vậy là đủ.',
-    calHintProgress: 'Tiếp tục… {pct}%',
-    calibrated: 'Đã hiệu chuẩn la bàn.',
 
     trueNorthFailed: 'Không tính được bắc thực ở đây. Đang hiển thị bắc từ.',
-    locationFailed: 'Không có vị trí. Hãy cho phép truy cập vị trí để xem tọa độ.',
 
     declination: 'độ từ thiên {v}',
     modalPlace: 'Bạn đang ở {place}.',

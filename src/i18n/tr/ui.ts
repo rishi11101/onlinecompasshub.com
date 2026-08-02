@@ -53,9 +53,15 @@ export const ui = {
     subtitle: 'Telefonunuzu doğrultun, yönünüzü anında görün. Veri cihazınızdan hiç çıkmaz.',
     cardTitle: 'Canlı pusula',
     dialTitle: 'Geçerli yönü gösteren pusula kadranı',
-    calHeading: 'Telefonu 8 çizerek hareket ettirin',
-    calDone: 'Tamam',
-    coords: 'Koordinatlar',
+    /**
+     * Shown under the card, always. Replaced a figure-8 overlay whose progress
+     * ring pretended to measure a calibration no browser reports.
+     *
+     * Must hold TWO lines at 360px — the dial's height budget in
+     * CompassCard.astro reserves exactly that. A longer line pushes the
+     * instrument below the fold, so shorten the wording rather than the budget.
+     */
+    tip: 'Okuma yanlış mı görünüyor? Telefonu 8 çizerek hareket ettirin.',
     modeLabel: 'Kuzey referansı',
     modeMagnetic: 'Manyetik',
     modeTrue: 'Gerçek',

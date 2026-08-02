@@ -1,8 +1,8 @@
 /**
  * Live compass heading, for Facing mode.
  *
- * A deliberately small slice of what compass.ts does: no calibration guide,
- * no stuck detection, no wake lock — the sky pages only need "which way is
+ * A deliberately small slice of what compass.ts does: no wake lock, no demo
+ * needle, no permission choreography — the sky pages only need "which way is
  * the device pointing". The maths itself comes from heading.ts, so the
  * tilt-compensation and the 359°/0° seam handling are the same tested code
  * the compass uses; only the event plumbing lives here.

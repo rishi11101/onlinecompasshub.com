@@ -106,74 +106,36 @@ const qrSvg = await QRCode.toString(share.url, {
       <span id="oc-ref" class="mt-1 font-semibold tracking-[0.16em] text-ink-4">&nbsp;</span>
     </div>
 
-    <!-- Calibration guide. Overlays the dial, so showing it costs no layout
-         and can never shift the card. -->
-    <div
-      id="oc-cal"
-      hidden
-      class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1 rounded-full bg-surface-raised px-[14%] text-center shadow-[inset_0_0_0_1px_rgb(38_37_31/0.06)]"
-    >
-      <!-- Coverage ring. Fills as the device passes through new attitudes,
-           so the figure-8 has a visible finish line instead of running until
-           the user gives up. -->
-      <svg viewBox="0 0 100 100" class="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-        <circle cx="50" cy="50" r="46" fill="none" stroke="rgb(38 37 31 / 0.08)" stroke-width="2.5"
-        ></circle>
-        <circle
-          id="oc-cal-ring"
-          cx="50"
-          cy="50"
-          r="46"
-          fill="none"
-          stroke="#1A6B4A"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-dasharray="289.03"
-          stroke-dashoffset="289.03"></circle>
-      </svg>
-
-      <svg viewBox="0 0 100 62" class="w-[58%]" aria-hidden="true">
-        <path
-          d="M18 31 C18 12, 46 12, 50 31 C54 50, 82 50, 82 31 C82 12, 54 12, 50 31 C46 50, 18 50, 18 31 Z"
-          fill="none"
-          stroke="#A97F3D"
-          stroke-opacity="0.4"
-          stroke-width="2.5"
-          stroke-linecap="round"></path>
-        <circle id="oc-cal-dot" cx="18" cy="31" r="4.5" fill="#1A6B4A"></circle>
-      </svg>
-      <p class="mt-1 text-[13.5px] font-bold leading-tight text-ink">{ui.calHeading}</p>
-      <p id="oc-cal-hint" class="text-[12px] leading-[1.35] text-ink-3">
-        {msg.calHint}
-      </p>
-      <button
-        id="oc-cal-done"
-        type="button"
-        class="mt-2 rounded-full bg-bg px-4 py-1.5 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
-        >{ui.calDone}</button
-      >
-    </div>
   </div>
 
   <!-- Screen readers get a throttled summary instead of a 60 Hz live region. -->
   <p id="oc-sr" class="sr-only" aria-live="polite"></p>
 
-  <!-- Action row. Both slots are always rendered, so the row height never
-       changes and nothing below it shifts. -->
-  <div class="mt-4 flex gap-2">
+  <!--
+    Action row. One button now — it shared this row with a Coordinates button,
+    which put a lat/long string in the strip below in exchange for a permission
+    prompt. Secondary at best, and once the CTA started hiding itself on a live
+    reading it inherited the full width and read as the page's primary action,
+    which it never was.
+
+    The button is hidden by VISIBILITY, not the `hidden` attribute, and that is
+    the whole CLS story: the box stays in flow, so the row keeps its exact
+    height and the mode toggle, status strip and tip below it never move when
+    the sensor comes alive — which on Android happens by itself a moment after
+    load, i.e. squarely inside the window that counts against CLS. A reserved
+    `min-height` would work too and would be a magic number to keep in sync
+    with this button's padding and font size; this cannot drift.
+
+    `visibility: hidden` also takes the button out of the tab order and the
+    accessibility tree, so it is inert in exactly the way `hidden` would be.
+  -->
+  <div class="mt-4">
     <button
       id="oc-cta"
       type="button"
       data-variant="primary"
-      class="flex-[2] rounded-control px-4 py-3.5 text-[15.5px] font-bold transition-colors duration-150 [touch-action:manipulation] data-[variant=primary]:bg-accent data-[variant=primary]:text-surface data-[variant=primary]:hover:bg-accent-hover data-[variant=secondary]:bg-bg data-[variant=secondary]:text-ink data-[variant=secondary]:hover:bg-hairline"
+      class="w-full rounded-control px-4 py-3.5 text-[15.5px] font-bold transition-colors duration-150 [touch-action:manipulation] data-[variant=primary]:bg-accent data-[variant=primary]:text-surface data-[variant=primary]:hover:bg-accent-hover data-[variant=secondary]:bg-bg data-[variant=secondary]:text-ink data-[variant=secondary]:hover:bg-hairline"
       >{msg.ctaEnable}</button
-    >
-    <button
-      id="oc-coords"
-      type="button"
-      aria-pressed="false"
-      class="flex-1 rounded-control bg-bg px-3 py-3.5 text-[14px] font-semibold text-ink-2 transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline hover:text-ink aria-pressed:text-ink data-[busy]:opacity-60"
-      >{ui.coords}</button
     >
   </div>
 
@@ -216,6 +178,28 @@ const qrSvg = await QRCode.toString(share.url, {
       aria-hidden="true"></span>
     <span id="oc-info-text"></span>
   </p>
+
+  <!--
+    What to do when the needle is wrong.
+
+    Static markup, and that is the whole point of it. This replaced a figure-8
+    overlay with a progress ring that claimed to measure the calibration: no
+    browser reports magnetometer calibration on Android, so the ring was
+    inferred from how the device had been waved and finished — or stalled —
+    depending on which orientation events the hardware happened to fire.
+
+    The advice itself is sound and survives: the OS recalibrates during that
+    motion whether or not a web page is watching, so the useful part was always
+    telling the visitor to do it. Saying so in one quiet line costs no state,
+    cannot be wrong, and cannot flash on and off. Sized and worded like the
+    disclaimer under the sun and moon dials, since it does the same job.
+
+    Hidden where there is no magnetometer to advise about — see the media query
+    below. On a laptop the strip already says "Demo reading — no compass
+    sensor", so telling that visitor to wave their phone was both irrelevant
+    and a contradiction of the line directly above it.
+  -->
+  <p class="oc-tip mt-2.5 px-2 text-center text-[11.5px] leading-[1.45] text-ink-4">{ui.tip}</p>
 
   <!-- Result of tapping Enable Compass on a machine with no magnetometer.
        Native <dialog> gives focus trap, ESC and backdrop for free, and the
@@ -296,14 +280,50 @@ const qrSvg = await QRCode.toString(share.url, {
        max(280px…) — floor, so a short laptop window scrolls a little
                  instead of shrinking the instrument into uselessness.
        460px   — upper cap, past which it stops reading as an instrument. */
-    /* 402px is the fixed chrome at its worst case — a narrow phone, where the
+    /* 446px is the fixed chrome at its worst case — a narrow phone, where the
        subtitle wraps to two lines — plus the 48px tool nav. It was 448 while a
        brand mark sat above the headline; dropping that returned its 34px ring
-       and 12px margin to the instrument, so the budget shrinks by the same 46
-       and the dial grows into it. Sized to the worst case rather than to a
-       desktop measurement, so the smallest screens still clear the fold. */
-    --dial: min(80vw, max(240px, calc(100vh - 402px)), 540px);
+       and 12px margin to the instrument, so the budget shrank by the same 46
+       and the dial grew into it. Sized to the worst case rather than to a
+       desktop measurement, so the smallest screens still clear the fold.
+
+       Then +44 for the figure-8 tip added below the status strip, but only
+       where that tip renders — the media query at the foot of this block drops
+       it back to 402 on pointer devices, where the line is hidden. That branch
+       is the one where this term actually binds: on a phone 80vw wins and the
+       height budget never comes into it, so getting the two out of step would
+       have quietly cost 44px of dial on exactly the machines that hide the
+       line. The tip's own height: 10px of
+       margin plus two lines at 11.5px/1.45. Budgeted at TWO lines even though
+       English fits on one, because the budget has to hold for the locale that
+       wraps — the same rule the subtitle above is measured by. The tip is the
+       only new chrome; removing the calibration overlay bought nothing back,
+       since it was absolutely positioned inside the dial and never occupied
+       any layout space of its own. */
+    --chrome: 446px;
+    --dial: min(80vw, max(240px, calc(100vh - var(--chrome))), 540px);
     width: var(--dial);
+  }
+
+  /**
+   * Hover plus a fine pointer means a mouse, and in practice a machine with no
+   * magnetometer — the same test `compass.ts` calls `likelyNoSensor` and
+   * `orientation.ts` uses to decide whether Facing mode is worth offering. Kept
+   * as that pair rather than a width breakpoint on purpose: the question is
+   * what the device HAS, not how wide the window is. A narrow desktop window
+   * still has no sensor, and a tablet in landscape still has one.
+   *
+   * The dial's height budget follows the line out, or the space it reserved
+   * would sit empty on every desktop.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    .oc-tip {
+      display: none;
+    }
+
+    .oc-dial {
+      --chrome: 402px;
+    }
   }
 
   /* Every size in here is a fraction of --dial, so the readout holds its
@@ -348,29 +368,6 @@ const qrSvg = await QRCode.toString(share.url, {
     height: 100%;
   }
 
-  /* The dot traces the figure-8 the user is being asked to perform.
-     Instructional rather than decorative, but the global reduced-motion
-     rule still flattens it for anyone who asked for that. */
-  #oc-cal-ring {
-    transition: stroke-dashoffset 200ms linear;
-  }
-
-  #oc-cal-dot {
-    offset-path: path(
-      'M18 31 C18 12, 46 12, 50 31 C54 50, 82 50, 82 31 C82 12, 54 12, 50 31 C46 50, 18 50, 18 31 Z'
-    );
-    offset-rotate: 0deg;
-    animation: oc-trace 3s linear infinite;
-  }
-
-  @keyframes oc-trace {
-    from {
-      offset-distance: 0%;
-    }
-    to {
-      offset-distance: 100%;
-    }
-  }
 </style>
 
 <style is:global>

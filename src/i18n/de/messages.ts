@@ -30,8 +30,6 @@ export const messages = {
     infoLive: 'Aktiv',
 
     ctaEnable: 'Kompass aktivieren',
-    ctaRecalibrate: 'Neu kalibrieren',
-    ctaCalibrate: 'Kalibrieren',
     ctaChecking: 'Prüfe…',
     locating: 'Suche Standort…',
 
@@ -39,15 +37,8 @@ export const messages = {
     refTrue: 'GEOGRAFISCH NORD',
     refMagnetic: 'MAGNETISCH NORD',
 
-    calHint: 'Halte es fern von Magneten und Metall.',
-    calHintDone: 'Fertig – das reicht.',
-    calHintProgress: 'Weiter so… {pct}%',
-    calibrated: 'Kompass kalibriert.',
-
     trueNorthFailed:
       'Geografisch Nord ließ sich hier nicht bestimmen. Es wird magnetisch Nord angezeigt.',
-    locationFailed:
-      'Standort nicht verfügbar. Erlaube den Standortzugriff, um die Koordinaten zu sehen.',
 
     declination: '{v} Deklination',
     modalPlace: 'Du bist in {place}.',

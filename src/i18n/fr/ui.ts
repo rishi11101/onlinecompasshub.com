@@ -54,9 +54,15 @@ export const ui = {
       'Orientez votre téléphone pour voir votre cap en direct. Il ne quitte jamais votre appareil.',
     cardTitle: 'Boussole en direct',
     dialTitle: 'Cadran de boussole indiquant le cap actuel',
-    calHeading: 'Bougez le téléphone en forme de 8',
-    calDone: 'Terminé',
-    coords: 'Coordonnées',
+    /**
+     * Shown under the card, always. Replaced a figure-8 overlay whose progress
+     * ring pretended to measure a calibration no browser reports.
+     *
+     * Must hold TWO lines at 360px — the dial's height budget in
+     * CompassCard.astro reserves exactly that. A longer line pushes the
+     * instrument below the fold, so shorten the wording rather than the budget.
+     */
+    tip: 'La lecture semble fausse ? Bougez le téléphone en forme de 8.',
     modeLabel: 'Référence du nord',
     modeMagnetic: 'Magnétique',
     modeTrue: 'Géographique',

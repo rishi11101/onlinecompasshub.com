@@ -25,7 +25,6 @@ export const meta = {
       'Cap magnétique en degrés et sur les 16 aires de vent',
       'Nord géographique avec la déclinaison du World Magnetic Model',
       "Mesure compensée en inclinaison, téléphone à plat ou relevé",
-      'Calibrage guidé en 8 avec couverture affichée à l’écran',
       'Fonctionne hors ligne une fois chargée ; le cap est calculé sur l’appareil',
     ],
   } satisfies AppMeta,

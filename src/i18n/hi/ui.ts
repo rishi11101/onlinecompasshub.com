@@ -52,9 +52,15 @@ export const ui = {
     subtitle: 'फ़ोन को घुमाएँ और दिशा तुरंत देखें। यह आपके डिवाइस से बाहर नहीं जाती।',
     cardTitle: 'लाइव कम्पास',
     dialTitle: 'मौजूदा दिशा दिखाता कम्पास डायल',
-    calHeading: 'फ़ोन को 8 के आकार में घुमाएँ',
-    calDone: 'हो गया',
-    coords: 'निर्देशांक',
+    /**
+     * Shown under the card, always. Replaced a figure-8 overlay whose progress
+     * ring pretended to measure a calibration no browser reports.
+     *
+     * Must hold TWO lines at 360px — the dial's height budget in
+     * CompassCard.astro reserves exactly that. A longer line pushes the
+     * instrument below the fold, so shorten the wording rather than the budget.
+     */
+    tip: 'रीडिंग गलत लग रही है? फ़ोन को 8 के आकार में घुमाएँ।',
     modeLabel: 'उत्तर का आधार',
     modeMagnetic: 'चुंबकीय',
     modeTrue: 'भौगोलिक',

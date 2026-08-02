@@ -27,7 +27,6 @@ export const meta = {
       'Phương hướng từ tính theo độ và theo 16 hướng của hoa gió',
       'Bắc thực với độ từ thiên từ World Magnetic Model',
       'Đo có bù nghiêng, dù cầm điện thoại nằm ngang hay dựng đứng',
-      'Hướng dẫn hiệu chuẩn hình số 8 với vòng tiến độ trên màn hình',
       'Chạy ngoại tuyến sau khi tải xong; phương hướng được tính trên máy',
     ],
   } satisfies AppMeta,

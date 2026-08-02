@@ -27,8 +27,6 @@ export const messages = {
     infoLive: '計測中',
 
     ctaEnable: 'コンパスを有効にする',
-    ctaRecalibrate: '再キャリブレーション',
-    ctaCalibrate: 'キャリブレーション',
     ctaChecking: '確認中…',
     locating: '位置を取得中…',
 
@@ -36,13 +34,8 @@ export const messages = {
     refTrue: '真北',
     refMagnetic: '磁北',
 
-    calHint: '磁石や金属から離してください。',
-    calHintDone: '完了 — これで十分です。',
-    calHintProgress: 'そのまま続けてください… {pct}%',
-    calibrated: 'キャリブレーションが完了しました。',
 
     trueNorthFailed: 'ここでは真北を計算できませんでした。磁北を表示します。',
-    locationFailed: '位置情報を取得できません。座標を表示するには位置情報を許可してください。',
 
     declination: '偏角 {v}',
     modalPlace: '現在地は{place}です。',

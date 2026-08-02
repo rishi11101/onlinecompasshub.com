@@ -33,7 +33,7 @@ export const faq = {
     },
     {
       q: 'Wie kalibriere ich den Kompass am Handy?',
-      a: 'Bewege das Handy langsam in einer liegenden Acht und dreh dabei das Handgelenk mit, damit das Gerät möglichst viele verschiedene Lagen durchläuft. Genau das erlaubt dem Betriebssystem, die Abweichungen des Magnetometers neu zu bestimmen. Diese Seite zeigt dazu eine Anleitung mit einem Ring, der sich füllt, während du neue Winkel abdeckst – so siehst du, wann es reicht, statt hoffnungsvoll zu wedeln. Halte dich dabei von Metall und Magneten fern.',
+      a: 'Bewege das Handy langsam in einer liegenden Acht und dreh dabei das Handgelenk mit, damit das Gerät möglichst viele verschiedene Lagen durchläuft. Genau das erlaubt dem Betriebssystem, die Abweichungen des Magnetometers neu zu bestimmen. Halte dich dabei von Metall und Magneten fern.',
     },
     {
       q: 'Wie aktiviere ich den Kompass im Browser?',

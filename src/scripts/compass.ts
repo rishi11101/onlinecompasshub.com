@@ -1,8 +1,6 @@
 import {
   HeadingDamper,
-  OrientationCoverage,
   RotationAccumulator,
-  StuckDetector,
   cardinalOf,
   headingFromEuler,
   norm360,
@@ -18,15 +16,17 @@ type Mode = 'magnetic' | 'true';
 
 interface WebkitOrientationEvent extends DeviceOrientationEvent {
   webkitCompassHeading?: number;
-  webkitCompassAccuracy?: number;
 }
 
 /**
  * iOS 13 gates motion sensors behind a user-gesture prompt, adding a static
- * `requestPermission` to both DeviceOrientationEvent and DeviceMotionEvent.
- * Kept as its own type so it can be intersected with either constructor —
- * the two don't overlap structurally, so reusing the orientation one for
- * motion needed a cast through `unknown` to compile.
+ * `requestPermission` to DeviceOrientationEvent.
+ *
+ * Still its own type rather than folded into the alias below, because it
+ * describes an iOS extension to a standard constructor and reads better named.
+ * It was also intersected with DeviceMotionEvent, which this page listened to
+ * so a stuck-magnetometer heuristic could offer a calibration guide; both are
+ * gone, and with them the only other consumer.
  */
 type PermissionCapable = {
   requestPermission?: () => Promise<PermissionState | 'granted' | 'denied'>;
@@ -43,15 +43,10 @@ function init(): void {
   const cardEl = el('oc-cardinal');
   const refEl = el('oc-ref');
   const cta = el<HTMLButtonElement>('oc-cta');
-  const coordsBtn = el<HTMLButtonElement>('oc-coords');
   const modeGroup = el('oc-mode');
   const liveDot = el('oc-live-dot');
   const infoEl = el('oc-info-text');
   const srEl = el('oc-sr');
-  const cal = el<HTMLElement>('oc-cal');
-  const calDone = el<HTMLButtonElement>('oc-cal-done');
-  const calRing = el<SVGCircleElement>('oc-cal-ring');
-  const calHint = el('oc-cal-hint');
   const modal = el<HTMLDialogElement>('oc-modal');
   const modalClose = el<HTMLButtonElement>('oc-modal-close');
   const modalLoc = el<HTMLElement>('oc-modal-loc');
@@ -104,17 +99,6 @@ function init(): void {
 
   const damper = new HeadingDamper();
   const rotation = new RotationAccumulator();
-  /**
-   * Unwrapped RAW headings, for the stuck detector alone.
-   *
-   * Kept apart from `rotation`, which unwraps the DAMPED angle for the
-   * transform. Feeding the detector the damped stream would be self-defeating:
-   * its whole job is to notice a magnetometer that has stopped responding, and
-   * a filter's output is smooth by construction — so a healthy sensor easing
-   * into place would read as frozen and pop the figure-8 overlay unprompted.
-   * It watches the sensor, so it gets what the sensor said.
-   */
-  const rawRotation = new RotationAccumulator();
   /** Read once — the glyphs are fixed markup, only their tilt changes. */
   const labels = uprightLabels(rose);
 
@@ -145,29 +129,6 @@ function init(): void {
   let coordsText = '';
   let declText = '';
   let declShort = '';
-
-  let calibrating = false;
-  let calDismissed = false;
-  /**
-   * The visitor ASKED for this guide, rather than the page offering it.
-   *
-   * The distinction decides who is allowed to close it. A guide the page put
-   * up because the reading looked wrong should withdraw itself the moment the
-   * reading looks right — nothing is being asked of anyone. A guide the
-   * visitor opened by tapping Recalibrate is a task they chose to start, and
-   * the page has no business cancelling it because the sensor currently
-   * claims to be fine. That is exactly what it used to do: see the accuracy
-   * branch in `onOrient`.
-   */
-  let calManual = false;
-  /**
-   * Most recent `webkitCompassAccuracy`, in degrees, or null on every platform
-   * that does not report one — which is all of them except iOS.
-   *
-   * Kept because it is the ONLY evidence available that a calibration
-   * actually worked, and the difference between saying so and guessing.
-   */
-  let compassAccuracy: number | null = null;
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -335,11 +296,30 @@ function init(): void {
     // attempt to start the sensor, and reports back when there isn't one.
     const liveNow = next === 'live';
     const offersEnable = next === 'need-permission' || next === 'blocked' || likelyNoSensor;
+
+    /**
+     * Once the needle is live the button has nothing left to do, so it goes.
+     *
+     * It used to become "Recalibrate" and open a figure-8 overlay with a
+     * progress ring. That ring was inferred from the device's attitude — the
+     * browser exposes no calibration signal on Android at all — so it measured
+     * whether you had waved the phone, never whether anything was recalibrated,
+     * and it finished or stalled depending on which orientation events the
+     * device happened to fire. The gesture itself is real and the OS does act
+     * on it, so the advice survives as the static line under the card; only the
+     * machinery that pretended to measure it is gone.
+     *
+     * `invisible` rather than the `hidden` attribute, deliberately: it keeps
+     * the button's box in flow, so the row holds its height and nothing below
+     * shifts when the sensor comes alive. See the note on the markup — on
+     * Android that transition happens on its own shortly after load, which is
+     * exactly when a collapse would be charged against CLS.
+     */
+    cta.classList.toggle('invisible', liveNow);
     // Don't stomp on a loading label that a click is currently showing.
-    if (!cta.dataset.busy) {
-      cta.textContent = liveNow ? M.ctaRecalibrate : offersEnable ? M.ctaEnable : M.ctaCalibrate;
-    }
-    cta.dataset.variant = liveNow ? 'secondary' : offersEnable ? 'primary' : 'secondary';
+    // Always the same label now: enabling the sensor is all this button does.
+    if (!cta.dataset.busy) cta.textContent = M.ctaEnable;
+    cta.dataset.variant = offersEnable ? 'primary' : 'secondary';
 
     // The caption names the north reference, and only once there is a real
     // reading to name it for. It must not fall back to "MAGNETIC NORTH" while
@@ -394,109 +374,6 @@ function init(): void {
     setTimeout(() => (copyBtn.textContent = M.copy), 2000);
   });
 
-  /* ---------------------------------------------------------- calibration */
-
-  const coverage = new OrientationCoverage();
-  const RING_LEN = 289.03; // 2πr for r=46 in the overlay's 100×100 viewBox
-  let shownPct = -1;
-
-  function showCalibration(manual = false): void {
-    if (calibrating) return;
-    calibrating = true;
-    calManual = manual;
-    if (manual) calDismissed = false;
-    coverage.reset();
-    shownPct = -1;
-    paintCoverage();
-    cal.hidden = false;
-  }
-
-  /**
-   * iOS is the only platform that can tell us the fix is genuinely good, so it
-   * is the only one where "Compass calibrated" is a statement rather than a
-   * hope. Everywhere else the honest claim is that the gesture was completed.
-   */
-  const accuracyConfirmed = (): boolean =>
-    compassAccuracy !== null && compassAccuracy >= 0 && compassAccuracy <= 15;
-
-  /**
-   * Take down a guide the page OFFERED, because whatever prompted it cleared.
-   *
-   * Silent on a guide the visitor asked for — that one ends when they finish
-   * the figure-8 or tap Done, and nothing else may end it early.
-   */
-  function withdrawCalibration(): void {
-    if (calibrating && !calManual) hideCalibration(true);
-  }
-
-  function paintCoverage(): void {
-    const pct = Math.round(coverage.progress * 100);
-    if (pct === shownPct) return; // avoid pointless DOM writes at sensor rate
-    shownPct = pct;
-    calRing.style.strokeDashoffset = String(RING_LEN * (1 - coverage.progress));
-    calHint.textContent = pct >= 100 ? M.calHintDone : t(M.calHintProgress, { pct });
-  }
-
-  function hideCalibration(confirm: boolean): void {
-    if (!calibrating) return;
-    calibrating = false;
-    calManual = false;
-    cal.hidden = true;
-    calHint.textContent = M.calHint;
-    /**
-     * Two different claims, because we are two different amounts of sure.
-     *
-     * With an accuracy value backing it, "Compass calibrated" is something the
-     * device just told us. Without one — Android, always — completing the
-     * figure-8 proves the GESTURE happened and nothing about its result, since
-     * no browser exposes whether the OS re-solved its offsets. So it borrows
-     * the ring's own already-hedged line rather than asserting a fix.
-     *
-     * `calHintDone` is reused rather than given a key of its own: it is the
-     * same sentence in the same sense — the gesture is done, this should have
-     * helped — and it is already written idiomatically in all ten locales.
-     */
-    if (confirm) setInfo(accuracyConfirmed() ? M.calibrated : M.calHintDone, 2500);
-  }
-
-  calDone.addEventListener('click', () => {
-    calDismissed = true;
-    hideCalibration(false);
-  });
-
-  /* --- stuck detection --------------------------------------------------- */
-
-  const stuck = new StuckDetector();
-  let motionAttached = false;
-
-  function onMotion(e: DeviceMotionEvent): void {
-    const a = e.accelerationIncludingGravity;
-    if (!a || a.x === null || a.y === null || a.z === null) return;
-    stuck.addMotion(Math.hypot(a.x, a.y, a.z));
-  }
-
-  function attachMotion(): void {
-    if (motionAttached || !('DeviceMotionEvent' in window)) return;
-    // iOS gates motion behind its own prompt and already reports accuracy
-    // directly, so this heuristic is only needed where it needs no prompt.
-    if (typeof (DeviceMotionEvent as PermissionCapable).requestPermission === 'function') return;
-    addEventListener('devicemotion', onMotion, { passive: true });
-    motionAttached = true;
-  }
-
-  function trackForStuck(accumulated: number): void {
-    const verdict = stuck.addHeading(performance.now(), accumulated);
-    if (verdict === 'stuck') {
-      if (!calDismissed) showCalibration();
-    } else if (verdict === 'ok') {
-      // Reading again — clear the guide and let it re-arm for next time.
-      // Withdrawn rather than hidden, for the same reason as the accuracy
-      // branch: the heading recovering is grounds for taking back an offer,
-      // not for cancelling a figure-8 the visitor is in the middle of.
-      calDismissed = false;
-      withdrawCalibration();
-    }
-  }
 
   /* ------------------------------------------------------------ wake lock */
 
@@ -549,30 +426,8 @@ function init(): void {
     if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
       // iOS already tilt-compensates this via CoreMotion. Trust it.
       h = e.webkitCompassHeading;
-      const acc = e.webkitCompassAccuracy;
-      if (typeof acc === 'number') {
-        compassAccuracy = acc;
-        // Negative means uncalibrated; large means a poor fix.
-        if ((acc < 0 || acc > 20) && !calDismissed) showCalibration();
-        // Withdraw, not hide. This used to call hideCalibration outright, and
-        // it is what made Recalibrate look broken on iPhone: the branch runs on
-        // EVERY sensor event, so on a phone whose fix was already good the
-        // guide the user had just asked for was torn down by the next event
-        // ~16 ms later. They saw a flash and were told it was calibrated.
-        else if (acc >= 0 && acc <= 15) withdrawCalibration();
-      }
     } else if (e.absolute && e.alpha !== null && e.beta !== null && e.gamma !== null) {
       h = headingFromEuler(e.alpha, e.beta, e.gamma);
-    }
-
-    // Score how much of the orientation sphere the figure-8 has covered.
-    if (calibrating && e.alpha !== null && e.beta !== null && e.gamma !== null) {
-      coverage.add(e.alpha, e.beta, e.gamma);
-      paintCoverage();
-      if (coverage.complete) {
-        // If it's still wrong, the stuck detector re-opens this in ~4.5s.
-        hideCalibration(true);
-      }
     }
 
     if (h === null) return;
@@ -581,18 +436,12 @@ function init(): void {
       stopDemo();
       damper.reset();
       rotation.reset();
-      rawRotation.reset();
-      stuck.reset();
       setStatus('live');
-      attachMotion();
     }
 
     // Raw. The sensor's only job now is to park a target — all smoothing
     // happens in the loop, on the display's clock.
     magnetic = h;
-    // Fed at sensor rate from the unsmoothed stream, for the reason on
-    // `rawRotation`.
-    trackForStuck(rawRotation.push(h));
     startLoop();
   }
 
@@ -655,7 +504,6 @@ function init(): void {
     // the pair into a single coordinate and lets the middot separate it from
     // the declination beside it.
     coordsText = `${fmtCoord(coords.latitude, HEMI.north, HEMI.south)}, ${fmtCoord(coords.longitude, HEMI.east, HEMI.west)}`;
-    coordsBtn.setAttribute('aria-pressed', 'true');
     refreshInfo();
     return true;
   }
@@ -669,9 +517,11 @@ function init(): void {
    * North work on the first tap instead of behind a permission dialog.
    *
    * The device fix is still tried first when already granted, and is still the
-   * fallback. Only the DECLINATION uses this; the Coordinates button keeps
-   * asking for a real fix, because there the coordinates are the answer rather
-   * than an input, and an approximate one would be a wrong answer.
+   * fallback — which is now the ONLY thing that ever asks for one. A
+   * Coordinates button used to sit beside the CTA and request a real fix so it
+   * could print a lat/long; there the coordinates were the answer rather than
+   * an input, so an approximate one would have been a wrong answer. It is gone,
+   * and with it the only reason this page ever prompted for location on its own.
    */
   async function coordsForDeclination(): Promise<{ lat: number; lon: number } | null> {
     // Read through a call, for the reason documented on the CTA handler:
@@ -778,8 +628,8 @@ function init(): void {
   }
 
   cta.addEventListener('click', async () => {
-    if (status === 'live') return showCalibration(true);
-
+    // No live branch: `setStatus` hides this button the moment a reading
+    // arrives, so a live compass has nothing here to click.
     if (likelyNoSensor) {
       // Genuinely attempt it, then report the outcome — the button is doing
       // what it says, not opening a dialog that was always going to appear.
@@ -796,12 +646,6 @@ function init(): void {
       return;
     }
     void enable();
-  });
-
-  coordsBtn.addEventListener('click', async () => {
-    if (coords) return; // already in the strip
-    const ok = await withLoading(coordsBtn, M.locating, ensureLocation);
-    if (!ok) setInfo(M.locationFailed, 5000);
   });
 
   modeGroup.addEventListener('click', (ev) => {

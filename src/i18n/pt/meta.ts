@@ -25,7 +25,6 @@ export const meta = {
       'Rumo magnético em graus e nos 16 rumos da rosa dos ventos',
       'Norte geográfico com a declinação do Modelo Magnético Mundial',
       'Leituras compensadas pela inclinação, com o celular deitado ou erguido',
-      'Calibração guiada em forma de 8 com cobertura na tela',
       'Funciona offline depois de carregada; o rumo é calculado no aparelho',
     ],
   } satisfies AppMeta,

@@ -34,7 +34,7 @@ export const faq = {
     },
     {
       q: 'Como calibrar a bússola do celular?',
-      a: 'Mova o celular devagar desenhando um 8, girando o pulso enquanto faz isso para que o aparelho passe por quantas orientações diferentes for possível. É isso que permite ao sistema operacional recalcular os desvios do magnetômetro. Esta página mostra um guia com um anel que vai se preenchendo conforme você cobre ângulos novos, então dá para ver quando já foi suficiente em vez de sacudir na esperança de acertar. Fique longe de metal e de ímãs enquanto isso.',
+      a: 'Mova o celular devagar desenhando um 8, girando o pulso enquanto faz isso para que o aparelho passe por quantas orientações diferentes for possível. É isso que permite ao sistema operacional recalcular os desvios do magnetômetro. Fique longe de metal e de ímãs enquanto isso.',
     },
     {
       q: 'Como ativar a bússola no navegador?',

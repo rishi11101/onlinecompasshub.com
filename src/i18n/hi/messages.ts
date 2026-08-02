@@ -27,21 +27,14 @@ export const messages = {
     infoLive: 'चालू',
 
     ctaEnable: 'कम्पास चालू करें',
-    ctaRecalibrate: 'फिर से कैलिब्रेट करें',
-    ctaCalibrate: 'कैलिब्रेट करें',
     ctaChecking: 'जाँच हो रही है…',
     locating: 'स्थान खोजा जा रहा है…',
 
     refTrue: 'भौगोलिक उत्तर',
     refMagnetic: 'चुंबकीय उत्तर',
 
-    calHint: 'चुंबक और धातु से दूर रखें।',
-    calHintDone: 'हो गया — इतना काफ़ी है।',
-    calHintProgress: 'जारी रखें… {pct}%',
-    calibrated: 'कम्पास कैलिब्रेट हो गया।',
 
     trueNorthFailed: 'यहाँ भौगोलिक उत्तर नहीं निकाला जा सका। चुंबकीय उत्तर दिखाया जा रहा है।',
-    locationFailed: 'स्थान उपलब्ध नहीं है। निर्देशांक देखने के लिए स्थान की अनुमति दें।',
 
     declination: '{v} दिक्पात',
     modalPlace: 'आप {place} में हैं।',

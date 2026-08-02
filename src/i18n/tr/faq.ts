@@ -29,7 +29,7 @@ export const faq = {
     },
     {
       q: 'Telefonun pusulası nasıl kalibre edilir?',
-      a: 'Telefonu yavaşça 8 çizerek hareket ettirin ve bu sırada bileğinizi de çevirin ki cihaz mümkün olduğunca çok farklı konumdan geçsin. İşletim sisteminin manyetometre sapmalarını yeniden hesaplamasını sağlayan şey budur. Bu sayfada, yeni açıları kapsadıkça dolan bir halka gösteren bir rehber var; böylece umutla sallamak yerine ne zaman yeterli olduğunu görürsünüz. Bu sırada metal ve mıknatıslardan uzak durun.',
+      a: 'Telefonu yavaşça 8 çizerek hareket ettirin ve bu sırada bileğinizi de çevirin ki cihaz mümkün olduğunca çok farklı konumdan geçsin. İşletim sisteminin manyetometre sapmalarını yeniden hesaplamasını sağlayan şey budur. Bu sırada metal ve mıknatıslardan uzak durun.',
     },
     {
       q: 'Tarayıcıda pusula nasıl etkinleştirilir?',

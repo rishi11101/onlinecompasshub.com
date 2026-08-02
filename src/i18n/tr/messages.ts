@@ -23,8 +23,6 @@ export const messages = {
     infoLive: 'Etkin',
 
     ctaEnable: 'Pusulayı etkinleştir',
-    ctaRecalibrate: 'Yeniden kalibre et',
-    ctaCalibrate: 'Kalibre et',
     ctaChecking: 'Denetleniyor…',
     locating: 'Konum alınıyor…',
 
@@ -36,13 +34,8 @@ export const messages = {
     refTrue: 'GERÇEK KUZEY',
     refMagnetic: 'MANYETİK KUZEY',
 
-    calHint: 'Mıknatıs ve metalden uzak tutun.',
-    calHintDone: 'Tamam — bu kadarı yeter.',
-    calHintProgress: 'Devam edin… %{pct}',
-    calibrated: 'Pusula kalibre edildi.',
 
     trueNorthFailed: 'Burada gerçek kuzey hesaplanamadı. Manyetik kuzey gösteriliyor.',
-    locationFailed: 'Konum kullanılamıyor. Koordinatları görmek için konum erişimine izin verin.',
 
     declination: '{v} sapma',
     modalPlace: '{place} konumundasınız.',

@@ -37,7 +37,7 @@ export const faq = {
     },
     {
       q: 'Bagaimana cara mengkalibrasi kompas di ponsel?',
-      a: 'Gerakkan ponsel perlahan membentuk angka 8, sambil memutar pergelangan tangan supaya perangkat melewati sebanyak mungkin orientasi berbeda. Itulah yang memungkinkan sistem operasi menghitung ulang simpangan magnetometer. Halaman ini menampilkan panduan dengan cincin yang terisi saat Anda mencakup sudut-sudut baru, jadi Anda bisa melihat kapan sudah cukup alih-alih mengibaskan ponsel sambil berharap. Jauhi logam dan magnet selama melakukannya.',
+      a: 'Gerakkan ponsel perlahan membentuk angka 8, sambil memutar pergelangan tangan supaya perangkat melewati sebanyak mungkin orientasi berbeda. Itulah yang memungkinkan sistem operasi menghitung ulang simpangan magnetometer. Jauhi logam dan magnet selama melakukannya.',
     },
     {
       q: 'Bagaimana mengaktifkan kompas di peramban?',

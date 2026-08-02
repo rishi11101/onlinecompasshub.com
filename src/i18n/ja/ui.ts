@@ -52,9 +52,15 @@ export const ui = {
     subtitle: 'スマホを向けるだけで方角がわかります。データが端末から出ることはありません。',
     cardTitle: 'リアルタイムコンパス',
     dialTitle: '現在の方角を示すコンパスの文字盤',
-    calHeading: 'スマホを8の字に動かしてください',
-    calDone: '完了',
-    coords: '座標',
+    /**
+     * Shown under the card, always. Replaced a figure-8 overlay whose progress
+     * ring pretended to measure a calibration no browser reports.
+     *
+     * Must hold TWO lines at 360px — the dial's height budget in
+     * CompassCard.astro reserves exactly that. A longer line pushes the
+     * instrument below the fold, so shorten the wording rather than the budget.
+     */
+    tip: '表示がずれていますか？スマホを8の字に動かしてください。',
     modeLabel: '北の基準',
     modeMagnetic: '磁北',
     modeTrue: '真北',

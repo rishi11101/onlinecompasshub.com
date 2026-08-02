@@ -51,9 +51,15 @@ export const ui = {
     subtitle: 'Arahkan ponsel dan baca arahnya seketika. Datanya tidak pernah keluar dari ponsel.',
     cardTitle: 'Kompas langsung',
     dialTitle: 'Piringan kompas yang menunjukkan arah saat ini',
-    calHeading: 'Gerakkan Ponsel Membentuk Angka 8',
-    calDone: 'Selesai',
-    coords: 'Koordinat',
+    /**
+     * Shown under the card, always. Replaced a figure-8 overlay whose progress
+     * ring pretended to measure a calibration no browser reports.
+     *
+     * Must hold TWO lines at 360px — the dial's height budget in
+     * CompassCard.astro reserves exactly that. A longer line pushes the
+     * instrument below the fold, so shorten the wording rather than the budget.
+     */
+    tip: 'Pembacaan terasa meleset? Gerakkan ponsel membentuk angka 8.',
     modeLabel: 'Acuan utara',
     modeMagnetic: 'Magnetis',
     modeTrue: 'Sejati',

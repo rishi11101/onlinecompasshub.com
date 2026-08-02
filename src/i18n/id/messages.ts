@@ -22,21 +22,14 @@ export const messages = {
     infoLive: 'Aktif',
 
     ctaEnable: 'Aktifkan kompas',
-    ctaRecalibrate: 'Kalibrasi ulang',
-    ctaCalibrate: 'Kalibrasi',
     ctaChecking: 'Memeriksa…',
     locating: 'Mencari lokasi…',
 
     refTrue: 'UTARA SEJATI',
     refMagnetic: 'UTARA MAGNETIS',
 
-    calHint: 'Jauhkan dari magnet dan logam.',
-    calHintDone: 'Selesai — itu sudah cukup.',
-    calHintProgress: 'Lanjutkan… {pct}%',
-    calibrated: 'Kompas terkalibrasi.',
 
     trueNorthFailed: 'Utara sejati tidak bisa dihitung di sini. Menampilkan utara magnetis.',
-    locationFailed: 'Lokasi tidak tersedia. Izinkan akses lokasi untuk melihat koordinat.',
 
     declination: 'deklinasi {v}',
     modalPlace: 'Anda berada di {place}.',

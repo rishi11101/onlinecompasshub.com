@@ -26,7 +26,6 @@ export const meta = {
       'Arah magnetis dalam derajat dan dalam 16 mata angin',
       'Utara sejati dengan deklinasi dari World Magnetic Model',
       'Pembacaan terkoreksi kemiringan, baik ponsel datar maupun tegak',
-      'Panduan kalibrasi angka 8 dengan indikator cakupan di layar',
       'Berjalan luring setelah dimuat; arah dihitung di perangkat',
     ],
   } satisfies AppMeta,

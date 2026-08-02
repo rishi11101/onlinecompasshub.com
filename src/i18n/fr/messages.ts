@@ -24,23 +24,14 @@ export const messages = {
     infoLive: 'En direct',
 
     ctaEnable: 'Activer la boussole',
-    ctaRecalibrate: 'Recalibrer',
-    ctaCalibrate: 'Calibrer',
     ctaChecking: 'Vérification…',
     locating: 'Localisation…',
 
     refTrue: 'NORD GÉOGRAPHIQUE',
     refMagnetic: 'NORD MAGNÉTIQUE',
 
-    calHint: 'Éloignez-le des aimants et du métal.',
-    calHintDone: 'Terminé — cela suffit.',
-    calHintProgress: 'Continuez… {pct} %',
-    calibrated: 'Boussole calibrée.',
-
     trueNorthFailed:
       "Impossible de déterminer le nord géographique ici. Le nord magnétique est affiché.",
-    locationFailed:
-      "Position indisponible. Autorisez l'accès à la position pour voir les coordonnées.",
 
     declination: '{v} de déclinaison',
     modalPlace: 'Vous êtes à {place}.',

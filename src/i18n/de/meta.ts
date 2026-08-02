@@ -27,7 +27,6 @@ export const meta = {
       'Magnetische Richtung in Grad und in den 16 Strichen der Kompassrose',
       'Geografisch Nord mit der Deklination aus dem World Magnetic Model',
       'Neigungskompensierte Messung, ob das Handy flach liegt oder aufrecht steht',
-      'Geführte 8er-Kalibrierung mit Fortschrittsanzeige',
       'Läuft nach dem Laden offline; die Richtung wird auf dem Gerät berechnet',
     ],
   } satisfies AppMeta,

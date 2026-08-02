@@ -21,8 +21,6 @@ export const messages = {
     infoLive: 'Live',
 
     ctaEnable: 'Enable Compass',
-    ctaRecalibrate: 'Recalibrate',
-    ctaCalibrate: 'Calibrate',
     ctaChecking: 'Checking…',
     locating: 'Locating…',
 
@@ -30,13 +28,8 @@ export const messages = {
     refTrue: 'TRUE NORTH',
     refMagnetic: 'MAGNETIC NORTH',
 
-    calHint: 'Keep it clear of magnets and metal.',
-    calHintDone: 'Done — that should do it.',
-    calHintProgress: 'Keep going… {pct}%',
-    calibrated: 'Compass calibrated.',
 
     trueNorthFailed: 'Could not work out true north here. Showing magnetic north.',
-    locationFailed: 'Location unavailable. Allow location access to see coordinates.',
 
     /** `{v}` already carries its sign and degree symbol, e.g. "−2.4°". */
     declination: '{v} declination',

@@ -28,23 +28,14 @@ export const messages = {
     infoLive: 'Ativa',
 
     ctaEnable: 'Ativar bússola',
-    ctaRecalibrate: 'Recalibrar',
-    ctaCalibrate: 'Calibrar',
     ctaChecking: 'Verificando…',
     locating: 'Localizando…',
 
     refTrue: 'NORTE GEOGRÁFICO',
     refMagnetic: 'NORTE MAGNÉTICO',
 
-    calHint: 'Mantenha longe de ímãs e metal.',
-    calHintDone: 'Pronto — já basta.',
-    calHintProgress: 'Continue… {pct}%',
-    calibrated: 'Bússola calibrada.',
-
     trueNorthFailed:
       'Não foi possível calcular o norte geográfico aqui. Mostrando o norte magnético.',
-    locationFailed:
-      'Localização indisponível. Permita o acesso à localização para ver as coordenadas.',
 
     declination: '{v} de declinação',
     modalPlace: 'Você está em {place}.',

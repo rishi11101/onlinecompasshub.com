@@ -31,7 +31,7 @@ export const faq = {
     },
     {
       q: '¿Cómo se calibra una brújula del teléfono?',
-      a: 'Mueve el teléfono despacio dibujando un 8, girando la muñeca mientras lo haces para que el aparato pase por tantas orientaciones distintas como sea posible. Eso es lo que permite al sistema operativo recalcular las desviaciones del magnetómetro. Esta página muestra una guía con un anillo que se va llenando conforme cubres ángulos nuevos, así que ves cuándo has hecho suficiente en vez de agitarlo con la esperanza de acertar. Mantente lejos del metal y de los imanes mientras tanto.',
+      a: 'Mueve el teléfono despacio dibujando un 8, girando la muñeca mientras lo haces para que el aparato pase por tantas orientaciones distintas como sea posible. Eso es lo que permite al sistema operativo recalcular las desviaciones del magnetómetro. Mantente lejos del metal y de los imanes mientras tanto.',
     },
     {
       q: '¿Cómo activo la brújula en el navegador?',

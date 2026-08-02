@@ -51,9 +51,15 @@ export const ui = {
     subtitle: 'Aponte o celular e veja seu rumo na hora. Ele nunca sai do aparelho.',
     cardTitle: 'Bússola em tempo real',
     dialTitle: 'Mostrador da bússola com o rumo atual',
-    calHeading: 'Mova o Celular em Forma de 8',
-    calDone: 'Pronto',
-    coords: 'Coordenadas',
+    /**
+     * Shown under the card, always. Replaced a figure-8 overlay whose progress
+     * ring pretended to measure a calibration no browser reports.
+     *
+     * Must hold TWO lines at 360px — the dial's height budget in
+     * CompassCard.astro reserves exactly that. A longer line pushes the
+     * instrument below the fold, so shorten the wording rather than the budget.
+     */
+    tip: 'A leitura parece errada? Mova o celular em forma de 8.',
     modeLabel: 'Referência de norte',
     modeMagnetic: 'Magnético',
     modeTrue: 'Geográfico',

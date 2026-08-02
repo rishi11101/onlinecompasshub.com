@@ -52,9 +52,15 @@ export const ui = {
     subtitle: 'Richte dein Handy aus und lies die Richtung live ab. Sie verlässt dein Gerät nie.',
     cardTitle: 'Live-Kompass',
     dialTitle: 'Kompassrose mit der aktuellen Richtung',
-    calHeading: 'Bewege dein Handy in einer 8',
-    calDone: 'Fertig',
-    coords: 'Koordinaten',
+    /**
+     * Shown under the card, always. Replaced a figure-8 overlay whose progress
+     * ring pretended to measure a calibration no browser reports.
+     *
+     * Must hold TWO lines at 360px — the dial's height budget in
+     * CompassCard.astro reserves exactly that. A longer line pushes the
+     * instrument below the fold, so shorten the wording rather than the budget.
+     */
+    tip: 'Anzeige wirkt falsch? Bewege dein Handy in einer 8.',
     modeLabel: 'Nordreferenz',
     modeMagnetic: 'Magnetisch',
     modeTrue: 'Geografisch',

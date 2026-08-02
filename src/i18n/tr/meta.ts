@@ -26,7 +26,6 @@ export const meta = {
       'Manyetik yön, derece ve 16 ana yön olarak',
       'World Magnetic Model sapmasıyla gerçek kuzey',
       'Telefon düz dururken de dik tutulurken de eğim düzeltmeli ölçüm',
-      'Ekranda ilerleme halkasıyla rehberli 8 kalibrasyonu',
       'Yüklendikten sonra çevrimdışı çalışır; yön cihazda hesaplanır',
     ],
   } satisfies AppMeta,

@@ -27,7 +27,6 @@ export const meta = {
       'Rumbo magnético en grados y en los 16 rumbos de la rosa',
       'Norte geográfico con la declinación del Modelo Magnético Mundial',
       'Lecturas compensadas por inclinación, con el teléfono plano o en alto',
-      'Calibración guiada en forma de 8 con cobertura en pantalla',
       'Funciona sin conexión una vez cargada; el rumbo se calcula en el dispositivo',
     ],
   } satisfies AppMeta,
