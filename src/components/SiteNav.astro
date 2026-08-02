@@ -186,6 +186,23 @@ const tools = [
     display: none;
   }
 
+  /**
+   * This control only exists below 40rem, so the bump is written at the same
+   * breakpoint rather than unconditionally — there is no wider viewport for it
+   * to apply to, and stating the width keeps it beside the rule in
+   * `LanguageSwitcher.astro` that has to agree with it.
+   *
+   * Same 40px floor as the language button, for the reason given there: the
+   * two are adjacent, they must match exactly, and 40 keeps clearance inside
+   * the nav's fixed 48px — a height both dial budgets are measured against.
+   */
+  @media (max-width: 40rem) {
+    .oc-menu summary {
+      min-height: 40px;
+      padding-inline: 11px;
+    }
+  }
+
   .oc-menu summary:hover {
     color: var(--color-ink);
   }

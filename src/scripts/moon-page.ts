@@ -30,6 +30,15 @@ const DASH = '—';
 /** Matches the unlit disc drawn in SkyDial.astro. */
 const DISC_R = 10;
 
+/**
+ * First crossing after `ms`, or null when the scan window holds none.
+ *
+ * The list is ordered, so `find` is the whole search. See `MoonTimes.rises`
+ * for why the resolution happens here rather than in the maths.
+ */
+const nextAfter = (times: readonly number[], ms: number): number | null =>
+  times.find((t) => t > ms) ?? null;
+
 onReady(() => {
   const {
     moon: MOON,
@@ -60,8 +69,9 @@ onReady(() => {
   let phase: MoonPhase | null = null;
 
   function onPlace(place: Place, refMs: number): void {
-    // The viewed instant, not the wall clock: it decides both which local day
-    // the rows describe and where nextRise/nextSet are measured from.
+    // The viewed instant, not the wall clock: it decides which local day the
+    // rows below describe. It does NOT decide where the countdowns are
+    // measured from — those are resolved per tick, in `noteFor`.
     const t2 = moonTimes(refMs, place);
     times = t2;
     const tz = place.timezone;
@@ -158,34 +168,42 @@ onReady(() => {
   }
 
   /**
-   * Countdowns run off `nextRise`/`nextSet`, not the calendar-day rows.
+   * Countdowns run off the crossing lists, not the calendar-day rows.
    *
    * The rows are what a published table lists for this date, and for the Moon
    * that routinely means a set in the morning belonging to the previous night.
    * Counting down to it gave nothing to say for roughly half the hours the
    * moon was actually visible; counting down to the next one always can.
+   *
+   * The next crossing is resolved HERE, against `nowMs`, rather than being
+   * read off a pair `moonTimes` resolved once. The day's events are recomputed
+   * only when the place or the date changes, so a pre-resolved pair belonged
+   * to whatever instant was being viewed at the time — and every scrub moved
+   * the two apart. See `MoonTimes.rises`.
    */
   function noteFor(t2: MoonTimes, nowMs: number, up: boolean, live: boolean): string {
     if (t2.neverUp) return MOON.noteNeverUp;
     if (t2.alwaysUp) return MOON.noteAlwaysUp;
 
+    const nextRise = nextAfter(t2.rises, nowMs);
+    const nextSet = nextAfter(t2.sets, nowMs);
+
     // Against a chosen time a countdown would be counting down to nothing.
     if (!live) {
       if (up)
-        return t2.nextSet !== null
-          ? t(MOON.pinnedAboveWithSet, { d: span(t2.nextSet - nowMs) })
+        return nextSet !== null
+          ? t(MOON.pinnedAboveWithSet, { d: span(nextSet - nowMs) })
           : MOON.pinnedAbove;
-      return t2.nextRise !== null
-        ? t(MOON.pinnedBelowWithRise, { d: span(t2.nextRise - nowMs) })
+      return nextRise !== null
+        ? t(MOON.pinnedBelowWithRise, { d: span(nextRise - nowMs) })
         : MOON.pinnedBelow;
     }
 
     if (!up) {
-      if (t2.nextRise !== null)
-        return t(MOON.liveBelowWithRise, { d: span(t2.nextRise - nowMs) });
+      if (nextRise !== null) return t(MOON.liveBelowWithRise, { d: span(nextRise - nowMs) });
       return MOON.liveBelowSet;
     }
-    if (t2.nextSet !== null) return t(MOON.liveAboveWithSet, { d: span(t2.nextSet - nowMs) });
+    if (nextSet !== null) return t(MOON.liveAboveWithSet, { d: span(nextSet - nowMs) });
     if (phase)
       return t(MOON.liveAbovePhase, {
         name: phaseName(phase),

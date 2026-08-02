@@ -61,6 +61,7 @@ export const ui = {
      * instrument below the fold, so shorten the wording rather than the budget.
      */
     tip: '表示がずれていますか？スマホを8の字に動かしてください。',
+    tipLabel: 'ヒント：',
     modeLabel: '北の基準',
     modeMagnetic: '磁北',
     modeTrue: '真北',

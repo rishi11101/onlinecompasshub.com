@@ -216,7 +216,13 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     dateToday.hidden = today && live;
 
     const shown = viewMs();
-    timeLabel.textContent = formatTime(shown, place.timezone, L);
+    const clock = formatTime(shown, place.timezone, L);
+    timeLabel.textContent = clock;
+    // What the slider IS, rather than the minute count it stores. Without it a
+    // screen reader reads the raw value — "720" — which is the one number on
+    // this page that means nothing to anybody. Same string the sighted label
+    // beside it shows, so the two can never describe different times.
+    timeRange.setAttribute('aria-valuetext', clock);
     // Don't fight the user's finger mid-drag.
     if (document.activeElement !== timeRange) {
       timeRange.value = String(Math.round((shown - dayStart) / 60000));
@@ -273,11 +279,21 @@ export function createSkyPage(hooks: SkyPageHooks): void {
 
   /* ------------------------------------------------------------------ UI */
 
-  function setPanel(open: boolean): void {
+  /**
+   * `focus` is opt-out for exactly one caller: the startup fallback, which
+   * opens this panel when nothing could resolve a place on its own.
+   *
+   * Focusing an input raises the on-screen keyboard, and doing that from a
+   * page load — before the visitor has touched anything — buries half the
+   * instrument behind a keyboard nobody asked for. Every OTHER open here
+   * follows a tap on Change, where the cursor landing in the box is precisely
+   * what was asked for. So the focus follows the gesture, not the panel.
+   */
+  function setPanel(open: boolean, { focus = true } = {}): void {
     panel.hidden = !open;
     changeBtn.setAttribute('aria-expanded', String(open));
     if (open) {
-      searchInput.focus();
+      if (focus) searchInput.focus();
       if (!searchInput.value) renderRecents();
     }
   }
@@ -363,6 +379,36 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     debounce = window.setTimeout(() => void runSearch(query), 250);
   });
 
+  /**
+   * Enter takes the first result.
+   *
+   * The input carries `enterkeyhint="search"`, so iOS puts a Search key on the
+   * keyboard — and pressing it did nothing at all, because this input is not
+   * in a form and there was nothing listening. A promised key that no-ops is
+   * worse than no key, and on a phone it is the natural way to finish typing.
+   *
+   * The first row is exactly what a tap would pick, so this is a shortcut to
+   * the existing path rather than a second way of choosing a place: clicking
+   * the button runs the handler `renderOptions` already bound to it. If the
+   * debounce has not fired yet there is no row to take, so the search is run
+   * immediately instead and the next Enter lands on its result.
+   */
+  searchInput.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+
+    const first = resultsEl.querySelector('button');
+    if (first) {
+      first.click();
+      return;
+    }
+
+    const query = searchInput.value.trim();
+    if (!query) return;
+    clearTimeout(debounce);
+    void runSearch(query);
+  });
+
   async function runSearch(query: string): Promise<void> {
     const coords = COORD_PAIR.exec(query);
     if (coords) {
@@ -373,11 +419,20 @@ export function createSkyPage(hooks: SkyPageHooks): void {
         resultsEl.textContent = '';
         return;
       }
-      // No message here: the panel closes on the next line, so anything said
-      // in it is unreadable. setPlace raises the persistent banner instead.
-      msgEl.textContent = '';
+      // Said BEFORE the await, which is the only window in which it can be
+      // read: `placeFromCoords` looks the elevation up over the network and
+      // can take seconds, and the panel sat frozen for all of them. Anything
+      // said AFTER is still pointless — the panel closes on the next line —
+      // which is what the note here used to record. setPlace raises the
+      // persistent zone banner for the outcome.
+      //
+      // `locating`, not `searching`: this is resolving a fixed point into a
+      // place, which is the job the Locate button labels the same way. Reusing
+      // it also keeps this fix out of ten dictionaries.
+      msgEl.textContent = SKY.locating;
       resultsEl.textContent = '';
       setPlace(await placeFromCoords(lat, lon, HEMI));
+      msgEl.textContent = '';
       setPanel(false);
       searchInput.value = '';
       return;
@@ -465,8 +520,24 @@ export function createSkyPage(hooks: SkyPageHooks): void {
     }
   }
 
-  if (facingGroup && canOfferFacing()) {
-    facingGroup.hidden = false;
+  const canFace = facingGroup ? canOfferFacing() : false;
+
+  /**
+   * CSS has already hidden this wherever a pointer says there is no
+   * magnetometer — see `FacingToggle.astro`. What is left for the script is
+   * the one test a media query cannot make: a touch device carrying no
+   * `DeviceOrientationEvent` at all.
+   *
+   * Note the direction. This only ever HIDES. The line it replaces was
+   * `hidden = false`, which REVEALED the control a moment after load on every
+   * phone and pushed 60px of readout, stats and copy down the page with it.
+   * Hiding collapses a box instead of growing one, so nothing below can move
+   * down — and on a desktop it re-hides something already `display: none`,
+   * which changes nothing at all.
+   */
+  if (facingGroup && !canFace) facingGroup.hidden = true;
+
+  if (facingGroup && canFace) {
     facingGroup.addEventListener('click', async (ev) => {
       const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-facing]');
       if (!btn) return;
@@ -555,7 +626,9 @@ export function createSkyPage(hooks: SkyPageHooks): void {
       return;
     }
 
-    setPanel(true);
+    // Opened, but not focused — see `setPanel`. The prompt says what to do;
+    // the visitor decides when the keyboard comes up.
+    setPanel(true, { focus: false });
     msgEl.textContent = SKY.startPrompt;
   }
 

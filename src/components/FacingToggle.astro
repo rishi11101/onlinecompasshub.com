@@ -2,10 +2,29 @@
 /**
  * North up / Facing.
  *
- * Hidden by default and revealed by script only where there is a
- * magnetometer to drive it — a laptop would show a control that can never do
- * anything. Same segmented-control pattern as the compass page's north
- * reference switch, so it needs no separate explanation.
+ * Only useful where there is a magnetometer to drive it — a laptop would show
+ * a control that can never do anything. Same segmented-control pattern as the
+ * compass page's north reference switch, so it needs no separate explanation.
+ *
+ * WHICH LAYER HIDES IT IS THE POINT. This shipped `hidden`, revealed by script
+ * once `canOfferFacing()` agreed — so on every phone it appeared a moment
+ * after load and shoved the direction readout, the note, the stats and
+ * everything under them down by 60px. An unforced layout shift, landing right
+ * where the reader was looking, on the majority platform.
+ *
+ * So the common case is CSS now: hover + a fine pointer means a mouse, which
+ * in practice means no magnetometer, and that test is the same pair
+ * `canOfferFacing()` applies. A desktop never renders this at all and a phone
+ * renders it in the first paint. Neither shifts.
+ *
+ * The compass card used to make the same test, to hide its figure-8 line and
+ * to carry the height budget that went with it; both went when that line moved
+ * into the article. This is the last place on the site that asks.
+ *
+ * `canOfferFacing()` also checks `'DeviceOrientationEvent' in window`, which
+ * no media query can express — that residue stays in the script, which hides
+ * this on a touch device lacking the API. Vanishingly rare, and it collapses
+ * the box rather than growing it, so it cannot push content down.
  */
 import type { Locale } from '../i18n/config.ts';
 import { getDictionary } from '../i18n/index.ts';
@@ -21,8 +40,7 @@ const ui = getDictionary(lang).ui.sky;
 
 <div
   id="oc-facing"
-  hidden
-  class="mt-3 flex gap-1 rounded-control bg-bg p-1"
+  class="oc-facing mt-3 flex gap-1 rounded-control bg-bg p-1"
   role="group"
   aria-label={ui.facingGroupLabel}
 >
@@ -48,3 +66,25 @@ const ui = getDictionary(lang).ui.sky;
   aria-live="polite"
 >
 </p>
+
+<style>
+  /**
+   * The desktop case, in CSS so it costs no reveal — see the note at the top
+   * of this file.
+   *
+   * Astro emits component styles UNLAYERED, and an unlayered declaration beats
+   * every layered one however specific, so this wins against Tailwind's
+   * `flex` without needing `!important`. That is the same trap `SiteNav.astro`
+   * documents from the other side, used deliberately here.
+   *
+   * The empty hint below is left exactly as it was — always rendered, 6px of
+   * margin and no height. Hiding it too would change the desktop chrome by
+   * those 6px, and `SkyDial.astro` sizes the dial against a measured budget
+   * that already counts them.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    .oc-facing {
+      display: none;
+    }
+  }
+</style>

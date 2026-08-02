@@ -61,6 +61,7 @@ export const ui = {
      * instrument below the fold, so shorten the wording rather than the budget.
      */
     tip: 'रीडिंग गलत लग रही है? फ़ोन को 8 के आकार में घुमाएँ।',
+    tipLabel: 'सुझाव:',
     modeLabel: 'उत्तर का आधार',
     modeMagnetic: 'चुंबकीय',
     modeTrue: 'भौगोलिक',

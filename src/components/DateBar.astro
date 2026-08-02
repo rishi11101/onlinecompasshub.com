@@ -106,6 +106,39 @@ const timeSliderLabel = body === 'sun' ? d.ui.sun.timeSliderLabel : d.ui.moon.ti
 </div>
 
 <style>
+  /**
+   * Finger-sized targets, on fingers only.
+   *
+   * The date arrows measured 24×31 and the Now button 44×30 — inside WCAG
+   * 2.2 AA's 24px floor, but well under the 44px every touch platform asks
+   * for, on the controls that drive this page's whole reason to exist.
+   *
+   * Gated on `pointer: coarse` rather than applied everywhere, and that is
+   * what keeps this change cheap. A mouse is precise and needs none of it, so
+   * the desktop bar does not grow — which matters because `SkyDial.astro`
+   * sizes the dial against a MEASURED budget of the chrome above and below it,
+   * and this bar is part of that measurement. Growing the bar unconditionally
+   * would have silently pushed the dial past the fold on every desktop unless
+   * that number moved in step. Now the two cases are separate, and the coarse
+   * branch is the one where 80vw or the 260px floor decides the dial anyway.
+   *
+   * `min-*` rather than more padding: it sets a floor without disturbing the
+   * spacing the row was drawn with, and a button centres its own label inside
+   * whatever box it ends up with.
+   */
+  @media (pointer: coarse) {
+    #date-prev,
+    #date-next {
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    #date-today,
+    #time-now {
+      min-height: 44px;
+    }
+  }
+
   /* A slider is the one control here that the browser will not style to match
      the rest of the instrument, so it is rebuilt by hand in both engines. */
   .oc-range {

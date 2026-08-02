@@ -62,6 +62,7 @@ export const ui = {
      * instrument below the fold, so shorten the wording rather than the budget.
      */
     tip: 'Okuma yanlış mı görünüyor? Telefonu 8 çizerek hareket ettirin.',
+    tipLabel: 'İpucu:',
     modeLabel: 'Kuzey referansı',
     modeMagnetic: 'Manyetik',
     modeTrue: 'Gerçek',

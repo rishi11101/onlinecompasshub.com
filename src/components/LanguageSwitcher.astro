@@ -151,6 +151,33 @@ const others: Locale[] = LOCALES.filter((l) => l !== lang);
     .oc-lang-name {
       display: none;
     }
+
+    /**
+     * Losing the label leaves a globe and a caret in 6px of padding — about
+     * 41×27, which is a small thing to hit with a thumb and reads as an
+     * afterthought beside the menu button next to it.
+     *
+     * `min-height` rather than more padding, so this lands on exactly the same
+     * number as `.oc-menu` does in SiteNav.astro. The two sit side by side and
+     * have to match; derived from padding they would drift apart whenever
+     * either icon changed size.
+     *
+     * 40px, not 44. The nav is a fixed `h-12` — 48px — and that height is
+     * counted in the chrome budgets both dials size themselves against. 40
+     * leaves clearance inside it; 44 would sit a hair off the edges and 48
+     * would fill it completely, and neither is worth spending the margin on.
+     */
+    .oc-lang summary {
+      min-height: 40px;
+      padding-inline: 10px;
+    }
+
+    /* Up to the menu icon's 17px, so the pair reads as one set of controls
+       rather than two sizes of icon that happen to be adjacent. */
+    .oc-lang summary svg {
+      width: 17px;
+      height: 17px;
+    }
   }
 
   .oc-lang ul {

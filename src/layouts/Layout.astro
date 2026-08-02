@@ -163,20 +163,67 @@ const otherLocales: Locale[] = LOCALES.filter((l) => l !== lang);
 
     <meta name="generator" content={Astro.generator} />
 
-    {/* Google tag (gtag.js) */}
-    <script
-      is:inline
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-LYKTZM6E46"
-    ></script>
+    {/* Warms DNS and TLS for the tag below, which is fetched from a third
+        origin and is the only one this site talks to on load.
+
+        No `crossorigin`, deliberately. That attribute has to MATCH how the
+        resource is actually requested: the fonts above are CORS fetches and
+        need it, a plain `<script src>` is not and does not. Adding it here
+        would open an anonymous connection the script request then declines to
+        reuse, and the handshake would simply be paid twice. */}
+    <link rel="preconnect" href="https://www.googletagmanager.com" />
+
+    {/*
+      Google tag (gtag.js).
+
+      The QUEUE is set up immediately; the LIBRARY is fetched at idle.
+
+      `gtag()` only pushes onto an array, so the two calls below cost nothing
+      and can happen at once. What used to sit here as well was an async
+      `<script src>` for gtag.js itself — around 90 kB of third-party
+      JavaScript, fetched and parsed while the page was painting, on a site
+      whose own scripts total under 10 kB. It was comfortably the heaviest
+      thing on the critical path and it competed with the preloaded display
+      face and the instrument's own boot for both bandwidth and main thread.
+
+      Queueing first is what makes deferring safe rather than lossy: `js` and
+      `config` are in `dataLayer` from the first moment, and gtag.js replays
+      whatever it finds there when it arrives. The page view is recorded late,
+      not dropped.
+
+      `timeout` is the floor under that. A pure idle callback on a page that
+      never goes idle would never report at all, so 2s forces it. A visitor who
+      leaves inside that window goes uncounted — that is the deliberate trade,
+      and it is why this is idle-gated rather than gated on first interaction,
+      which would have missed every bounce instead of a few.
+
+      `requestIdleCallback` is absent from Safari before 17.4, hence the
+      timeout fallback rather than an unguarded call.
+    */}
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
         dataLayer.push(arguments);
       }
       gtag('js', new Date());
-
       gtag('config', 'G-LYKTZM6E46');
+
+      (function () {
+        var requested = false;
+        function loadTag() {
+          if (requested) return;
+          requested = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-LYKTZM6E46';
+          document.head.appendChild(s);
+        }
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(loadTag, { timeout: 2000 });
+        } else {
+          setTimeout(loadTag, 1200);
+        }
+      })();
     </script>
   </head>
   <body>

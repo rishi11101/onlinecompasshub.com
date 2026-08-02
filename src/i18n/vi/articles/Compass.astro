@@ -8,12 +8,14 @@
  * this site's own WMM data.
  */
 import { type Locale, localePath } from '../../config.ts';
+import { getDictionary } from '../../index.ts';
 
 interface Props {
   lang: Locale;
 }
 
 const { lang } = Astro.props;
+const tipUi = getDictionary(lang).ui.compass;
 ---
 
 <h2>La bàn trực tuyến này là gì</h2>
@@ -23,6 +25,14 @@ const { lang } = Astro.props;
   dụng la bàn và bản đồ có sẵn trên máy — không có gì phải cài, không có tài khoản nào phải tạo, và
   phương hướng được tính ngay trên thiết bị chứ không gửi đi đâu cả.
 </p>
+
+{/* The figure-8 advice, which used to sit under the dial on the card itself.
+    It reads as a disclaimer up there — a tool apologising before it has been
+    used. Here it lands on someone already reading about how the thing works.
+    Rendered from the dictionary rather than written into the prose, so the
+    sentence stays the one the locale already had. */}
+<p class="oc-tip"><strong>{tipUi.tipLabel}</strong>{' '}{tipUi.tip}</p>
+
 
 <h3>Đọc mặt la bàn</h3>
 <p>

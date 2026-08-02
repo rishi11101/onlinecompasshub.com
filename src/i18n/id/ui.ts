@@ -60,6 +60,7 @@ export const ui = {
      * instrument below the fold, so shorten the wording rather than the budget.
      */
     tip: 'Pembacaan terasa meleset? Gerakkan ponsel membentuk angka 8.',
+    tipLabel: 'Tips:',
     modeLabel: 'Acuan utara',
     modeMagnetic: 'Magnetis',
     modeTrue: 'Sejati',

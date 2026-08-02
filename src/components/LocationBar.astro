@@ -49,7 +49,7 @@ const ui = getDictionary(lang).ui.sky;
       type="button"
       aria-expanded="false"
       aria-controls="loc-panel"
-      class="shrink-0 rounded-[10px] bg-bg px-3 py-1.5 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
+      class="oc-touch shrink-0 rounded-[10px] bg-bg px-3 py-1.5 text-[12.5px] font-semibold text-ink transition-colors duration-150 [touch-action:manipulation] hover:bg-hairline"
       >{ui.change}</button
     >
   </div>
@@ -97,3 +97,22 @@ const ui = getDictionary(lang).ui.sky;
     <ul id="loc-results" class="mt-1 empty:hidden"></ul>
   </div>
 </div>
+
+<style>
+  /**
+   * Change measured 67×31 — under the 44px touch platforms ask for. Gated on
+   * `pointer: coarse` for the reason spelled out in `DateBar.astro`.
+   *
+   * This is NOT free, contrary to how it looks. The row is 53px, so a 44px
+   * button ought to disappear inside it — but the button is a flex item beside
+   * the name stack, not layered over it, and the row's own 10px of vertical
+   * padding sits outside whichever child is tallest. Measured: the row goes
+   * 53 → 66, so this costs 13px of chrome on touch devices. `SkyDial.astro`'s
+   * coarse budget carries those 13 along with the date bar's 27.
+   */
+  @media (pointer: coarse) {
+    .oc-touch {
+      min-height: 44px;
+    }
+  }
+</style>

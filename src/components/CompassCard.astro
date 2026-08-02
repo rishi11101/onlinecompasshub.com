@@ -170,26 +170,19 @@ const qrSvg = await QRCode.toString(share.url, {
   </p>
 
   <!--
-    What to do when the needle is wrong.
+    The figure-8 advice used to sit here, directly under the status strip.
 
-    Static markup, and that is the whole point of it. This replaced a figure-8
-    overlay with a progress ring that claimed to measure the calibration: no
-    browser reports magnetometer calibration on Android, so the ring was
-    inferred from how the device had been waved and finished — or stalled —
-    depending on which orientation events the hardware happened to fire.
+    It has moved into the article below the fold — see the compass fragment in
+    each locale. The advice is still worth giving: the OS really does
+    recalibrate during that motion, whether or not a web page is watching. But
+    a card whose first screen tells you the reading might be wrong and hands
+    you a remedy reads as a device apologising for itself, and it said so
+    before the instrument had taken a single reading. Answering a doubt nobody
+    has yet is how you plant it.
 
-    The advice itself is sound and survives: the OS recalibrates during that
-    motion whether or not a web page is watching, so the useful part was always
-    telling the visitor to do it. Saying so in one quiet line costs no state,
-    cannot be wrong, and cannot flash on and off. Sized and worded like the
-    disclaimer under the sun and moon dials, since it does the same job.
-
-    Hidden where there is no magnetometer to advise about — see the media query
-    below. On a laptop the strip already says "Demo reading — no compass
-    sensor", so telling that visitor to wave their phone was both irrelevant
-    and a contradiction of the line directly above it.
+    Below the fold it lands on someone who came looking, which is the only
+    person it was ever for.
   -->
-  <p class="oc-tip mt-2.5 px-2 text-center text-[11.5px] leading-[1.45] text-ink-4">{ui.tip}</p>
 
   <!-- Result of tapping Enable Compass on a machine with no magnetometer.
        Native <dialog> gives focus trap, ESC and backdrop for free, and the
@@ -277,23 +270,19 @@ const qrSvg = await QRCode.toString(share.url, {
        and the dial grew into it. Sized to the worst case rather than to a
        desktop measurement, so the smallest screens still clear the fold.
 
-       Then +44 for the figure-8 tip added below the status strip, but only
-       where that tip renders — the media query at the foot of this block drops
-       it back to 402 on pointer devices, where the line is hidden. That branch
-       is the one where this term actually binds: on a phone 80vw wins and the
-       height budget never comes into it, so getting the two out of step would
-       have quietly cost 44px of dial on exactly the machines that hide the
-       line. The tip's own height: 10px of
-       margin plus two lines at 11.5px/1.45. Budgeted at TWO lines even though
-       English fits on one, because the budget has to hold for the locale that
-       wraps — the same rule the subtitle above is measured by. The tip is the
-       only new chrome; removing the calibration overlay bought nothing back,
-       since it was absolutely positioned inside the dial and never occupied
-       any layout space of its own. */
-    /* 458, not 446: the index mark grew, so the margin above the dial went
-       from 16px to 28px to keep clearing it, and that 12px is chrome like
-       everything else in this budget. */
-    --chrome: 458px;
+       Then 458, not 446: the index mark grew, so the margin above the dial
+       went from 16px to 28px to keep clearing it, and that 12px is chrome like
+       everything else in this budget.
+
+       ONE VALUE NOW, where there were two. The figure-8 tip used to hang below
+       the status strip and reserved 44px here — budgeted at two lines, since a
+       locale that wraps had to fit — and a media query dropped the budget back
+       to 414 on pointer devices, where that line was hidden. The tip has moved
+       into the article, so nobody is reserving anything for it on either kind
+       of device, and the pair collapses to the branch that never carried it.
+       The dial is 44px bigger on a touch screen than it was, which is the
+       whole gain rather than a side effect. */
+    --chrome: 414px;
     --dial: min(80vw, max(240px, calc(100vh - var(--chrome))), 540px);
     width: var(--dial);
 
@@ -344,28 +333,12 @@ const qrSvg = await QRCode.toString(share.url, {
     filter: drop-shadow(0 1px 1.5px rgb(38 37 31 / 0.3));
   }
 
-  /**
-   * Hover plus a fine pointer means a mouse, and in practice a machine with no
-   * magnetometer — the same test `compass.ts` calls `likelyNoSensor` and
-   * `orientation.ts` uses to decide whether Facing mode is worth offering. Kept
-   * as that pair rather than a width breakpoint on purpose: the question is
-   * what the device HAS, not how wide the window is. A narrow desktop window
-   * still has no sensor, and a tablet in landscape still has one.
-   *
-   * The dial's height budget follows the line out, or the space it reserved
-   * would sit empty on every desktop.
-   */
-  @media (hover: hover) and (pointer: fine) {
-    .oc-tip {
-      display: none;
-    }
-
-    /* 414 = 458 − the 44px the hidden tip gives back. Both budgets carry the
-       index mark's 12px, so they move together; change one and change this. */
-    .oc-dial {
-      --chrome: 414px;
-    }
-  }
+  /* The `(hover: hover) and (pointer: fine)` block that stood here is gone
+     with the tip it existed for: it hid that line on machines with no
+     magnetometer to advise about, and carried the second height budget that
+     went with hiding it. Nothing on this card varies by pointer type any more.
+     `FacingToggle.astro` still uses the same test, and is now the only place
+     on the site that does. */
 
   /* Every size in here is a fraction of --dial, so the readout holds its
      proportions at any dial size — and so all three move together when the

@@ -61,6 +61,7 @@ export const ui = {
      * instrument below the fold, so shorten the wording rather than the budget.
      */
     tip: 'Anzeige wirkt falsch? Bewege dein Handy in einer 8.',
+    tipLabel: 'Tipp:',
     modeLabel: 'Nordreferenz',
     modeMagnetic: 'Magnetisch',
     modeTrue: 'Geografisch',

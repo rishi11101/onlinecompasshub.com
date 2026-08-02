@@ -437,8 +437,8 @@ export interface MoonTimes {
   /** Never up during the local day. */
   neverUp: boolean;
   /**
-   * The next rise and set AFTER the reference instant, which is what a
-   * countdown needs and is usually not the same as the two above.
+   * Every rise and set in the scanned window, in order — what a countdown is
+   * resolved from, and usually not the same as the two rows above.
    *
    * `moonrise`/`moonset` are the events belonging to the calendar date,
    * because that is what a published table lists. But the Moon rises ~50
@@ -446,9 +446,28 @@ export interface MoonTimes {
    * hours before the rise that same evening. Driving "Moonset in 3h 20m" off
    * `moonset` therefore had nothing to say for 48% of the hours the Moon was
    * actually in the sky — it had already passed.
+   *
+   * LISTS, not a resolved `nextRise`/`nextSet` pair, and that distinction is
+   * the whole point. A pair has to be resolved against some instant, and the
+   * only one available here is the reference this function was called with —
+   * while the page recomputes these rows solely when the place or the day
+   * changes, because scrubbing the time slider deliberately does not pay for
+   * the ~1400-sample scan. So a pair resolved here went stale the moment the
+   * viewed instant moved off that reference, and every backwards scrub skipped
+   * an entire pass: London at midnight reported "rises 33h 14m later" where
+   * the answer was nine, and a scrub past a stale crossing produced a negative
+   * duration outright.
+   *
+   * The caller resolves against the instant it is actually drawing. The
+   * crossings are already in memory, so that costs a linear find.
+   *
+   * Both span `dayStart` → `dayEnd + 24h`, so there is always at least a day
+   * of window ahead of any instant inside the viewed day. The Moon's ~24h50m
+   * cycle can still leave nothing in that tail; the caller then says so
+   * without a countdown, which is the honest answer rather than a wrong one.
    */
-  nextRise: number | null;
-  nextSet: number | null;
+  rises: number[];
+  sets: number[];
   /** Horizon depression from observer elevation, in degrees. */
   dip: number;
 }
@@ -499,8 +518,8 @@ export function moonTimes(ms: number, place: MoonTimesInput): MoonTimes {
     transitAltitude: peak.clamped ? null : moonPosition(peak.time, lat, lon).altitude,
     alwaysUp: events.alwaysAbove,
     neverUp: events.alwaysBelow,
-    nextRise: ups.find((t) => t > ms) ?? null,
-    nextSet: downs.find((t) => t > ms) ?? null,
+    rises: ups,
+    sets: downs,
     dip,
   };
 }

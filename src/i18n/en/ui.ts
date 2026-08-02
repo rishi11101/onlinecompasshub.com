@@ -55,14 +55,30 @@ export const ui = {
     cardTitle: 'Live Compass',
     dialTitle: 'Compass dial showing the current heading',
     /**
-     * Shown under the card, always. Replaced a figure-8 overlay whose progress
-     * ring pretended to measure a calibration no browser reports.
+     * What to do when the needle looks wrong.
      *
-     * Must hold TWO lines at 360px — the dial's height budget in
-     * CompassCard.astro reserves exactly that. A longer line pushes the
-     * instrument below the fold, so shorten the wording rather than the budget.
+     * Rendered in the ARTICLE, under the opening section — not on the card.
+     * It sat below the status strip for a while, where it answered a doubt the
+     * visitor had not had yet: a tool that opens by telling you it might be
+     * wrong, and offering a fix, reads as one that expects to be wrong. Below
+     * the fold it reaches the person who came looking for it, which is who it
+     * was always written for.
+     *
+     * That move also lifted the two-line width limit this used to carry. The
+     * card reserved 44px for it, so a longer translation pushed the instrument
+     * below the fold; in prose it simply wraps. Length is free here now.
      */
     tip: 'Reading seems off? Move your phone in a figure-8.',
+    /**
+     * Leads the line above — one word, plus its punctuation.
+     *
+     * The colon lives in the STRING rather than the markup because it is not
+     * the same mark everywhere: French sets a narrow no-break space before it,
+     * and Japanese uses the fullwidth form, which carries its own sidebearing.
+     * A colon hard-coded in the template would be wrong in two of ten locales
+     * and there would be nowhere to fix it.
+     */
+    tipLabel: 'Tip:',
     modeLabel: 'North Reference',
     modeMagnetic: 'Magnetic',
     modeTrue: 'True North',

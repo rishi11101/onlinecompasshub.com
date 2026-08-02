@@ -60,6 +60,7 @@ export const ui = {
      * instrument below the fold, so shorten the wording rather than the budget.
      */
     tip: 'Kết quả có vẻ sai? Di chuyển điện thoại theo hình số 8.',
+    tipLabel: 'Mẹo:',
     modeLabel: 'Chuẩn hướng bắc',
     modeMagnetic: 'Bắc từ',
     modeTrue: 'Bắc thực',

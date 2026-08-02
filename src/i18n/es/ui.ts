@@ -63,6 +63,7 @@ export const ui = {
      * instrument below the fold, so shorten the wording rather than the budget.
      */
     tip: '¿La lectura parece incorrecta? Mueve el teléfono en forma de 8.',
+    tipLabel: 'Consejo:',
     modeLabel: 'Referencia de norte',
     /* Paired one-word labels, so the segmented control stays balanced. */
     modeMagnetic: 'Magnético',
