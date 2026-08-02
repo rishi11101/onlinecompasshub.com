@@ -41,11 +41,14 @@ const qrSvg = await QRCode.toString(share.url, {
 >
   <h2 id="oc-card-title" class="sr-only">{ui.cardTitle}</h2>
 
-  <!-- mt-4 clears the bearing marker, which hangs 13px above this box. -->
+  <!-- mt-4 clears the bearing marker, which hangs 11px above this box. -->
   <div class="oc-dial relative mx-auto mt-4 aspect-square">
-    <!-- Fixed bearing marker: where the device points. Never rotates. -->
+    <!-- Fixed bearing marker: where the device points. Never rotates.
+         Trimmed from 7×12 to 6×10, with the offset following it: it reads as a
+         pointer at either size, and the smaller one stops it competing with
+         the brass north pointer directly below it. -->
     <div
-      class="absolute -top-[13px] left-1/2 z-10 size-0 -translate-x-1/2 border-x-[7px] border-t-[12px] border-x-transparent border-t-ink drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]"
+      class="absolute -top-[11px] left-1/2 z-10 size-0 -translate-x-1/2 border-x-[6px] border-t-[10px] border-x-transparent border-t-ink drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]"
       aria-hidden="true"
     >
     </div>
@@ -68,10 +71,17 @@ const qrSvg = await QRCode.toString(share.url, {
           stack, so it is widest across the horizontal and never reaches them —
           and they say at a glance where between the cardinals the needle is
           pointing, which four letters on their own leave you to estimate. */}
+      {/* 15, down from the 17 default, which is also what both sky dials pass —
+          so the three instruments now set their letters identically instead of
+          the compass running a size larger. Its dial is the biggest on the site
+          and the glyphs scale with it, so 17 was crowding the tick ring on one
+          side and the degree readout on the other. The three-tier hierarchy is
+          derived from this number, so all of it comes down together. */}
       <CompassRose
         id="oc-rose"
         class="rose-pivot"
         cardinals={d.units.cardinals8}
+        cardinalSize={15}
         subdueIntercardinals
       />
     </svg>
@@ -296,20 +306,26 @@ const qrSvg = await QRCode.toString(share.url, {
     width: var(--dial);
   }
 
-  /* 0.18, down from 0.2. Every size in here is a fraction of --dial, so when
-     the dial grew the readout grew with it and started crowding the rose. A
-     smaller fraction holds the number well clear of the tick ring at the new
-     size, and still scales on a phone. */
+  /* Every size in here is a fraction of --dial, so the readout holds its
+     proportions at any dial size — and so all three move together when the
+     proportion changes.
+
+     0.18 → 0.155, and the two labels with it. The number was sized when it was
+     the only thing in the middle of the face; with the cardinal above it and
+     the north reference below, the stack had grown into the tick ring and the
+     card read as full rather than as an instrument with air in it. The ratios
+     between the three are unchanged — this is the whole stack a step down, not
+     a re-weighting of it. */
   #oc-deg {
-    font-size: calc(var(--dial) * 0.18);
+    font-size: calc(var(--dial) * 0.155);
   }
 
   #oc-cardinal {
-    font-size: calc(var(--dial) * 0.048);
+    font-size: calc(var(--dial) * 0.043);
   }
 
   #oc-ref {
-    font-size: calc(var(--dial) * 0.0385);
+    font-size: calc(var(--dial) * 0.035);
   }
 
   /* The glyphs carry no transition either, and for the same reason `.rose-pivot`

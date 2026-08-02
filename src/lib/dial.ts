@@ -41,18 +41,60 @@ export interface TickOptions {
   /** Outer end of every tick. */
   outer?: number;
   /**
-   * Leave the 0° slot empty. The compass parks its brass north pointer
-   * there; the sky dome doesn't, and wants the tick.
+   * Leave the 0° slot empty, for a rose that parks a brass north pointer
+   * there instead.
+   *
+   * `CompassRose` passes it on every dial, so north's brass mark is the
+   * pointer rather than a major tick — which is what keeps all eight points
+   * emphasised even though 0° carries no tick of its own. (This used to say
+   * the sky dials wanted the tick. They render through the same component and
+   * never have.)
    */
   skipNorth?: boolean;
 }
 
+/**
+ * Ticks for a dial.
+ *
+ * The two inner radii were 84.5 and 79 — minor ticks 4.5 units long, major
+ * ones 10. Shortened by half a unit and one and a half respectively, which
+ * pulls the band in from the cardinal glyphs sitting at r=62 and lets the ring
+ * read as graduation rather than as a second border. The outer edge does not
+ * move: that is where the ring lines up with the brass circle at r=92, and
+ * changing it would break the alignment rather than lighten anything.
+ *
+ * Deliberately changed HERE rather than per-caller, so the compass and the two
+ * sky dials stay the same instrument — which is the whole reason this geometry
+ * is shared.
+ *
+ * THE CADENCE IS NOT ARBITRARY, and 5/45 is the pair that makes the ring agree
+ * with the glyphs on it.
+ *
+ * It was 6° with a brass major every 30°, which dates from a rose that carried
+ * four letters. Adding the intercardinals broke it in both directions at once:
+ * 45 is not a multiple of 6, so NE/SE/SW/NW had no tick at all beneath them —
+ * not a faint one, none — while eight of the eleven majors (30°, 60°, 120°,
+ * 150°, 210°, 240°, 300°, 330°) marked nothing in particular. The dial was
+ * emphasising a graduation it no longer labelled.
+ *
+ * A 5° step puts a tick on every point, and a major every 45° makes all eight
+ * of them brass: seven majors plus north, which is brass already — the pointer
+ * replaces that tick, see `skipNorth`. Every heavy mark now names something.
+ *
+ * The 30° emphasis it gives up is a clock convention rather than a compass
+ * one; published roses graduate at 5° and emphasise the points. The 5° minors
+ * still carry the fine scale, and the exact bearing is in the readout anyway.
+ *
+ * Any future change here has to keep `majorEvery` a whole multiple of `step`,
+ * and `step` a divisor of 45 — otherwise the points drift off the ring again,
+ * silently, because nothing about that failure throws.
+ */
 export function dialTicks(options: TickOptions = {}): Tick[] {
   const {
-    step = 6,
-    majorEvery = 30,
-    minorInner = 84.5,
-    majorInner = 79,
+    step = 5,
+    majorEvery = 45,
+    minorInner = 85,
+    majorInner = 80.5,
     outer = 89,
     skipNorth = false,
   } = options;

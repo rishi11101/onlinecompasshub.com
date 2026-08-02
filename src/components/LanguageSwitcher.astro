@@ -8,6 +8,10 @@
  * contents in the HTML whether open or closed, so collapsing them costs
  * nothing for indexing.
  *
+ * `data-autoclose` opts it into the click-away dismissal in `SiteNav.astro`.
+ * That is an ENHANCEMENT, not a dependency: with the script blocked this is
+ * still a working picker that opens, navigates and closes on its own summary.
+ *
  * There is no automatic redirect anywhere on this site. Sending a visitor to
  * `/de/` because their browser said German breaks crawling, strands anyone who
  * wanted the English page, and is the most common way a multilingual site
@@ -49,7 +53,7 @@ const others: Locale[] = LOCALES.filter((l) => l !== lang);
 
 {
   IS_MULTILINGUAL && (
-    <details class="oc-lang">
+    <details class="oc-lang" data-autoclose>
       <summary aria-label={label}>
         {/* A globe, not a flag. Flags are countries, and a language is not one
             — Spanish is not Spain to most of the people who read it. */}
@@ -106,7 +110,9 @@ const others: Locale[] = LOCALES.filter((l) => l !== lang);
     color: var(--color-ink-3);
     /* Stops a double-tap zoom on the control. */
     touch-action: manipulation;
-    transition: color 150ms ease;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
   }
 
   .oc-lang summary::-webkit-details-marker {
@@ -114,6 +120,13 @@ const others: Locale[] = LOCALES.filter((l) => l !== lang);
   }
 
   .oc-lang summary:hover {
+    color: var(--color-ink);
+  }
+
+  /* Held while the panel is down, so the button does not look untouched with a
+     menu hanging off it. Matches `.oc-menu` beside it. */
+  .oc-lang[open] summary {
+    background: var(--color-surface);
     color: var(--color-ink);
   }
 

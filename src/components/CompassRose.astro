@@ -81,6 +81,12 @@ const cardinals = cardinalPoints(labels, cardinalRadius).map((c, i) => ({
 ---
 
 <g id={id} class={className}>
+  {/* Weights trimmed from 2.2/1 to 1.9/0.9, alongside the shorter ticks
+      `dialTicks` now generates. The contrast between major and minor is what
+      makes the scale readable and it is preserved; what goes is the bulk. At
+      the sizes these dials are actually drawn at, a 2.2-unit brass tick is
+      over 3px of solid colour at each of the eight points, which is what was
+      reading as heavy. */}
   {
     ticks.map((t) => (
       <line
@@ -89,7 +95,7 @@ const cardinals = cardinalPoints(labels, cardinalRadius).map((c, i) => ({
         x2={t.x2}
         y2={t.y2}
         stroke={t.major ? '#A97F3D' : 'rgb(38 37 31 / 0.34)'}
-        stroke-width={t.major ? 2.2 : 1}
+        stroke-width={t.major ? 1.9 : 0.9}
         stroke-linecap="round"
       />
     ))

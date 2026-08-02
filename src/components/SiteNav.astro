@@ -5,6 +5,22 @@
  * Deliberately in normal flow rather than fixed: the compass page centres its
  * instrument in the remaining height, and a floating bar would either overlap
  * the dial on a short window or need a matching spacer anyway.
+ *
+ * Two presentations of the same three links, swapped at 40rem:
+ *
+ *   40rem and up   the row of pills, current page held in a raised one.
+ *   below 40rem    a menu button holding the same three links, aria-current
+ *                  and all.
+ *
+ * They are separate markup rather than one list restyled, because a row of
+ * pills and a dropdown panel share no useful CSS — and the pair costs nothing
+ * for crawling, since both ship in the HTML and `<details>` does not hide its
+ * contents from a parser.
+ *
+ * The breakpoint is 40rem for both, so exactly one of them is ever rendered.
+ * `max-[40rem]` compiles to `not all and (min-width: 40rem)`, which is the
+ * exact complement of `min-[40rem]` — no width where both show, none where
+ * neither does.
  */
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import { type Locale, type PageId, localePath } from '../i18n/config.ts';
@@ -38,6 +54,13 @@ const tools = [
   language control. Equal thirds would have squeezed the tools at 360px, where
   they need more room than a third; `justify-between` would have centred them
   only by accident, and only in English.
+
+  Every group names its own column, which is not decoration. A `display: none`
+  element is not a grid item at all, so when the pill row is hidden below 40rem
+  auto-placement simply moves everything up a cell: the language and menu
+  landed in the MIDDLE column and sat marooned beside the brand, with the whole
+  right third of the bar empty. Explicit columns make the layout independent of
+  which of the three children happen to be rendered.
 */}
 <nav
   class="gutter relative z-20 mx-auto grid h-12 w-full max-w-[1180px] shrink-0 grid-cols-[1fr_auto_1fr] items-center"
@@ -45,31 +68,42 @@ const tools = [
 >
   <a
     href={localePath(lang, 'home')}
-    class="flex items-center gap-2 justify-self-start rounded-[10px] transition-opacity duration-150 hover:opacity-75"
+    class="col-start-1 flex items-center gap-2 justify-self-start rounded-[10px] transition-opacity duration-150 hover:opacity-75"
   >
     <span class="logo-ring [--ring:22px]" aria-hidden="true">
       <span class="logo-needle"></span>
     </span>
-    {/* The wordmark is the first thing to go after the language name. Three
-        groups do not fit a phone in any language — the tool row alone is 225px
-        in Vietnamese — and the ring still reads as the brand and still links
-        home. Breakpoints were set by measuring all ten locales at 320, 360,
-        480 and 576px, not by eye: 32rem is where Vietnamese stops fitting with
-        the wordmark shown. */}
+    {/* The wordmark used to be hidden below 32rem, because three groups did not
+        fit a phone in any language — the tool row alone is 225px in Vietnamese.
+        Collapsing that row into the menu button below reclaims all of it, so
+        the brand can stay: ring, wordmark, globe and menu measure ~205px at
+        320px wide, against 284px of usable width. It is not translated, so
+        that figure is the same in all ten locales. */}
     <span
       translate="no"
-      class="font-display text-[14.5px] font-extrabold tracking-[-0.01em] text-ink max-[32rem]:hidden"
+      class="font-display text-[14.5px] font-extrabold tracking-[-0.01em] text-ink"
       >{ui.brand}</span
     >
   </a>
 
-  <div class="flex items-center gap-0.5 justify-self-center">
+  {/*
+    The pill row. The current page is a raised chip — `surface` fill, a hairline
+    ring and the same 1px lift the segmented controls on the sun and moon pages
+    use — so the three read as a switcher with one selected rather than as three
+    words. Everything else gets a quieter version of that fill on hover, which
+    is what makes them look clickable before they are clicked.
+
+    Only the background and shadow move. The label does NOT change weight
+    between states: the pills sit in a centred column, and a bolder current
+    label would make the whole group shift a pixel or two from page to page.
+  */}
+  <div class="col-start-2 flex items-center gap-0.5 justify-self-center max-[40rem]:hidden">
     {
       tools.map((tool) => (
         <a
           href={localePath(lang, tool.page)}
           aria-current={tool.page === current ? 'page' : undefined}
-          class="whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-ink-3 transition-colors duration-150 hover:text-ink max-[32rem]:px-2 max-[24rem]:px-1.5 max-[24rem]:text-[12px] aria-[current=page]:bg-surface aria-[current=page]:text-ink"
+          class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold text-ink-3 transition-[background-color,color,box-shadow] duration-150 hover:bg-surface/70 hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:text-ink aria-[current=page]:shadow-[0_1px_2px_rgb(38_37_31/0.1),0_0_0_1px_rgb(38_37_31/0.06)]"
         >
           {tool.label}
         </a>
@@ -77,7 +111,130 @@ const tools = [
     }
   </div>
 
-  <div class="justify-self-end">
+  <div class="col-start-3 flex items-center gap-0.5 justify-self-end">
     <LanguageSwitcher lang={lang} page={page} label={ui.languageLabel} />
+
+    {/*
+      The same three links, for phones. Kept OUTSIDE the language control rather
+      than folded into it: language is a property of the page you are already
+      on, the tools are where you go next, and burying a one-tap switch two taps
+      deep to save 31px would be a bad trade. Both are icon-only at this width,
+      so the pair still costs less than the tool row did.
+
+      `data-autoclose` opts it into the dismissal script at the foot of this
+      file, which is also what makes these two dropdowns mutually exclusive.
+    */}
+    <details class="oc-menu min-[40rem]:hidden" data-autoclose>
+      <summary aria-label={ui.toolsNavLabel}>
+        <svg viewBox="0 0 24 24" class="size-[17px] shrink-0" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            d="M4 7h16M4 12h16M4 17h16"
+          />
+        </svg>
+      </summary>
+      <ul>
+        {tools.map((tool) => (
+          <li>
+            <a
+              href={localePath(lang, tool.page)}
+              aria-current={tool.page === current ? 'page' : undefined}
+            >
+              {tool.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   </div>
 </nav>
+
+<style>
+  /* Mirrors `.oc-lang` in LanguageSwitcher.astro on purpose: the two sit side
+     by side, and a menu button that did not match the language button beside it
+     would read as two unrelated controls rather than one pair.
+
+     No `display` is declared anywhere in here, and that is load-bearing. Astro
+     emits component styles UNLAYERED, and unlayered declarations beat every
+     layered one however specific — so a `display` here would win against
+     Tailwind's `min-[40rem]:hidden` and leak the menu onto desktop. Same trap
+     as the `:lang()` rule documented in global.css, from the other side. */
+  .oc-menu {
+    position: relative;
+    flex: none;
+  }
+
+  .oc-menu summary {
+    display: flex;
+    align-items: center;
+    padding: 6px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--color-ink-3);
+    /* Stops a double-tap zoom on the control. */
+    touch-action: manipulation;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .oc-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .oc-menu summary:hover {
+    color: var(--color-ink);
+  }
+
+  /* Open is a state worth showing: the panel is anchored to this button, and
+     without it the button looks untouched while a menu hangs off it. */
+  .oc-menu[open] summary {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .oc-menu ul {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 30;
+    min-width: 9rem;
+    padding: 4px;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: 0 18px 40px -20px rgb(38 37 31 / 0.45);
+  }
+
+  .oc-menu li a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-ink-2);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .oc-menu li a:hover {
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+
+  /* Same signal the desktop pills carry, in the shape this panel is in. */
+  .oc-menu li a[aria-current='page'] {
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+</style>
+
+<script>
+  import '../scripts/nav';
+</script>
