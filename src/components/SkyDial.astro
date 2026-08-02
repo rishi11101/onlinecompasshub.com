@@ -11,6 +11,7 @@
  * together: turn until the body reaches the top and you are looking at it.
  */
 import CompassRose from './CompassRose.astro';
+import DialFace from './DialFace.astro';
 import { MARKER_RADIUS, SKY_VIEWBOX } from '../lib/dial';
 import type { Locale } from '../i18n/config.ts';
 import { getDictionary } from '../i18n/index.ts';
@@ -36,15 +37,17 @@ const cardinals = getDictionary(lang).units.cardinals8;
     <title id="sky-title">{title}</title>
 
     <defs>
-      <radialGradient id="sky-face" cx="50%" cy="36%" r="70%">
-        <stop offset="0%" stop-color="#FFFDF8"></stop>
-        <stop offset="100%" stop-color="#F1EADD"></stop>
-      </radialGradient>
       <radialGradient id="sky-glow" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="#A97F3D" stop-opacity="0.34"></stop>
         <stop offset="100%" stop-color="#A97F3D" stop-opacity="0"></stop>
       </radialGradient>
     </defs>
+
+    {/* The face and its rim sit OUTSIDE the rotating group, and have to: the
+        rim is lit from above, and light that turns with the heading looks
+        broken. They used to be inside `#sky-rotate` and got away with it only
+        while the fill was near enough to symmetric that nobody could see it. */}
+    <DialFace />
 
     <!-- Fixed marker for Facing mode: where the device points. Never rotates. -->
     <path
@@ -55,18 +58,6 @@ const cardinals = getDictionary(lang).units.cardinals8;
 
     <!-- Rose and marker rotate together, or not at all in North-up. -->
     <g id="sky-rotate" class="sky-pivot">
-      <circle cx="100" cy="100" r="100" fill="url(#sky-face)"></circle>
-      <circle cx="100" cy="100" r="99.5" fill="none" stroke="rgb(38 37 31 / 0.06)" stroke-width="1"
-      ></circle>
-      <circle
-        cx="100"
-        cy="100"
-        r="92"
-        fill="none"
-        stroke="#A97F3D"
-        stroke-opacity="0.45"
-        stroke-width="1"></circle>
-
       <CompassRose cardinals={cardinals} cardinalRadius={62} cardinalSize={15} />
 
       <!-- Needle to the body. Drawn pointing up and rotated into place, so
@@ -142,6 +133,29 @@ const cardinals = getDictionary(lang).units.cardinals8;
        The 260px floor lets a very short window scroll a little rather than
        shrinking the instrument into uselessness. */
     --dial: min(80vw, max(260px, calc(100vh - 436px)), 520px);
+  }
+
+  /**
+   * The disc's contact shadow, matching the compass.
+   *
+   * It needs its own element because this box is NOT the disc: SKY_VIEWBOX
+   * pads 30 units either side of the 200-unit dial so the sun or moon marker
+   * has room outside the ring, so the disc is inset by exactly 30/260 of the
+   * box. Putting the shadow on `.sky-dial` itself would draw a circle 30% too
+   * large, standing proud of the rim on every side.
+   *
+   * Generated content comes first in paint order, so this sits behind the SVG
+   * and only the spill past the rim is visible.
+   */
+  .sky-dial::before {
+    content: '';
+    position: absolute;
+    inset: 11.538%; /* 30 / 260 */
+    border-radius: 50%;
+    box-shadow:
+      0 1px 2px rgb(38 37 31 / 0.14),
+      0 8px 18px -10px rgb(38 37 31 / 0.3);
+    pointer-events: none;
   }
 
   /* Facing mode rotates this group. The rotation is written as the SVG

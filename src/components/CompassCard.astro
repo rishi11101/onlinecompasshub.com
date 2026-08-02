@@ -7,6 +7,7 @@
  */
 import QRCode from 'qrcode';
 import CompassRose from './CompassRose.astro';
+import DialFace from './DialFace.astro';
 import { BUNDLE_ID, compassBundle, serializeBundle, shareTarget } from '../i18n/bundle.ts';
 import { type Locale, localePath } from '../i18n/config.ts';
 import { getDictionary } from '../i18n/index.ts';
@@ -41,30 +42,19 @@ const qrSvg = await QRCode.toString(share.url, {
 >
   <h2 id="oc-card-title" class="sr-only">{ui.cardTitle}</h2>
 
-  <!-- mt-4 clears the bearing marker, which hangs 11px above this box. -->
-  <div class="oc-dial relative mx-auto mt-4 aspect-square">
-    <!-- Fixed bearing marker: where the device points. Never rotates.
-         Trimmed from 7×12 to 6×10, with the offset following it: it reads as a
-         pointer at either size, and the smaller one stops it competing with
-         the brass north pointer directly below it. -->
-    <div
-      class="absolute -top-[11px] left-1/2 z-10 size-0 -translate-x-1/2 border-x-[6px] border-t-[10px] border-x-transparent border-t-ink drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]"
-      aria-hidden="true"
-    >
-    </div>
+  <!-- mt-7 clears the index mark, which hangs above this box by 4.6% of the
+       dial — 25px at the 540px cap, so 28px of margin covers the worst case
+       with a little to spare. -->
+  <div class="oc-dial relative mx-auto mt-7 aspect-square">
+    <!-- The index mark: where the device is pointing, and the one thing on this
+         card you actually read a bearing against. Never rotates. Sized in the
+         stylesheet below, because it scales off --dial like everything else
+         inside the instrument. -->
+    <div class="oc-index" aria-hidden="true"></div>
 
     <svg viewBox="0 0 200 200" class="absolute inset-0 size-full" role="img" aria-labelledby="oc-svg-title">
       <title id="oc-svg-title">{ui.dialTitle}</title>
-      <defs>
-        <radialGradient id="oc-face" cx="50%" cy="36%" r="70%">
-          <stop offset="0%" stop-color="#FFFDF8"></stop>
-          <stop offset="100%" stop-color="#F1EADD"></stop>
-        </radialGradient>
-      </defs>
-
-      <circle cx="100" cy="100" r="100" fill="url(#oc-face)"></circle>
-      <circle cx="100" cy="100" r="99.5" fill="none" stroke="rgb(38 37 31 / 0.06)" stroke-width="1"></circle>
-      <circle cx="100" cy="100" r="92" fill="none" stroke="#A97F3D" stroke-opacity="0.45" stroke-width="1"></circle>
+      <DialFace />
 
       {/* Eight points, with the diagonals a tier down. They sit at r=62 on the
           four emptiest parts of the face — the readout below is a vertical
@@ -300,9 +290,58 @@ const qrSvg = await QRCode.toString(share.url, {
        only new chrome; removing the calibration overlay bought nothing back,
        since it was absolutely positioned inside the dial and never occupied
        any layout space of its own. */
-    --chrome: 446px;
+    /* 458, not 446: the index mark grew, so the margin above the dial went
+       from 16px to 28px to keep clearing it, and that 12px is chrome like
+       everything else in this budget. */
+    --chrome: 458px;
     --dial: min(80vw, max(240px, calc(100vh - var(--chrome))), 540px);
     width: var(--dial);
+
+    /* A light contact shadow so the disc sits ON the card rather than being
+       printed on it. Kept low — the rim already carries the depth, and a heavy
+       shadow under a pale instrument is the thing that reads as a mockup.
+       In CSS rather than an SVG filter because this viewBox is exactly
+       `0 0 200 200`: a drop shadow drawn inside it would be clipped at the
+       disc's own edge, and widening the viewBox would move `.rose-pivot`'s
+       `transform-origin: center` off the face centre. This box IS the disc. */
+    border-radius: 50%;
+    box-shadow:
+      0 1px 2px rgb(38 37 31 / 0.14),
+      0 8px 18px -10px rgb(38 37 31 / 0.3);
+  }
+
+  /**
+   * The index mark.
+   *
+   * It was 12×10 fixed pixels, which was the bug: every other size on this
+   * card is a fraction of --dial, so the one element you are meant to read the
+   * bearing against was the only thing that did NOT grow with the instrument.
+   * At the 540px cap it had shrunk to about 2% of the dial — smallest exactly
+   * where the dial was biggest. Now it holds its proportion at any size.
+   *
+   * Roughly doubled in area on top of that. It is the reference the whole
+   * reading depends on, and it should look like the most deliberate mark on
+   * the card rather than a stray arrowhead.
+   *
+   * `clip-path` rather than the transparent-border triangle trick: it takes a
+   * real width and height, so both scale off one variable instead of three
+   * border widths that have to be kept in step by hand.
+   *
+   * It stays OUTSIDE the dial box. Drawing it into the SVG would put it in the
+   * same band as the ticks, and since the rose turns under it, it would sit on
+   * top of a different tick at every heading.
+   */
+  .oc-index {
+    position: absolute;
+    z-index: 10;
+    top: calc(var(--dial) * -0.046);
+    left: 50%;
+    width: calc(var(--dial) * 0.052);
+    height: calc(var(--dial) * 0.042);
+    transform: translateX(-50%);
+    background: var(--color-ink);
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+    filter: drop-shadow(0 1px 1.5px rgb(38 37 31 / 0.3));
   }
 
   /**
@@ -321,8 +360,10 @@ const qrSvg = await QRCode.toString(share.url, {
       display: none;
     }
 
+    /* 414 = 458 − the 44px the hidden tip gives back. Both budgets carry the
+       index mark's 12px, so they move together; change one and change this. */
     .oc-dial {
-      --chrome: 402px;
+      --chrome: 414px;
     }
   }
 

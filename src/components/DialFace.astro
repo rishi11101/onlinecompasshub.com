@@ -1,0 +1,92 @@
+---
+/**
+ * The instrument's face and the brass rim around it.
+ *
+ * Shared by the compass and both sky dials, for the same reason `CompassRose`
+ * is — the three are meant to read as one instrument. Emits a bare `<defs>`
+ * and a few `<circle>`s; the caller owns the viewBox and everything above it.
+ *
+ * The rim is the only real idea here: four and a half units of brass where
+ * there used to be empty face margin, so the disc ends in an edge with width
+ * instead of a hairline. That is what gives it the weight of a tool.
+ * Everything inside is untouched — the brass ring still sits at r=92, the
+ * ticks still end at r=89, the glyphs still sit at r=62.
+ *
+ * Thin is load-bearing. At seven units it stopped reading as an edge and
+ * started reading as a gold band with a dial inside it; the rim has to be
+ * narrow enough that the FACE is still obviously the object.
+ *
+ * DELIBERATELY UNDERSTATED. Two earlier attempts overshot: a full saturated
+ * gold band read as gold plastic, and a dark near-black housing read as a
+ * different product. The whole gradient here stays inside the brass family and
+ * ends on `--color-brass-ink`, the token the site already uses for brass-toned
+ * text, so the rim is a shade of the instrument rather than a new material.
+ *
+ * The shading INSIDE the face is deliberately almost nothing — 0.055 at its
+ * strongest, hugging the last fifth. Enough that the face is not flat paper,
+ * far short of a vignette. A dark ring painted inside the dial is the fastest
+ * way to make a clean instrument look cheap.
+ *
+ * THIS MUST NOT GO INSIDE A ROTATING GROUP. The rim is lit from above, and the
+ * illusion is that the light is fixed while the card turns under it. Put this
+ * in `#sky-rotate` and the highlight travels round with the heading.
+ *
+ * All static: no filters, no blur, no animation. Rasterised once.
+ */
+---
+
+<defs>
+  {/* Leaning slightly off the vertical — a light a little to one side is what
+      stops a ring reading as a flat donut. Pale brass at the top through the
+      brand brass to brass-ink at the bottom, and no further. */}
+  <linearGradient id="oc-rim" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#F0E5CE"></stop>
+    <stop offset="38%" stop-color="#D6BA8C"></stop>
+    <stop offset="72%" stop-color="#BC9760"></stop>
+    <stop offset="100%" stop-color="#9C7B46"></stop>
+  </linearGradient>
+
+  {/* A catch of light along the top outer edge, fading before it reaches the
+      bottom. Sharp, because a machined edge is sharp. */}
+  <linearGradient id="oc-rim-lip" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFF7E4" stop-opacity="0.7"></stop>
+    <stop offset="50%" stop-color="#FFF7E4" stop-opacity="0"></stop>
+    <stop offset="100%" stop-color="#5C441F" stop-opacity="0.3"></stop>
+  </linearGradient>
+
+  {/* The face, brightest a little above centre. Unchanged. */}
+  <radialGradient id="oc-face" cx="50%" cy="36%" r="70%">
+    <stop offset="0%" stop-color="#FFFDF8"></stop>
+    <stop offset="100%" stop-color="#F1EADD"></stop>
+  </radialGradient>
+
+  {/* Barely there, and meant to be: it only has to stop the face meeting the
+      rim as a flat butt joint. Centre nudged down so what little there is
+      gathers under the rim above, the way a lit edge would really cast. */}
+  <radialGradient id="oc-face-shade" cx="50%" cy="56%" r="54%">
+    <stop offset="80%" stop-color="#26251F" stop-opacity="0"></stop>
+    <stop offset="100%" stop-color="#26251F" stop-opacity="0.055"></stop>
+  </radialGradient>
+</defs>
+
+<circle cx="100" cy="100" r="100" fill="url(#oc-rim)"></circle>
+<circle cx="100" cy="100" r="99.7" fill="none" stroke="url(#oc-rim-lip)" stroke-width="0.6"></circle>
+
+<circle cx="100" cy="100" r="95.5" fill="url(#oc-face)"></circle>
+<circle cx="100" cy="100" r="95.5" fill="url(#oc-face-shade)"></circle>
+
+{/* Where the rim meets the face. One thin, low line — its job is to keep the
+    two from bleeding into each other, not to cast anything. */}
+<circle
+  cx="100"
+  cy="100"
+  r="95.5"
+  fill="none"
+  stroke="#6E5121"
+  stroke-opacity="0.2"
+  stroke-width="0.6"></circle>
+
+{/* The brass ring the ticks graduate toward. Unchanged, and now reading as a
+    fine reveal a unit inside the rim. */}
+<circle cx="100" cy="100" r="92" fill="none" stroke="#A97F3D" stroke-opacity="0.45" stroke-width="1"
+></circle>
