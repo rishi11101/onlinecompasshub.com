@@ -312,17 +312,10 @@ const qrSvg = await QRCode.toString(share.url, {
     font-size: calc(var(--dial) * 0.0385);
   }
 
-  /* The glyphs counter-rotate to stay upright, so they have to ease on exactly
-     the curve `.rose-pivot` uses — 100ms, same bezier. Left to snap they would
-     tilt ahead of the card on a low-rate sensor, which is the very case that
-     transition exists to smooth. `:global` because they come from CompassRose.
-
-     No `will-change` here on purpose: `.rose-pivot` carries it for the whole
-     card, and promoting eight text nodes to their own compositing layers would
-     cost more than the hint is worth. */
-  .oc-dial :global(.oc-upright) {
-    transition: transform 100ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
+  /* The glyphs carry no transition either, and for the same reason `.rose-pivot`
+     no longer does: the loop writes the card and its letters in the same frame
+     off the same angle, so they are already in lockstep. A transition on one
+     side of that pair is what would break it. */
 
   .oc-modal {
     margin: auto; /* centres it in the top layer */

@@ -371,9 +371,16 @@ html:lang(tr) {
 @layer utilities {
   /* Rotate about the viewBox centre, not the content bbox, so the
      pivot stays exact regardless of what's drawn inside.
-     The short transition only matters on devices that report orientation
-     at a low rate — it turns visible stepping into a glide. Headings are
-     already smoothed in JS, so it stays brief enough not to feel laggy.
+
+     NO TRANSITION HERE, deliberately. There was one — 100ms — to glide over
+     the stepping on devices that report orientation slowly. Paired with a
+     transform rewritten every frame it became the main source of the jitter it
+     was meant to cure: a transition restarted before it finishes never reaches
+     its target, so the dial chases and then lurches to catch up, and how badly
+     depends entirely on how fast the sensor happens to be reporting. Two
+     smoothers in series cannot be tuned, because their balance moves. The
+     damper in `lib/heading.ts` owns the motion outright now, on the display's
+     clock, and anything reintroduced here would fight it again.
 
      This only lands on the right point because the compass viewBox is
      `0 0 200 200`. `transform-box: view-box` takes its size from the viewBox
@@ -385,7 +392,6 @@ html:lang(tr) {
   .rose-pivot {
     transform-box: view-box;
     transform-origin: center;
-    transition: transform 100ms cubic-bezier(0.2, 0.7, 0.2, 1);
     will-change: transform;
   }
 

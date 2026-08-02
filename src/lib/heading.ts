@@ -227,6 +227,109 @@ export class OrientationCoverage {
   }
 }
 
+/**
+ * Adaptive damper for a DISPLAYED heading.
+ *
+ * `AngleSmoother` above filters per SAMPLE, which is the right shape for the
+ * facing feed but the wrong one for a dial: `deviceorientation` fires anywhere
+ * from 10 Hz to 60 Hz depending on device, browser and how busy the system is,
+ * so a fixed per-sample factor means the smoothing strength — and therefore the
+ * feel — drifts around with the reporting rate. This works in TIME instead: the
+ * factor is derived from the elapsed milliseconds, so a given setting settles
+ * over the same number of milliseconds whatever the sensor is doing.
+ *
+ * It is also ADAPTIVE, which is the part that matters perceptually. One fixed
+ * strength cannot both hold still against a magnetometer's ±1° of noise and
+ * follow a real turn without feeling like treacle. So the cutoff rises with the
+ * distance left to travel:
+ *
+ *   - gap of ~1° (noise, phone flat on a table) — cutoff stays near the floor
+ *     and roughly 6% of it is closed per frame, so zero-mean noise is
+ *     attenuated to a fraction of a degree. At r=100 that is under half a
+ *     pixel: invisible.
+ *   - gap of 30° (a real turn) — cutoff is an order of magnitude higher and
+ *     over half the gap is closed per frame, so it tracks the hand.
+ *
+ * The same idea as the "1€ filter", with the gap standing in for its velocity
+ * estimate. That substitution is deliberate: a velocity term has to attribute a
+ * change to an interval, and this is fed the newest sample every frame whether
+ * or not one arrived, so the interval would be a frame while the change spans a
+ * whole sensor period. That overestimates speed by however late the sample was
+ * and hands back exactly the jumpiness this exists to remove. The gap needs no
+ * timing at all.
+ *
+ * Deliberately NOT paired with a CSS transition. Two smoothers in series was
+ * the original problem: a 100 ms transition restarted every frame never reaches
+ * its target, so the dial chases and lurches, and how badly depends on the
+ * sensor rate. Whatever drives the transform must own the motion outright.
+ */
+export class HeadingDamper {
+  private current: number | null = null;
+  /** How far the last `push` actually moved, for settle detection. */
+  private step = 0;
+
+  private readonly minCutoff: number;
+  private readonly beta: number;
+  private readonly knee: number;
+
+  /**
+   * `minCutoff` (Hz) sets how hard it holds still; `beta` how sharply it wakes
+   * up as the gap grows. These are the two numbers to turn if the feel is
+   * wrong — lower `minCutoff` for a calmer needle, raise `beta` for a more
+   * eager one.
+   *
+   * `knee` is the degrees of gap that do not count as movement at all, and it
+   * is not cosmetic. Without it the scheme partly defeats itself: noise IS a
+   * gap, so a couple of degrees of it raised the cutoff above the floor and let
+   * more of the next wobble through. Measured on a simulated still phone that
+   * cost 2.5° of visible wander at ±2° of sensor noise — around 4px of crawl on
+   * a dial that should be stone dead. Discounting the first few degrees leaves
+   * noise seeing the floor and nothing else, while a real turn clears the knee
+   * within one sample and is unaffected.
+   */
+  constructor(minCutoff = 0.6, beta = 0.35, knee = 2.5) {
+    this.minCutoff = minCutoff;
+    this.beta = beta;
+    this.knee = knee;
+  }
+
+  /** Ease toward `target`, `dtMs` after the previous frame. */
+  push(target: number, dtMs: number): number {
+    const goal = norm360(target);
+
+    if (this.current === null) {
+      this.current = goal;
+      this.step = 0;
+      return goal;
+    }
+
+    // Clamped: a backgrounded tab or a stalled frame can hand over an
+    // arbitrarily long gap, and an unclamped dt makes the factor ~1, which
+    // would snap the needle the instant the page came back.
+    const dt = Math.min(Math.max(dtMs, 1), 100) / 1000;
+
+    // Shortest way round, so easing never takes the long path through south.
+    const gap = shortestDelta(this.current, goal);
+    // Everything inside the knee is treated as noise and gets the floor.
+    const moving = Math.max(0, Math.abs(gap) - this.knee);
+    const tau = 1 / (2 * Math.PI * (this.minCutoff + this.beta * moving));
+    this.step = gap * (1 / (1 + tau / dt));
+
+    this.current = norm360(this.current + this.step);
+    return this.current;
+  }
+
+  /** Movement in the last frame — near zero once the dial has come to rest. */
+  get lastStep(): number {
+    return this.step;
+  }
+
+  reset(): void {
+    this.current = null;
+    this.step = 0;
+  }
+}
+
 export type StuckVerdict = 'stuck' | 'ok' | null;
 
 /**

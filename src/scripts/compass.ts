@@ -1,11 +1,12 @@
 import {
-  AngleSmoother,
+  HeadingDamper,
   OrientationCoverage,
   RotationAccumulator,
   StuckDetector,
   cardinalOf,
   headingFromEuler,
   norm360,
+  shortestDelta,
 } from '../lib/heading.ts';
 import { uprightLabels } from '../lib/upright-labels.ts';
 import { bundle, num, t } from './i18n-runtime.ts';
@@ -101,8 +102,19 @@ function init(): void {
     live: M.infoLive,
   };
 
-  const smoother = new AngleSmoother(0.25);
+  const damper = new HeadingDamper();
   const rotation = new RotationAccumulator();
+  /**
+   * Unwrapped RAW headings, for the stuck detector alone.
+   *
+   * Kept apart from `rotation`, which unwraps the DAMPED angle for the
+   * transform. Feeding the detector the damped stream would be self-defeating:
+   * its whole job is to notice a magnetometer that has stopped responding, and
+   * a filter's output is smooth by construction — so a healthy sensor easing
+   * into place would read as frozen and pop the figure-8 overlay unprompted.
+   * It watches the sensor, so it gets what the sensor said.
+   */
+  const rawRotation = new RotationAccumulator();
   /** Read once — the glyphs are fixed markup, only their tilt changes. */
   const labels = uprightLabels(rose);
 
@@ -113,10 +125,17 @@ function init(): void {
 
   let magnetic: number | null = null;
   let frame = 0;
-  let demo: number | null = null;
+  let lastFrame = 0;
+  /** Consecutive frames that moved less than `SETTLE_DEG`. */
+  let idleFrames = 0;
+  let demoRunning = false;
   let demoAngle = 22;
   let lastSrUpdate = 0;
   let infoHold = 0;
+
+  /** Last integer written to the readout, so noise cannot flicker the digits. */
+  let shownDeg: number | null = null;
+  let shownCardinal = '';
 
   let coords: GeolocationCoordinates | null = null;
   /** Read through a call so `await`-crossing narrowing cannot collapse it. */
@@ -139,35 +158,110 @@ function init(): void {
 
   /* ---------------------------------------------------------------- paint */
 
-  function schedulePaint(): void {
+  /**
+   * Below this much movement in a frame the dial is, to the eye, stopped:
+   * 0.05° at r=100 is under a tenth of a pixel. Holding for a stretch of
+   * frames before believing it keeps a needle merely passing through a
+   * momentary lull from parking itself mid-turn.
+   *
+   * Note what this does and does not buy. A sensor that goes quiet — Android
+   * commonly stops reporting once a device is genuinely motionless — lets the
+   * loop stop, and the page then costs nothing at all. A sensor that keeps
+   * chattering noise does NOT settle, because each reading is new data that
+   * has to be filtered; there the loop keeps running, exactly as the old
+   * per-event code did. This is a saving in the quiet case, not a claim about
+   * every case.
+   */
+  const SETTLE_DEG = 0.05;
+  const SETTLE_FRAMES = 20;
+
+  /**
+   * How far the damped heading must sit from the printed integer before the
+   * digits are rewritten. Without it, noise straddling a boundary flickers the
+   * readout between 187 and 188 several times a second — the number reads as
+   * unstable even while the needle looks calm.
+   */
+  const READOUT_HYSTERESIS = 0.7;
+
+  /**
+   * One loop, owning all motion.
+   *
+   * It runs on the display's clock rather than the sensor's, which is the
+   * whole point: `deviceorientation` arrives at a rate that varies by device
+   * and wobbles as the system gets busy, and the old code drew a frame per
+   * event and left a CSS transition to fill the gaps. That put two smoothers
+   * in series whose balance shifted with the reporting rate — the lurch-stall
+   * -lurch this replaces. Now the sensor only ever parks a target; the damper
+   * decides what is drawn, every frame, on even timing.
+   */
+  function startLoop(): void {
     if (frame) return;
-    frame = requestAnimationFrame(paint);
+    lastFrame = performance.now();
+    idleFrames = 0;
+    frame = requestAnimationFrame(tick);
   }
 
-  function paint(): void {
+  function stopLoop(): void {
+    if (!frame) return;
+    cancelAnimationFrame(frame);
     frame = 0;
+  }
+
+  function tick(now: number): void {
+    frame = 0;
+    const dt = now - lastFrame;
+    lastFrame = now;
+
+    // The demo needle advances on elapsed time, not per frame, so it drifts at
+    // the same 9°/s whatever the refresh rate.
+    if (demoRunning) {
+      if (status === 'live') {
+        demoRunning = false;
+      } else {
+        demoAngle = norm360(demoAngle + (dt / 1000) * 9);
+        magnetic = demoAngle;
+      }
+    }
+
     if (magnetic === null) return;
 
-    const shown = norm360(magnetic + (mode === 'true' ? declination : 0));
+    const shown = damper.push(norm360(magnetic + (mode === 'true' ? declination : 0)), dt);
+    draw(shown, now);
+
+    // A still phone stops costing frames. Any new reading, or a mode change,
+    // starts the loop again — and the demo never settles, it is motion.
+    idleFrames = !demoRunning && Math.abs(damper.lastStep) < SETTLE_DEG ? idleFrames + 1 : 0;
+    if (idleFrames < SETTLE_FRAMES) frame = requestAnimationFrame(tick);
+  }
+
+  function draw(shown: number, now: number): void {
     const accumulated = rotation.push(shown);
     rose.style.transform = `rotate(${-accumulated}deg)`;
     // The card turns; the letters printed on it do not. Same angle back the
     // other way, so each glyph stays upright while still travelling round the
     // ring — see `lib/upright-labels.ts`.
     labels.set(accumulated);
-    degEl.textContent = `${Math.round(shown) % 360}°`;
-    cardEl.textContent = cardinalOf(shown, CARDINALS);
 
-    if (status === 'live') trackForStuck(accumulated);
+    if (shownDeg === null || Math.abs(shortestDelta(shownDeg, shown)) >= READOUT_HYSTERESIS) {
+      shownDeg = Math.round(shown);
+      degEl.textContent = `${shownDeg % 360}°`;
+      const cardinal = cardinalOf(shownDeg, CARDINALS);
+      if (cardinal !== shownCardinal) {
+        shownCardinal = cardinal;
+        cardEl.textContent = cardinal;
+      }
+    }
 
     // Announce sparingly — a live region on a value changing 60× a second
-    // is unusable with a screen reader.
-    const now = performance.now();
+    // is unusable with a screen reader. Announced from the SETTLED integer, so
+    // what is read out is the number on screen rather than one a fraction of a
+    // degree either side of it.
     if (srEl && now - lastSrUpdate > 3000) {
       lastSrUpdate = now;
+      const announced = shownDeg ?? Math.round(shown);
       srEl.textContent = t(M.srHeading, {
-        deg: Math.round(shown),
-        cardinal: cardinalOf(shown, CARDINALS),
+        deg: announced % 360,
+        cardinal: cardinalOf(announced, CARDINALS),
       });
     }
   }
@@ -377,25 +471,17 @@ function init(): void {
 
   /* ----------------------------------------------------------------- demo */
 
+  // The demo no longer owns a second rAF loop of its own — it just marks
+  // itself running and lets the one loop above advance it. Two loops meant two
+  // schedulers writing the same transform.
   function startDemo(): void {
-    if (demo !== null || reduceMotion) return;
-    let last = performance.now();
-    const tick = (now: number): void => {
-      if (status === 'live') return stopDemo();
-      demoAngle = norm360(demoAngle + ((now - last) / 1000) * 9);
-      last = now;
-      magnetic = demoAngle;
-      paint();
-      demo = requestAnimationFrame(tick);
-    };
-    demo = requestAnimationFrame(tick);
+    if (demoRunning || reduceMotion) return;
+    demoRunning = true;
+    startLoop();
   }
 
   function stopDemo(): void {
-    if (demo !== null) {
-      cancelAnimationFrame(demo);
-      demo = null;
-    }
+    demoRunning = false;
   }
 
   /* --------------------------------------------------------------- sensor */
@@ -431,15 +517,21 @@ function init(): void {
 
     if (status !== 'live') {
       stopDemo();
-      smoother.reset();
+      damper.reset();
       rotation.reset();
+      rawRotation.reset();
       stuck.reset();
       setStatus('live');
       attachMotion();
     }
 
-    magnetic = smoother.push(h);
-    schedulePaint();
+    // Raw. The sensor's only job now is to park a target — all smoothing
+    // happens in the loop, on the display's clock.
+    magnetic = h;
+    // Fed at sensor rate from the unsmoothed stream, for the reason on
+    // `rawRotation`.
+    trackForStuck(rawRotation.push(h));
+    startLoop();
   }
 
   function attach(): void {
@@ -597,7 +689,9 @@ function init(): void {
     // strip while the mode is still the old one, so the declination it just
     // calculated would otherwise never appear.
     refreshInfo();
-    schedulePaint();
+    // The target has just jumped by the declination, so a settled loop has to
+    // be woken to glide across to it.
+    startLoop();
   }
 
   /* ------------------------------------------------------------- wire up  */
@@ -657,10 +751,14 @@ function init(): void {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopDemo();
+      stopLoop();
       void setWakeLock(false);
     } else {
       if (status !== 'live') startDemo();
-      else void setWakeLock(true); // wake locks are dropped on hide
+      else {
+        void setWakeLock(true); // wake locks are dropped on hide
+        startLoop();
+      }
     }
   });
 
